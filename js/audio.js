@@ -94,7 +94,7 @@ function resolveTrack(mood,i=0){
 }
 function refreshMusic(){
   const target=fileTrack[mus.mood]||null;
-  for(const k in audioEls){const e=audioEls[k].el;if(e!==target&&!e.paused)e.pause()}
+  for(const k in audioEls){const e=audioEls[k].el;if(e!==target&&!e.paused){e.pause();try{e.currentTime=0}catch(_){}}}   // 다른 곡으로 바뀌면 멈춘 곡은 처음으로 되감기 (다시 틀면 맨 처음부터)
   if(target&&unlocked&&target.paused){
     if(!target._started){target._started=true;if(MUSIC_START[mus.mood])target.currentTime=MUSIC_START[mus.mood]}
     const p=target.play();if(p&&p.catch)p.catch(()=>{})}
