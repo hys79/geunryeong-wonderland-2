@@ -350,17 +350,17 @@ function drawNmHud(B){
 }
 /* 머리 위에 뜨는 체력 바 + % (베리 · 전구 얼음 · 보스 공통). sx = 가운데 x, top = 바의 위쪽 y */
 function floatHp(sx,top,v,col,w=64,label,inside=false){
-  v=clamp(v,0,1);const h=inside?16:9,x=Math.round(sx-w/2);
+  v=clamp(v,0,1);const h=9,x=Math.round(sx-w/2);
   mg.fillStyle='rgba(0,0,0,.6)';mg.fillRect(x-2,top-2,w+4,h+4);
   mg.fillStyle=col;mg.fillRect(x,top,Math.round(w*v),h);
   borderRect(x-2,top-2,w+4,h+4,2,C.deep);
-  if(inside)txt(Math.max(0,Math.ceil(v*100))+'%',sx,top+h/2+1,12,C.cream,'center',C.deep);
+  if(inside)txt(Math.max(0,Math.ceil(v*100))+'%',x+w+8,top+h/2+1,13,C.cream,'left',C.deep);   // 체력바 바로 오른쪽에 %
   else txt(Math.max(0,Math.ceil(v*100))+'%',sx,top-12,13,C.cream,'center',C.deep);
   if(label)txt(label,sx,top-28,15,C.cream,'center',C.deep);
 }
 function drawBerryHp(ox,oy){
   const B=G.B,b=B.berry,v=clamp(b.hp/b.max,0,1),cx=camX();
-  floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-16,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true);
+  floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-9,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true);
   // 전구 얼음: 전구 바로 위
   if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-59)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)

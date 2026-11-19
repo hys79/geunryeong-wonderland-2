@@ -29,7 +29,7 @@ function camLookAt(worldX){const B=G.B;if(!B)return;B.camFree=true;B.camTarget=c
 function leaveRound(){G.B=null;G.state='levels'}
 
 /* ---------- 소환 ---------- */
-const YO_SEQ=[0,2,-2,1,-1,3,-3];   // 같은 자리에 겹쳐도 구분되도록 유닛마다 세로 위치를 살짝 다르게
+const YO_SEQ=[3,5,1,4,2,6,0];   // 같은 자리에 겹쳐도 구분되도록 유닛마다 세로 위치를 살짝 다르게
 function nextYo(){const B=G.B;B.yoN=((B.yoN||0)+1);return YO_SEQ[B.yoN%YO_SEQ.length]}
 function summon(i){
   const B=G.B;if(!B||B.over||!unitUnlocked(i))return;
@@ -200,7 +200,7 @@ function spawnFromPool(p){
 }
 function spawnEnemy(id,dx=0){
   const B=G.B,D=ENEMY_BY_ID[id],w=B.info.w,hs=1+0.3*w+0.05*B.info.r,as=1+0.15*w;
-  const e={side:'e',yo:D.kind==='boss'?0:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
+  const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
     kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
   puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
