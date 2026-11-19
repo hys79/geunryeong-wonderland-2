@@ -1,0 +1,489 @@
+'use strict';
+/* 전투 (M1): 꿈 에너지 소환, 적 스폰, 유닛/적 교전, 투사체, 베리 자동 공격, 전구 얼음, 승패 */
+
+const BED_X=56;                                   // 근령이(침대) 앞쪽 끝 (적이 여기까지 오면 근령이를 때림)
+const bulbFront=()=>CFG.LANE_LEN-48;              // 전구 앞쪽 끝 (아군이 여기 닿으면 얼음을 때림)
+const SPAWN_X=()=>CFG.LANE_LEN-34;
+const iceHpFor=info=>Math.round((900+150*info.w+150*info.r)*(info.boss?1.6:1)*(info.w===0?0.7:1));
+
+/* 악몽의 가호: 월드 규칙에 정해진 라운드(3·6번째)에서 12초마다 적 전체에 펄스 효과 */
+function nmInit(info){const R=WORLD_RULES[info.w],rule=R&&R.nm;return rule&&rule.rounds.includes(info.r)?{rule,next:rule.every,active:0,warn:false}:null}
+/* 보스 라운드: 보스를 쓰러뜨리기 전에는 얼음(전구)이 깨지지 않음 */
+function iceLocked(){const B=G.B;return !!(B.info.boss&&!B.bossDead)}
+function startRound(w,r){
+  const info=roundInfo(w,r),ice=iceHpFor(info);
+  G.selWorld=w;G.selRound=r;
+  G.B={info,t:0,
+    berry:{side:'a',x:90,hp:stat.berryHp(),max:stat.berryHp(),face:'r',moving:false,ph:0,cdT:0,atk:null,hurt:0},
+    bed:{hp:stat.bedHp(),max:stat.bedHp(),hurt:0,pain:0},
+    ice:{hp:ice,max:ice,idle:0,hurt:0},
+    energy:5,cd:UNITS.map(()=>0),units:[],enemies:[],shots:[],parts:[],zones:[],
+    spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW/2,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
+    spawned:{},lastSp:{},nm:nmInit(info),boss:null,bossDead:false,banner:null,eliteDone:false};
+  const nm=G.B.nm;if(nm)G.B.banner={text:'악몽의 가호',sub:`${nm.rule.every}초마다 ${nm.rule.name}! (${nm.rule.desc})`,t:3.2};
+  G.state='play';G.time=0;
+}
+/* 카메라 자유 이동 (마우스 휠 / 미니맵 클릭·드래그) */
+function camScroll(dx){const B=G.B;if(!B)return;if(!B.camFree){B.camFree=true;B.camTarget=B.camX}B.camTarget=clamp(B.camTarget+dx,0,CFG.LANE_LEN-VW)}
+function camLookAt(worldX){const B=G.B;if(!B)return;B.camFree=true;B.camTarget=clamp(worldX-VW/2,0,CFG.LANE_LEN-VW)}
+function leaveRound(){G.B=null;G.state='levels'}
+
+/* ---------- 소환 ---------- */
+const YO_SEQ=[0,2,-2,1,-1,3,-3];   // 같은 자리에 겹쳐도 구분되도록 유닛마다 세로 위치를 살짝 다르게
+function nextYo(){const B=G.B;B.yoN=((B.yoN||0)+1);return YO_SEQ[B.yoN%YO_SEQ.length]}
+function summon(i){
+  const B=G.B;if(!B||B.over||!unitUnlocked(i))return;
+  const u=UNITS[i];
+  if(B.cd[i]>0||B.energy<u.cost){sfx.no();return}
+  B.energy-=u.cost;B.cd[i]=u.cd;
+  const k=stat.unitScale(i);
+  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0});
+  sfx.summon();
+}
+
+/* ---------- 공통 ---------- */
+function puff(x,y,col,n=6,btn=false){
+  const B=G.B;
+  for(let i=0;i<n;i++)B.parts.push({x,y,vx:(Math.random()-.5)*50,vy:-10-Math.random()*40,g:90,life:0.5+Math.random()*0.4,max:0.9,col,sz:1+(Math.random()<.4?1:0)});
+  if(btn)B.parts.push({x,y:y-2,vx:(Math.random()<.5?-1:1)*(25+Math.random()*20),vy:-30,g:120,life:1.1,max:1.1,col:'#2b2420',sz:2,roll:true});
+}
+function hitSfx(big){const B=G.B;if(B.t-B.sfxT>0.07){B.sfxT=B.t;big?sfx.smack():sfx.hit()}}
+/* 피격: 깜빡임 + 넉백 + 불꽃/타격 이펙트 + 데미지 숫자 + (강타) 화면 흔들림/히트스톱.  dir = 맞은 쪽이 밀려나는 방향(+1 오른쪽 / -1 왼쪽) */
+function hitFx(x,dir,d,col,big,y=-9){
+  const B=G.B;
+  B.parts.push({x,y,vx:0,vy:0,g:0,life:big?0.2:0.14,max:big?0.2:0.14,burst:true,big});
+  for(let i=0;i<(big?7:4);i++)B.parts.push({x,y,vx:dir*(30+Math.random()*60)+(Math.random()-.5)*30,vy:-15-Math.random()*40,g:160,life:0.25+Math.random()*0.2,max:0.45,col:i%2?'#fff':'#ffe27a',sz:1+(big?1:0)});
+  B.parts.push({x:x+(Math.random()-.5)*6,y:y-6,vx:dir*8,vy:-30,g:50,life:0.75,max:0.75,num:Math.max(1,Math.round(d)),col,big});
+}
+function dmg(ent,d,dir=0,o={}){
+  const B=G.B,big=!!o.big;
+  if(ent.puff>0)d*=0.5;   // 푹신 방패 Lv4: 부풀어 있는 동안 받는 피해 절반
+  if(ent.shield>0){   // 신기루 방벽: 보호막이 먼저 피해를 흡수
+    const ab=Math.min(ent.shield,d);ent.shield-=ab;d-=ab;
+    if(d<=0.01){ent.hurt=0.08;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.5,max:0.5,num:Math.max(1,Math.round(ab)),col:'#8fd0ee'});hitSfx();return}
+  }
+  if(o.quiet){   // 화상/빛 영역 같은 지속 피해: 숫자만 가볍게
+    ent.hp-=d;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.55,max:0.55,num:Math.max(1,Math.round(d)),col:o.col||'#fff'});return;
+  }
+  ent.hp-=d;ent.hurt=0.16;ent.kbv=(ent.kbv||0)+dir*(o.kb||45)*(1-(ent.kbResist||0));
+  hitSfx(big);
+  hitFx(ent.x,dir||1,d,ent.side==='e'?(big?'#ffd24a':'#fff6d0'):'#ff7a70',big);
+  if(o.shake)B.shake=Math.max(B.shake,o.shake);
+  if(o.stop)B.freeze=Math.max(B.freeze,o.stop);
+  if(ent===B.berry){B.red=0.3;B.shake=Math.max(B.shake,2.2)}
+}
+function hurtBed(d){const B=G.B;B.bed.hp=Math.max(0,B.bed.hp-d);B.bed.hurt=0.16;B.bed.pain=0.9;hitSfx();B.red=Math.max(B.red,0.2);B.shake=Math.max(B.shake,1.8);hitFx(38,1,d,'#ff7a70',false,-16)}
+const iceStage=r=>r<=0?5:Math.min(4,Math.floor((1-r)*5));   // 얼음 파손 단계 0~4 (5 = 완전히 깨짐)
+function iceShards(n,big){   // 얼음 조각이 튀어 나감
+  const B=G.B;
+  for(let i=0;i<n;i++)B.parts.push({x:bulbFront()+3+Math.random()*26,y:-52+Math.random()*30,vx:(Math.random()-.5)*(big?130:80),vy:-25-Math.random()*(big?80:50),g:230,life:0.55+Math.random()*0.5,max:1.05,col:['#e8f9ff','#bfe9ff','#8fc9e8','#5fa4cc'][i%4],sz:big?3:2});
+}
+function hurtIce(d,big){
+  const B=G.B;
+  if(iceLocked()){B.ice.hurt=0.08;hitSfx();return}   // 보스가 지키는 동안은 얼음이 꿈쩍도 안 함
+  const before=iceStage(B.ice.hp/B.ice.max);
+  B.ice.hp=Math.max(0,B.ice.hp-d);B.ice.idle=0;B.ice.hurt=0.16;hitSfx(big);
+  hitFx(bulbFront()+10,-1,d,'#bfe9ff',big,-36);iceShards(big?6:3,false);
+  const after=iceStage(B.ice.hp/B.ice.max);
+  if(after>before&&after<5){iceShards(12,true);B.shake=Math.max(B.shake,2.2);B.freeze=Math.max(B.freeze,0.05);sfx.crack()}   // 한 단계 더 깨짐
+}
+function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){const d=Math.abs(e.x-x);if(d<bd){bd=d;best=e}}return best}
+function allies(){const B=G.B;return B.units.concat([B.berry])}
+
+/* ---------- 상태이상: 둔화 / 화상 / 기절 ----------
+   같은 종류는 지속 중 중첩 불가 + 끝난 직후 2초 면역, 다른 종류는 서로 무관하게 적용 (베리 · 아군 · 적 공통) */
+function hasFx(e,t){const s=e.fx&&e.fx[t];return !!(s&&s.t>0)}
+function applyFx(e,type,dur,dps=0){
+  const f=e.fx||(e.fx={}),s=f[type]||(f[type]={t:0,imm:0,tick:0,dps:0});
+  if(s.t>0||s.imm>0)return false;
+  s.t=dur;s.dps=dps;s.tick=0.5;
+  const col={slow:'#bfe9ff',burn:'#ff9a4a',stun:'#ffe27a'}[type],B=G.B;
+  for(let i=0;i<6;i++)B.parts.push({x:e.x,y:-8,vx:(Math.random()-.5)*50,vy:-15-Math.random()*30,g:60,life:0.4+Math.random()*0.3,max:0.7,col,sz:2});
+  return true;
+}
+function updateFx(e,dt){
+  if(!e.fx)return;
+  for(const k in e.fx){
+    const s=e.fx[k];
+    if(s.t>0){
+      s.t-=dt;
+      if(k==='burn'){s.tick-=dt;if(s.tick<=0){s.tick+=0.5;dmg(e,s.dps*0.5,0,{quiet:true,col:'#ff9a4a'})}}
+      if(s.t<=0){s.t=0;s.imm=2}
+    }else if(s.imm>0)s.imm-=dt;
+  }
+}
+const moveMul=e=>hasFx(e,'stun')?0:hasFx(e,'slow')?0.6:1;   // 둔화: 이동 -40%
+const rateMul=e=>hasFx(e,'slow')?0.85:1;                       // 둔화: 공격 속도 -15%
+function healEnt(e,amount){
+  const B=G.B;amount=Math.min(amount,e.max-e.hp);if(amount<=0)return;
+  e.hp+=amount;
+  B.parts.push({x:e.x,y:-16,vx:0,vy:-24,g:0,life:0.9,max:0.9,num:'+'+Math.round(amount),col:'#7fe0a8',big:false});
+  for(let i=0;i<7;i++)B.parts.push({x:e.x+(Math.random()-.5)*10,y:-4,vx:0,vy:-20-Math.random()*25,g:0,life:0.6+Math.random()*0.3,max:0.9,col:'#9af0b8',sz:2});
+}
+
+/* ---------- 투사체 ---------- */
+const UNIT_SHOT={slipper:'arrow',icepack:'snow',squirrel:'note'};
+function shoot(side,x,dir,dmgv,kind,o={}){
+  G.B.shots.push({side,x,vx:dir*(o.speed||110),dmg:dmgv,kind,aoe:o.aoe||0,pierce:o.pierce||0,hits:[],life:o.life||1.4,spin:0,
+    h:o.h||7,fx:o.fx||null,zone:!!o.zone,bonus:!!o.bonus,soft:!!o.soft});
+}
+/* 범위 피해. o = {fx:[종류,지속,초당피해], zone:빛 영역, bonus:둔화 중인 적에게 +40%, soft:약한 폭발} */
+function explode(side,x,r,d,o={}){
+  const B=G.B,foes=side==='a'?B.enemies:allies();
+  puff(x,-6,side==='a'?(o.zone?'#fff1a8':'#ffe48a'):'#b9a2e8',o.soft?6:10);
+  if(!o.soft)boomFx(x,r,o.vfx==='bomb'?'bomb':'star');
+  for(const e of foes)if(Math.abs(e.x-x)<=r){
+    const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
+    dmg(e,d*mul,e.x>=x?1:-1,{kb:o.soft?35:90,big:!o.soft});
+    if(o.fx)applyFx(e,o.fx[0],o.fx[1],o.fx[2]||0);
+  }
+  if(o.zone)B.zones.push({x,r:r*1.3,t:2,tick:0.5,dps:Math.max(4,d*0.5)});   // 야광별 Lv4: 착탄 지점에 빛 영역 2초
+  if(!o.soft)B.shake=Math.max(B.shake,1.8);
+  if(side==='a'&&x>=bulbFront()-r)hurtIce(d*(o.ice||0.6));   // 얼음에도 피해 (폭탄은 전부)
+}
+/* 폭발 이펙트: 충격파 고리 + 불덩이(또는 별빛) + 사방으로 튀는 불꽃. 폭탄 = 주황 불덩이, 별 = 금빛 별 */
+function boomFx(x,r,kind){
+  const B=G.B,bomb=kind==='bomb';
+  B.parts.push({x,y:-8,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:r*1.15,col:bomb?'#ff9a3a':'#ffe48a',core:bomb?'#ffe27a':'#fff6c8'});
+  B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.5,col:bomb?'rgba(255,170,70,.55)':'rgba(255,240,170,.5)'});
+  if(!bomb)B.parts.push({x,y:-8,vx:0,vy:0,g:0,life:0.5,max:0.5,starburst:true,r:r*0.95});
+  const cols=bomb?['#ff7a2a','#ffcf4a','#fff1b8','#e8504a']:['#ffe48a','#fff6c8','#ffffff','#ffd24a'];
+  for(let i=0;i<(bomb?22:16);i++){const a=Math.random()*Math.PI*2,sp=50+Math.random()*100;
+    B.parts.push({x,y:-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7-20,g:120,life:0.4+Math.random()*0.35,max:0.75,col:cols[i%cols.length],sz:2+(i%3===0?1:0)})}
+  B.shake=Math.max(B.shake,bomb?3:2.2);
+}
+function updateZones(dt){
+  const B=G.B;
+  for(const z of B.zones){
+    z.t-=dt;z.tick-=dt;
+    if(z.tick<=0){z.tick+=0.5;for(const e of B.enemies)if(Math.abs(e.x-z.x)<=z.r)dmg(e,z.dps*0.5,0,{quiet:true,col:'#ffe48a'})}
+  }
+  B.zones=B.zones.filter(z=>z.t>0);
+}
+function updateShots(dt){
+  const B=G.B;
+  for(const s of B.shots){
+    s.x+=s.vx*dt;s.life-=dt;s.spin+=dt;
+    if(s.dead)continue;
+    if(s.side==='a'){
+      for(const e of B.enemies){
+        if(e.hp<=0||s.hits.includes(e)||Math.abs(e.x-s.x)>6)continue;
+        s.hits.push(e);
+        if(s.aoe){explode('a',s.x,s.aoe,s.dmg,s);s.dead=true;break}
+        dmg(e,s.dmg,1,{kb:s.kind==='bone'?75:35,big:s.kind==='bone'});
+        if(s.pierce>0){s.pierce--;s.dmg*=0.5}else{s.dead=true;break}
+      }
+      if(!s.dead&&s.x>=bulbFront()){if(s.aoe)explode('a',s.x,s.aoe,s.dmg,s);else hurtIce(s.dmg);s.dead=true}
+    }else{
+      for(const a of allies()){
+        if(a.hp<=0||Math.abs(a.x-s.x)>6)continue;
+        dmg(a,s.dmg,-1,{kb:30});s.dead=true;break;
+      }
+      if(!s.dead&&s.x<=BED_X){hurtBed(s.dmg);s.dead=true}
+    }
+    if(s.life<=0)s.dead=true;
+  }
+  B.shots=B.shots.filter(s=>!s.dead);
+}
+
+/* ---------- 적 스폰 ---------- */
+const poolFor=info=>(ROUND_POOLS[info.w]&&ROUND_POOLS[info.w][info.r])||(info.w===0?[{id:'slime',w:1}]:[{id:'slime',w:4},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}]);
+function pickEnemy(info){
+  const B=G.B,pool=poolFor(info).filter(p=>(!p.max||(B.spawned[p.id]||0)<p.max)&&(!p.gap||B.t-(B.lastSp[p.id]===undefined?-999:B.lastSp[p.id])>=p.gap)),tot=pool.reduce((a,p)=>a+p.w,0);
+  if(!pool.length)return null;
+  let v=Math.random()*tot;for(const p of pool){v-=p.w;if(v<=0)return p}return pool[0];
+}
+function spawnFromPool(p){
+  const B=G.B;
+  for(let i=0;i<(p.group||1);i++)spawnEnemy(p.id,i*10);   // 멍덩이처럼 무리로 나오는 적
+  B.spawned[p.id]=(B.spawned[p.id]||0)+1;B.lastSp[p.id]=B.t;
+}
+function spawnEnemy(id,dx=0){
+  const B=G.B,D=ENEMY_BY_ID[id],w=B.info.w,hs=1+0.3*w+0.05*B.info.r,as=1+0.15*w;
+  const e={side:'e',yo:D.kind==='boss'?0:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
+    kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
+  B.enemies.push(e);
+  puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
+  if(!G.seen[id]){   // 처음 만난 적: 도감 등록 + 베리 말풍선
+    G.seen[id]=1;save();if(D.callout)B.bubble={text:D.callout,t:4};
+  }
+  return e;
+}
+function spawnBoss(){
+  const B=G.B,sid='s'+(B.info.r+1),bid=B.info.w===6?((ENEMY_BY_ID[sid]&&ENEMY_BY_ID[sid].impl)?sid:'s1'):((ENEMY_BY_ID['b'+B.info.w]&&ENEMY_BY_ID['b'+B.info.w].impl)?'b'+B.info.w:'b1'),e=spawnEnemy(bid);B.boss=e;   // 월드 6: 6-1~6-5 그림자 보스 (미구현 보스는 임시로 그림자 냥코 대장). 구현 안 된 월드는 임시로 냥코 대장
+  B.banner={text:'보스 등장!',sub:ENEMY_BY_ID[bid].name,t:3};B.shake=Math.max(B.shake,3);sfx.crack();
+  puff(e.x,-12,'#fff6d8',14);
+}
+function updateSpawns(dt){
+  const B=G.B,info=B.info;
+  if(info.boss&&!B.boss&&B.t>=4)spawnBoss();
+  B.spawnT-=dt;
+  if(B.spawnT>0)return;
+  const ramp=Math.max(0.8,1-B.t/600),base=(info.w===0?7.5:7.2-0.45*info.r-0.3*info.w)*(info.boss?1.5:1)*((WORLD_RATE[info.w]&&WORLD_RATE[info.w][info.r])||1);   // 보스 라운드는 일반 적이 드물게
+  B.spawnT=Math.max(2.6,base*ramp);
+  const p=pickEnemy(info);
+  if(p)spawnFromPool(p);
+}
+/* 악몽의 가호 타이머/발동 */
+/* 정예(중간 보스): 4라운드부터, 얼음 피해가 50%에 닿는 순간 1회 등장. 보스전에서는 보스 체력이 50%일 때 소환 */
+function updateElite(){
+  const B=G.B,info=B.info,id=WORLD_ELITE[info.w];
+  if(!id||B.eliteDone||info.r<3)return;
+  const trig=info.boss?(B.boss&&!B.bossDead&&B.boss.hp<=B.boss.max*0.5):(B.ice.hp<=B.ice.max*0.5);
+  if(!trig)return;
+  B.eliteDone=true;spawnEnemy(id);
+  B.banner={text:'정예 등장!',sub:ENEMY_BY_ID[id].name,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
+}
+function updateNm(dt){
+  const B=G.B,n=B.nm;
+  if(B.banner){B.banner.t-=dt;if(B.banner.t<=0)B.banner=null}
+  if(!n)return;
+  if(n.active>0)n.active-=dt;
+  n.next-=dt;n.warn=n.next<=2&&n.next>0;
+  if(n.next<=0){
+    n.next=n.rule.every;n.active=n.rule.dur;n.warn=false;
+    if(n.rule.type==='shield')for(const e of B.enemies){const D=ENEMY_BY_ID[e.id];e.shield=e.max*(D.kind==='boss'?n.rule.bossPct:n.rule.pct);e.shieldT=n.rule.dur}   // 적 전체에 보호막 (남은 보호막은 새로 덮어씀)
+    B.banner={text:'악몽의 가호 발동!',sub:`${n.rule.name} · ${n.rule.desc}`,t:2.2};B.shake=Math.max(B.shake,1.6);sfx.hit();
+  }
+}
+
+/* ---------- 교전 (유닛/적 공통 AI) ---------- */
+function blocked(e,dir,list){for(const o of list)if(o!==e&&(o.x-e.x)*dir>0&&(o.x-e.x)*dir<3)return true;return false}
+function doUnitAttack(u){
+  const B=G.B,id=u.uid,foe=nearest(B.enemies,u.x,u.range),lv4=u.lv>=4;
+  u.atkT=0.2;
+  if(u.kind==='bomb'){explode('a',u.x+8,24,u.atk,{fx:lv4?['burn',4,u.atk*0.06]:null,vfx:'bomb'});u.hp=0;return}   // 핫팩 Lv4: 폭발에 맞은 적은 화상
+  if(u.kind==='melee'){foe?dmg(foe,u.atk,1,{kb:50}):hurtIce(u.atk);return}
+  if(u.kind==='aoe'){shoot('a',u.x+6,1,u.atk,'star',{speed:55,aoe:16,life:3,zone:lv4});return}                 // 야광별 Lv4: 빛 영역
+  if(id==='icepack')shoot('a',u.x+6,1,u.atk,'snow',{speed:100,aoe:10,soft:true,fx:['slow',2.5],bonus:lv4});   // 작은 범위 + 둔화, Lv4: 둔화 중인 적에게 +40%
+  else if(id==='slipper')shoot('a',u.x+6,1,u.atk,'arrow',{speed:120,pierce:lv4?1:0});                           // 양말 궁수 Lv4: 관통 1회
+  else shoot('a',u.x+6,1,u.atk,'note',{speed:100});
+}
+/* 다람쥐 바드: 10초마다 주변 아군 1명에게 공속 버프 (이미 버프 중인 유닛, 핫팩 제외). Lv4: 50% 확률로 체력 비율이 가장 낮은 아군 회복 */
+function squirrelSkill(u){
+  const B=G.B;u.skillCd=10;
+  const near=B.units.filter(a=>a!==u&&a.uid!=='hotpack'&&a.hp>0&&Math.abs(a.x-u.x)<=90);
+  if(u.lv>=4&&Math.random()<0.5){
+    const pool=near.concat(Math.abs(B.berry.x-u.x)<=90?[B.berry]:[]).filter(a=>a.hp<a.max*0.95).sort((a,c)=>a.hp/a.max-c.hp/c.max);
+    if(pool.length){healEnt(pool[0],pool[0].max*0.3);sfx.buy();return}
+  }
+  const cand=near.filter(a=>!(a.haste>0));
+  if(!cand.length){u.skillCd=2;return}
+  const t=nearest(cand,u.x,999);t.haste=5;sfx.summon();
+  for(let i=0;i<8;i++)B.parts.push({x:t.x+(Math.random()-.5)*10,y:-4,vx:0,vy:-25-Math.random()*20,g:0,life:0.5+Math.random()*0.3,max:0.8,col:'#f7d85a',sz:2});
+}
+function updateUnits(dt){
+  const B=G.B;
+  for(const u of B.units){
+    u.ph+=dt;u.atkT=Math.max(0,u.atkT-dt);u.hurt=Math.max(0,u.hurt-dt);
+    updateFx(u,dt);
+    if(u.haste>0)u.haste-=dt;
+    if(u.puff>0)u.puff-=dt;
+    const stunned=hasFx(u,'stun');
+    u.cdT-=dt*rateMul(u)*(u.haste>0?1.4:1);
+    if(u.uid==='cushion'&&u.lv>=4&&!u.puffUsed&&u.hp<=u.max*0.5){u.puffUsed=true;u.puff=6;puff(u.x,-6,'#ffe9a8',10)}   // 푹신 방패 Lv4: 체력 절반 이하에서 빵빵하게 부풀기
+    if(u.uid==='squirrel'){u.skillCd-=dt;if(u.skillCd<=0&&!stunned)squirrelSkill(u)}
+    if(stunned)continue;
+    if(u.kind==='bomb'){   // 핫팩 폭탄병: 아군 사이를 뚫고 달려가 첫 적과 닿은 뒤 일정 거리 더 돌파해서 폭발. 적이 없으면 전구 탑까지 가서 터짐
+      if(u.dash==null&&nearest(B.enemies,u.x,u.range))u.dash=24;
+      const locked=iceLocked(),sp=u.spd*1.4*moveMul(u)*dt;
+      u.hit=false;u.x=Math.min(locked?bulbFront()-40:bulbFront()-2,u.x+sp);   // 보스 라운드에서 적이 없으면 탑 앞에서 대기
+      if(u.dash!=null)u.dash-=sp;
+      if((u.dash!=null&&u.dash<=0)||(!locked&&u.x>=bulbFront()-2)){
+        explode('a',u.x+6,24,u.atk,{fx:u.lv>=4?['burn',4,u.atk*0.06]:null,ice:1,vfx:'bomb'});
+        u.atkT=0.2;u.hp=0;
+      }
+      continue;
+    }
+    const foe=nearest(B.enemies,u.x,u.range),atIce=u.x>=bulbFront()-u.range&&!iceLocked(),engaged=foe||atIce;
+    if(u.extraT>0){u.extraT-=dt;if(u.extraT<=0&&engaged)doUnitAttack(u)}   // 인형 병정 Lv4: 일정 확률로 2회 연속 공격
+    if(engaged){
+      u.hit=true;
+      if(u.cdT<=0){
+        u.cdT=u.int;doUnitAttack(u);
+        if(u.uid==='bear'&&u.lv>=4&&Math.random()<0.25)u.extraT=0.18;
+      }
+    }else{
+      u.hit=false;
+      u.x=Math.min(bulbFront(),u.x+u.spd*moveMul(u)*dt);   // 줄 서지 않고 겹쳐서 전진 (여러 유닛이 동시에 공격)
+    }
+  }
+}
+/* 내려찍기: 앞쪽 범위의 아군(베리 포함)에게 큰 피해 + 기절 */
+function doSlam(e,D){
+  const B=G.B,s=D.slam,x0=e.x-s.range,x1=e.x+4;
+  for(const a of allies())if(a.hp>0&&a.x>=x0&&a.x<=x1){dmg(a,e.atk*s.mul,-1,{kb:120,big:true,shake:3});applyFx(a,'stun',s.stun)}
+  B.parts.push({x:e.x-s.range/2,y:-3,vx:0,vy:0,g:0,life:0.4,max:0.4,ring:true,r:s.range*0.75,col:'#d9c9a0',core:'#fff6d8'});
+  for(let i=0;i<10;i++)B.parts.push({x:e.x-Math.random()*s.range,y:-2,vx:(Math.random()-.5)*60,vy:-15-Math.random()*30,g:90,life:0.4+Math.random()*0.3,max:0.7,col:i%2?'#d9c9a0':'#b8a77c',sz:2});
+  B.shake=Math.max(B.shake,D.kind==='boss'?4.5:3);sfx.smack();
+}
+function updateEnemies(dt){
+  const B=G.B,nmMul=(B.nm&&B.nm.active>0&&B.nm.rule.mul)?B.nm.rule.mul:1;
+  for(const e of B.enemies){
+    const D=ENEMY_BY_ID[e.id];
+    e.ph+=dt;e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);
+    updateFx(e,dt);
+    if(e.shieldT>0){e.shieldT-=dt;if(e.shieldT<=0)e.shield=0}
+    if(D.rage&&!e.rageUsed&&e.hp<=e.max*D.rage.hp){e.rageUsed=true;e.rageT=D.rage.dur;puff(e.x,-8,'#ff6a4a',12);B.shake=Math.max(B.shake,2)}   // 자칼 수호자: 체력 50% 이하에서 1회 분노
+    if(e.rageT>0)e.rageT-=dt;
+    const atk=e.atk*(e.rageT>0?D.rage.mul:1);
+    if(hasFx(e,'stun')){e.slamT=0;e.dblT=0;continue}
+    if(e.dblT>0){   // 전갈의 두 번째 타격
+      e.dblT-=dt;
+      if(e.dblT<=0){const t2=nearest(allies(),e.x,e.range);e.atkT=0.2;if(t2)dmg(t2,atk,-1,{kb:40});else if(e.x<=BED_X+e.range)hurtBed(atk)}
+    }
+    if(e.slamT>0){e.slamT-=dt;if(e.slamT<=0){e.slamT=0;doSlam(e,D)}continue}   // 내려찍기 준비 중에는 제자리
+    e.cdT-=dt*rateMul(e);
+    if(D.slam){
+      e.skillCd-=dt;
+      if(e.skillCd<=0&&nearest(allies(),e.x,D.slam.range)){e.slamT=0.6;e.skillCd=D.slam.every;e.atkT=0.6}
+    }
+    if(D.summon){   // 보스: 부하 소환
+      e.sumCd-=dt;
+      if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9}}
+    }
+    const tgt=D.rush?(Math.abs(B.berry.x-e.x)<=e.range?B.berry:null):nearest(allies(),e.x,e.range),atBed=e.x<=BED_X+e.range;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
+    if(tgt||atBed){
+      e.hit=true;
+      if(e.cdT<=0){
+        e.cdT=e.int;e.atkT=0.2;
+        if(e.range>20)shoot('e',e.x-(D.shot==='spit'?11:5),-1,atk,D.shot||'yawn',{speed:D.shot==='spit'?85:70,h:D.shot==='spit'?15:7});   // 구불뱀은 입에서 발사
+        else tgt?dmg(tgt,atk,-1,{kb:40}):hurtBed(atk);
+        if(D.double)e.dblT=0.25;
+      }
+    }else{
+      e.hit=false;
+      e.x-=e.spd*moveMul(e)*nmMul*dt;
+    }
+  }
+}
+function applyKnock(dt){   // 맞은 쪽이 뒤로 밀렸다가 멈춤
+  const B=G.B;
+  for(const e of B.enemies.concat(B.units,[B.berry])){
+    if(!e.kbv)continue;
+    e.x=clamp(e.x+e.kbv*dt,12,CFG.LANE_LEN-12);
+    e.kbv*=Math.max(0,1-dt*11);if(Math.abs(e.kbv)<3)e.kbv=0;
+  }
+}
+/* 보스 처치 연출: 남은 적이 모두 흩어지고 → 카메라가 전구로 이동 → 얼음이 단계별로 깨지며 → 점등/클리어 */
+function startFinale(){
+  const B=G.B;
+  for(const e of B.enemies){puff(e.x,-8,'#8e84d8',12);puff(e.x,-8,'#fff6d8',4)}
+  B.enemies=[];B.shots=[];
+  B.finale={t:0,stage:iceStage(B.ice.hp/B.ice.max),shardT:0};
+  B.camFree=true;B.camTarget=clamp(bulbFront()+16-VW/2,0,CFG.LANE_LEN-VW);
+  B.berry.atk=null;B.berry.moving=false;
+}
+function updateFinale(dt){
+  const B=G.B,f=B.finale;f.t+=dt;
+  if(f.t<1.0)return;   // 카메라가 전구 쪽으로 이동하는 동안 잠깐 대기
+  const p=clamp((f.t-1.0)/2.0,0,1),ease=p*p*(3-2*p);
+  B.ice.hp=B.ice.max*(1-ease);B.ice.idle=0;
+  f.shardT-=dt;if(f.shardT<=0){f.shardT=0.13;B.ice.hurt=0.12;iceShards(3,false);sfx.hit()}   // 금이 가며 조각이 튐
+  const st=iceStage(B.ice.hp/B.ice.max);
+  if(st>f.stage&&st<5){f.stage=st;iceShards(14,true);B.shake=Math.max(B.shake,2.6);B.freeze=Math.max(B.freeze,0.04);sfx.crack()}   // 한 단계 더 깨짐
+  if(p>=1){B.ice.hp=0;finishRound(true)}
+}
+function sweepDead(){
+  const B=G.B;
+  for(const e of B.enemies)if(e.hp<=0&&!e.gone){
+    e.gone=true;if(!e.noReward){B.earned+=e.reward;B.kills++;B.energy=Math.min(CFG.ENERGY_MAX,B.energy+0.5)}   // 시간이 다 돼서 흩어진 소환수는 보상 없음
+    puff(e.x,-6,'#8e84d8',12);B.shake=Math.max(B.shake,1.2);
+    if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
+    if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+e.reward});sfx.pop&&sfx.pop();
+  }
+  B.enemies=B.enemies.filter(e=>!e.gone);
+  if(B.bossDead&&!B.finale)startFinale();
+  for(const u of B.units)if(u.hp<=0&&!u.gone){u.gone=true;puff(u.x,-6,'#fbf8f3',9,true)}
+  B.units=B.units.filter(u=>!u.gone);
+}
+
+/* ---------- 베리 자동 공격 (가까우면 휘두르기 / 중간이면 던지기 / 멀면 없음) ---------- */
+function updateBerry(dt){
+  const B=G.B,b=B.berry;
+  updateFx(b,dt);
+  const stun=hasFx(b,'stun'),dir=stun?0:(K.right?1:0)-(K.left?1:0);
+  if(stun)b.atk=null;
+  b.moving=dir!==0;
+  if(dir){b.x=clamp(b.x+dir*CFG.BERRY_SPEED*moveMul(b)*dt,12,CFG.LANE_LEN-12);b.ph+=dt;b.face=dir>0?'r':'l'}
+  b.hurt=Math.max(0,b.hurt-dt);b.cdT-=dt*rateMul(b);
+  const foe=nearest(B.enemies,b.x,stat.rangedRange());
+  const mr=stat.meleeRange();
+  if(foe)b.face=foe.x>=b.x?'r':'l';
+  if(b.atk){   // 공격 모션 진행 + 타격 시점에 효과 적용
+    const a=b.atk;a.t+=dt;
+    const p=a.t/a.dur;
+    if(!a.hit&&p>=a.hitAt){
+      a.hit=true;const d=b.face==='r'?1:-1;
+      if(a.kind==='melee'){
+        for(const e of B.enemies){const dx=(e.x-b.x)*d;if(dx>=-4&&dx<=mr)dmg(e,stat.meleeDmg(),d,{kb:130,big:true,shake:2.4,stop:0.05})}
+        if(b.x>=bulbFront()-mr){hurtIce(stat.meleeDmg(),true);B.shake=Math.max(B.shake,1.6)}   // 범위 안에 전구(얼음)가 있으면 적과 함께 같이 맞음
+      }else shoot('a',b.x+d*8,d,stat.rangedDmg(),'bone',{speed:130,pierce:stat.pierce(),life:1.2});
+    }
+    if(a.t>=a.dur)b.atk=null;
+  }
+  if(!b.atk&&b.cdT<=0&&!stun){
+    let kind=null;
+    if(foe)kind=Math.abs(foe.x-b.x)<=mr?'melee':'ranged';
+    else if(b.x>=bulbFront()-mr&&!iceLocked()){kind='melee';b.face='r'}
+    else if(bulbFront()-b.x<=stat.rangedRange()&&!iceLocked()){kind='ranged';b.face='r'}   // 적이 없어도 얼음이 원거리 사거리 안이면 뼈다귀를 던져서 얼음을 때림
+    if(kind){
+      const iv=stat.atkInt();b.cdT=iv;
+      b.atk={kind,t:0,dur:Math.min(kind==='melee'?0.5:0.6,iv),hit:false,hitAt:kind==='melee'?0.45:0.3};
+    }
+  }
+}
+
+/* ---------- 메인 업데이트 ---------- */
+function finishRound(win){
+  const B=G.B;if(B.over)return;
+  B.over=win?'win':'lose';B.overT=0;
+  if(win){sfx.win();B.lit=0.01;for(let i=0;i<44;i++)B.parts.push({x:bulbFront()+16,y:-38,vx:(Math.random()-.5)*190,vy:-30-Math.random()*100,g:170,life:1.3,max:1.3,col:['#e8f9ff','#bfe9ff','#8fc9e8','#ffe48a'][i%4],sz:2+(i%3===0?1:0)});B.shake=3}
+  else sfx.lose();
+}
+function updateParts(dt){
+  const B=G.B;
+  for(const p of B.parts){p.life-=dt;p.x+=p.vx*dt;p.vy+=(p.g||0)*dt;p.y+=p.vy*dt;if(p.roll&&p.y>0){p.y=0;p.vy=0;p.vx*=0.96}}
+  B.parts=B.parts.filter(p=>p.life>0);
+}
+function updateBattle(dt){
+  const B=G.B;B.t+=dt;G.time+=dt;
+  if(B.bubble){B.bubble.t-=dt;if(B.bubble.t<=0)B.bubble=null}
+  B.bed.hurt=Math.max(0,B.bed.hurt-dt);B.bed.pain=Math.max(0,B.bed.pain-dt);
+  {const tgt=B.camFree?B.camTarget:clamp(B.berry.x-VW/2,0,CFG.LANE_LEN-VW);B.camX+=(tgt-B.camX)*Math.min(1,dt*(B.finale?3.2:12))}   // 처치 연출 중에는 카메라를 천천히 이동   // 카메라: 베리를 따라가거나(기본) 휠/미니맵으로 자유 이동
+  B.ice.hurt=Math.max(0,B.ice.hurt-dt);
+  B.shake=Math.max(0,B.shake-dt*14);B.red=Math.max(0,B.red-dt);
+  if(B.freeze>0){B.freeze-=dt;updateParts(dt*0.25);return}   // 히트스톱: 강타 순간 잠깐 멈춤
+  updateParts(dt);
+  if(B.finale&&!B.over){updateFinale(dt);return}   // 보스 처치 연출 중에는 전투를 멈춤
+  if(B.over){B.overT+=dt;if(B.over==='win')B.lit=Math.min(1,B.lit+dt*1.5);return}
+  B.energy=Math.min(CFG.ENERGY_MAX,B.energy+stat.energyRate()*dt);
+  if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
+  if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
+  for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
+  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateSpawns(dt);updateElite();updateNm(dt);sweepDead();
+  B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생
+  if(B.ice.hp<=0){B.ice.hp=0;finishRound(true)}
+  else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);
+}
+
+/* 결과 화면으로: 별 계산 + 보상 */
+function openResult(){
+  const B=G.B,win=B.over==='win',info=B.info;
+  let stars=0;const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
+  if(win){
+    stars=1+(B.berry.hp/B.berry.max>=0.5?1:0)+(B.bed.hp/B.bed.max>=0.7?1:0);
+    rewards.push({label:'클리어 보상',val:15+info.w*15,always:true});
+    const old=G.prog[info.w][info.r];
+    G.prog[info.w][info.r]=Math.max(old,stars);
+    if(old===0)rewards.push({label:'첫 클리어 보너스',val:70});
+  }
+  const coins=rewards.reduce((a,r)=>a+r.val,0);
+  G.coins+=coins;save();
+  G.result={win,stars,coins,rewards,info,kills:B.kills};G.B=null;G.state='result';G.time=0;
+}
+function nextRound(){   // 결과 → 다음 라운드(있으면) 또는 레벨 선택
+  const {w,r}=G.result.info,W=WORLDS[w];
+  if(r<W.rounds-1)startRound(w,r+1);
+  else if(w<WORLDS.length-1){G.selWorld=w+1;G.state='levels'}else G.state='levels';
+}

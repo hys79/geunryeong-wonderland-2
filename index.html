@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>이상한 나라의 근령이 2</title>
+<style>
+  /* 게임 폰트: fonts/game.woff2 (1편과 동일) */
+  @font-face{font-family:'GameFont';src:url('fonts/game.woff2') format('woff2'),url('fonts/game.ttf') format('truetype'),url('fonts/game.otf') format('opentype');font-display:swap}
+  html,body{margin:0;height:100%;background:#0d1f26;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<canvas id="c" width="960" height="576"></canvas>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/unitsprites.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/render.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/debug.js"></script>   <!-- 개발자 모드 (설정에서 배경음악 15% / 효과음 57% 후 닫기로 활성화). 완전히 막으려면 이 줄을 지우세요 -->
+<script src="js/main.js"></script>
+</body>
+</html>

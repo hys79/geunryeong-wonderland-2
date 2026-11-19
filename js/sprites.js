@@ -1,0 +1,377 @@
+'use strict';
+/* 도트 그래픽: 근령이/베리 (1편에서 가져옴) */
+const R=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+/* ---------- 스프라이트 (코드로 그리는 8bit) ---------- */
+/* ---------- 근령이: 4방향 걷기(팔·몸 흔들림), 숨쉬기, 깜빡임, 지침(어깨 처짐), 앉기 전환, 줄에 끌려가는 기울기 ---------- */
+function drawGeun(g,x,y,dir,moving,t,tired,sit,lean,gt){
+  const sa=typeof sit==='number'?sit:(sit?1:0),sy=Math.round(2*sa);   // 앉으면 몸이 아래로
+  lean=lean|0;gt=gt||0;
+  const ox=Math.round(x-8),oy=Math.round(y-16)+sy;
+  const ph=moving?Math.floor(t*9)%4:0;                          // 걷기 4단계
+  const bob=moving&&(ph===1||ph===3)?1:0;                       // 걸을 때 몸이 살짝 위아래로
+  const br=(!moving&&sa<0.5&&Math.floor(gt*1.1)%2===1)?1:0;     // 가만히 있을 때 숨쉬기
+  const droop=tired?1:0;                                        // 지치면 어깨·머리가 처짐
+  const hood='#e0715a',hoodS='#c45a45',skin='#f3cfb0',pants='#2f3b52';
+  R(g,'rgba(20,38,44,.25)',ox+2,oy-sy+14,12,2);
+  // 다리 (앉으면 가려짐)
+  if(sa<0.6){
+    if(dir==='l'||dir==='r'){
+      const s=dir==='r'?1:-1,fa=[-2,0,2,0][ph]*s,ba=[2,0,-2,0][ph]*s;
+      R(g,'#252f44',ox+7+ba,oy+13,3,3);R(g,pants,ox+6+fa,oy+13,3,3);
+    }else{
+      R(g,pants,ox+4,oy+13-(ph===1?1:0),3,3);R(g,pants,ox+9,oy+13-(ph===3?1:0),3,3);
+    }
+  }
+  // 몸통
+  R(g,hood,ox+3+lean,oy+6+bob,10,1);R(g,hood,ox+2+lean,oy+7+bob,12,6);R(g,hood,ox+3,oy+13+bob,10,1);
+  R(g,hoodS,ox+3,oy+12+bob,10,1);
+  if(dir==='d')R(g,'#f09a85',ox+6+lean,oy+9+bob,4,1);
+  // 팔
+  if(dir==='d'||dir==='u'){
+    const al=moving?(ph===1?-1:ph===3?1:0):0;
+    R(g,hoodS,ox+1+lean,oy+9+bob+al+droop,2,4);R(g,hoodS,ox+13+lean,oy+9+bob-al+droop,2,4);
+    R(g,skin,ox+1+lean,oy+13+bob+al+droop,2,1);R(g,skin,ox+13+lean,oy+13+bob-al+droop,2,1);
+  }else{
+    const aa=moving?[-2,0,2,0][ph]*(dir==='r'?1:-1):0;
+    R(g,hoodS,ox+7+aa,oy+8+bob+droop,2,4);R(g,skin,ox+7+aa,oy+12+bob+droop,2,1);
+  }
+  // 머리
+  const hy=oy+bob+br+droop,hx=ox+lean;
+  R(g,skin,hx+4,hy+1,8,6);R(g,skin,hx+3,hy+2,10,4);
+  const blink=(gt%3.4)<0.12,eh=(blink||tired)?1:2;                // 깜빡임 / 졸린 눈
+  if(dir==='u'){R(g,'#2b2420',hx+3,hy,10,7)}
+  else{
+    R(g,'#2b2420',hx+3,hy,10,3);R(g,'#2b2420',hx+4,hy,8,1);
+    if(dir==='d'&&tired===2){R(g,'#241c1c',hx+4,hy+5,3,1);R(g,'#241c1c',hx+9,hy+5,3,1);R(g,'#c97a6a',hx+7,hy+6,2,1)}   // 자는 중: 감은 눈(가로선)
+    else if(dir==='d'){R(g,'#241c1c',hx+5,hy+4+(2-eh),2,eh);R(g,'#241c1c',hx+9,hy+4+(2-eh),2,eh);R(g,'#c97a6a',hx+7,hy+6,2,1)}
+    if(dir==='l'){R(g,'#2b2420',hx+9,hy+3,4,3);R(g,'#241c1c',hx+4,hy+4+(2-eh),2,eh)}
+    if(dir==='r'){R(g,'#2b2420',hx+3,hy+3,4,3);R(g,'#241c1c',hx+10,hy+4+(2-eh),2,eh)}
+  }
+}
+
+/* ---------- 베리: 4방향, 걷기 4단계(다리·귀·꼬리), 가만히 있을 때 꼬리 흔들기/킁킁/앉기, 땅 파기, 기뻐하기(점프+하트) ----------
+   face: 'l' | 'r' | 'u' | 'd' (숫자 1/-1도 허용) · mode: 'dig' | 'happy' | 'sit' | null · t: 걷기 위상 · gt: 전체 시간 */
+function drawBerry(g,x,y,face,moving,t,mode,gt){
+  gt=gt||0;
+  if(face===1||face===undefined)face='r';else if(face===-1)face='l';
+  const k='#1f2226',k2='#3a3f46',amber='#f2b84b',pink='#ff8aa8';
+  const dig=mode==='dig',happy=mode==='happy',sit=mode==='sit';
+  const ph=moving?Math.floor(t*14)%4:0,bob=moving&&(ph===1||ph===3)?1:0;
+  const hop=happy?Math.round(Math.abs(Math.sin(gt*11))*3):0;                   // 기뻐서 폴짝
+  const ox=Math.round(x-6),oy=Math.round(y-10)-hop;
+  const wag=happy?Math.floor(gt*22)%2:(moving?Math.floor(gt*16)%2:Math.floor(gt*3.2)%2);   // 꼬리 흔들기
+  const earFl=(moving||happy)?Math.floor(gt*14)%2:0;                           // 귀 펄럭
+  const sniff=(!moving&&!mode&&Math.floor(gt*1.6)%7===0)?1:0;                  // 가끔 킁킁
+  const hd=dig?2:sniff;
+  const blink=(gt%3.1)<0.12;
+  R(g,'rgba(20,38,44,.25)',ox,oy+10+hop,12,2);
+  if(face==='l'||face==='r'){
+    const fl=face==='l';
+    const r=(c,lx,ly,w,h)=>R(g,c,fl?ox+12-lx-w:ox+lx,oy+ly,w,h);
+    if(sit){r(k,5,7,2,5);r(k,1,9,4,3)}   // 앉은 자세: 앞다리는 곧게, 뒷다리는 접힘
+    else{
+      const fa=dig?(Math.floor(gt*18)%2?2:-1):[2,0,-2,0][ph],ba=[-2,0,2,0][ph];
+      r(k2,6-fa,10,2,2);r(k2,2-ba,10,2,2);   // 먼 쪽 다리
+      r(k,5+fa,10,2,2);r(k,1+ba,10,2,2);     // 가까운 쪽 다리
+    }
+    if(sit){r(k,0,8,6,4);r(k,4,5,4,6)}else{r(k,0,5-bob,8,5);r(k2,1,6-bob,5,2)}
+    if(sit)r(k,-1,10,3,2);else{r(k,-1,3-bob-wag,3,3);r(k2,-1,3-bob-wag,2,1)}            // 꼬리 방울
+    r(k,6,1-bob+hd,6,6);r(k2,7,1-bob+hd,3,2);r(k,8,0-bob+hd,3,1);                        // 머리 + 위쪽 털뭉치
+    r(k,10,4-bob+hd,2,2);r(k2,5,2-bob+hd+earFl,2,5);                                    // 주둥이, 귀
+    r(amber,5,5-bob,3,1);                                                               // 목걸이
+    if(!blink)r('#f0f0ff',9,3-bob+hd,1,1);
+    r(pink,10,6-bob+hd,1,(moving||happy)?2:1);                                          // 혀
+    if(dig){for(let i=0;i<3;i++){const d=Math.floor(gt*30+i*5)%6;R(g,'#b8946a',fl?ox+13+d:ox-2-d,oy+8-Math.floor(gt*40+i*7)%5,2,2)}}   // 튀는 흙
+  }else{
+    const down=face==='d',lu=ph===1?1:0,ru=ph===3?1:0;
+    if(sit){R(g,k,ox+3,oy+9,2,3);R(g,k,ox+7,oy+9,2,3)}
+    else{R(g,k,ox+3,oy+10-lu,2,2);R(g,k,ox+7,oy+10-ru,2,2)}
+    R(g,k,ox+3,oy+6-bob,6,5);R(g,k2,ox+4,oy+7-bob,4,2);
+    if(!down){const tx=ox+4+(wag?1:0);R(g,k,tx,oy+8-bob,3,3);R(g,k2,tx,oy+8-bob,2,1)}   // 뒷모습: 꼬리 방울이 좌우로 흔들림
+    R(g,k,ox+2,oy-bob+hd,8,7);R(g,k2,ox+4,oy-bob+hd,4,1);R(g,k,ox+4,oy-1-bob+hd,4,1);
+    R(g,k2,ox,oy+2-bob+hd+earFl,2,5);R(g,k2,ox+10,oy+2-bob+hd+earFl,2,5);
+    if(down){
+      if(!blink){R(g,'#f0f0ff',ox+4,oy+3-bob+hd,1,1);R(g,'#f0f0ff',ox+7,oy+3-bob+hd,1,1)}
+      R(g,pink,ox+5,oy+5-bob+hd,2,1);if(moving||happy)R(g,pink,ox+6,oy+6-bob+hd,1,2);
+    }
+    R(g,amber,ox+4,oy+7-bob,4,1);
+    if(dig){for(let i=0;i<3;i++){const d=Math.floor(gt*30+i*5)%6;R(g,'#b8946a',ox+(i%2?-2-d:12+d),oy+8-Math.floor(gt*40+i*7)%5,2,2)}}
+  }
+  if(happy){   // 머리 위로 떠오르는 하트
+    const hy2=oy-8-(Math.floor(gt*6)%3);
+    R(g,pink,ox+3,hy2,2,1);R(g,pink,ox+6,hy2,2,1);R(g,pink,ox+2,hy2+1,7,1);R(g,pink,ox+3,hy2+2,5,1);R(g,pink,ox+4,hy2+3,3,1);R(g,pink,ox+5,hy2+4,1,1);
+  }
+}
+
+
+/* ---------- 베리 공격 모션 (뼈다귀 무기) ----------
+   kind: 'melee' = 뼈다귀 휘두르기(전방 범위) / 'ranged' = 뼈다귀 던지기. 오른쪽을 보고 서 있고, (x,y)는 발 위치.
+   t: 시간(초). 전투에서도 같은 함수를 쓰면 됨 (M2). */
+const BONE_C='#f4ecd8', BONE_S='#c9bfa6';
+function drawBone(g,cx,cy,ang,len){   // 한쪽 끝 (cx,cy)에서 ang 방향으로 len칸짜리 뼈다귀. 양 끝에 마디
+  const dx=Math.cos(ang),dy=Math.sin(ang);
+  for(let i=1;i<len;i++)R(g,i%2?BONE_C:BONE_S,Math.round(cx+dx*i),Math.round(cy+dy*i),1,1);
+  for(const e of [0,len]){const ex=Math.round(cx+dx*e),ey=Math.round(cy+dy*e);R(g,BONE_C,ex-1,ey-1,2,2);R(g,BONE_S,ex,ey,1,1)}
+}
+function holdBone(g,mx,my,ang,len){   // 입(mx,my)이 뼈다귀 앞쪽 1/3 지점을 물고 있는 모양
+  const o=len*0.3;drawBone(g,mx-Math.cos(ang)*o,my-Math.sin(ang)*o,ang,len);
+}
+/* p = 공격 진행도(0~1), face = 'r'|'l', noFlight = true면 던진 뼈다귀는 그리지 않음(전투에서는 실제 투사체가 따로 날아감) */
+function drawBerryAtkP(g,x,y,kind,p,t,face,noFlight){
+  g.save();if(face==='l'){g.translate(2*x,0);g.scale(-1,1)}
+  const mx=x+4,my=y-3;   // 입 (왼쪽 아래: 주둥이 끝)
+  if(kind==='melee'){
+    let a,lunge=0,swing=0;
+    if(p<0.4){a=0.1-2.2*(p/0.4)}                                    // 물고 있다가 뒤로 젖히기
+    else if(p<0.58){swing=(p-0.4)/0.18;a=-2.1+3.0*swing;lunge=1}   // 내려치기 (빠르게)
+    else if(p<0.8){a=0.9;lunge=1}                                   // 잠깐 멈춤
+    else{a=0.9-0.8*((p-0.8)/0.2)}                                   // 제자리로 (물고 있는 자세)
+    drawBerry(g,x+lunge,y,'r',false,0,null,t);
+    if(swing>0){   // 휘두른 궤적(범위 공격 느낌)
+      for(let k=0;k<16;k++){const aa=-2.1+3.0*Math.max(0,swing-k*0.03);const al=(0.75-k*0.045).toFixed(2);
+        for(const r of [9,10,11,12,13])R(g,`rgba(255,255,255,${al})`,Math.round(mx+lunge+Math.cos(aa)*r),Math.round(my+Math.sin(aa)*r),1,1)}
+    }
+    holdBone(g,mx+lunge,my,a,9);
+  }else{
+    drawBerry(g,x,y,'r',false,0,null,t);
+    if(p<0.3)holdBone(g,mx,my,0.1-1.0*(p/0.3),8);                  // 입에 물고 고개 들어 겨냥
+    else if(p<0.8){                                                // 던짐: 포물선 + 회전
+      if(!noFlight){const q=(p-0.3)/0.5,bx=mx+4+q*18,by=my-Math.sin(Math.PI*q)*9,ang=t*22;
+        drawBone(g,Math.round(bx-Math.cos(ang)*4),Math.round(by-Math.sin(ang)*4),ang,8)}
+    }else if(p>0.93)holdBone(g,mx,my,0.1,8);                      // 새 뼈다귀를 다시 뭄
+  }
+  g.restore();
+}
+function drawBerryAtk(g,x,y,kind,t){   // 반복 재생용 (상점 등)
+  const T=kind==='melee'?0.9:1.3;drawBerryAtkP(g,x,y,kind,(t%T)/T,t,'r',false);
+}
+
+/* ---------- 베리 잠자는 모습 (꿈 에너지): 웅크려 누워 숨쉬고, zZ가 떠오름. (x,y)는 바닥 중앙 ---------- */
+function drawBerrySleep(g,x,y,t){
+  const k='#1f2226',k2='#3a3f46',amber='#f2b84b',br=Math.floor(t*1.1)%2;   // br: 숨쉴 때 등이 살짝 올라감
+  R(g,'rgba(20,38,44,.25)',x-9,y-1,19,2);
+  R(g,k,x-7,y-6-br,10,5+br);R(g,k,x-6,y-7-br,8,1);R(g,k2,x-5,y-6-br,6,1);   // 몸통(등) + 하이라이트
+  R(g,k,x-9,y-5,3,4);R(g,k2,x-9,y-5,2,1);                                    // 뒷다리(웅크린 엉덩이)
+  const tw=Math.floor(t*0.8)%2;R(g,k,x-11,y-3-tw,3,2);R(g,k2,x-11,y-3-tw,2,1);   // 꼬리 방울이 살짝 흔들림
+  R(g,k,x+2,y-6,7,5);R(g,k,x+3,y-7,5,1);R(g,k2,x+3,y-7,3,1);                // 머리(앞발 위에 올려놓음)
+  R(g,k,x+8,y-4,2,2);R(g,'#8a93a3',x+9,y-4,1,1);                             // 주둥이 + 코
+  R(g,k2,x+2,y-5,2,4);                                                       // 늘어진 귀
+  R(g,k,x+3,y-2,7,2);R(g,k2,x+5,y-2,2,1);                                    // 앞발
+  R(g,amber,x+1,y-5-br,1,3);                                                 // 목걸이
+  R(g,'#c9d3e6',x+6,y-4,2,1);                                                // 감은 눈
+  for(let i=0;i<3;i++){   // zZ: 작은 것 → 큰 것, 위로 떠오르며 사라짐
+    const life=(t*0.45+i/3)%1,gx=Math.round(x+7+life*9),gy=Math.round(y-10-life*11),a=Math.sin(life*Math.PI).toFixed(2),s=i===2?3:2;
+    const c=`rgba(207,227,255,${a})`;
+    R(g,c,gx,gy,s+1,1);R(g,c,gx+s-1,gy+1,1,s>2?2:1);if(s>2)R(g,c,gx+1,gy+2,1,1);R(g,c,gx,gy+s,s+1,1);
+  }
+}
+
+/* ---------- 체력 업그레이드용: 베리는 가만히, 하트만 두근두근 떠다님 ---------- */
+/* 5x4칸 아주 작은 하트: 윤곽선 없이 명암(하이라이트 h / 기본 m / 그림자 d)으로 입체감 */
+const HEART_MINI=['.h.m.','hmmmd','.mmd.','..d..'];
+const HEART_COL={h:'#ffb3ad',m:'#e8504a',d:'#a82a33'};
+function drawHeartIcon(g,cx,cy,t){
+  const beat=(t*2.2)%1<0.18;                                   // 두근: 짧게 한 칸 위로 튐
+  const bob=-(Math.sin(t*2.6)>0.3?1:0)-(beat?1:0);             // 머리에서 위로만 떠오름 (머리에 파묻히지 않게)
+  const x0=Math.round(cx-2.5),y0=Math.round(cy-2)+bob;
+  for(let r=0;r<4;r++)for(let c=0;c<5;c++){const k=HEART_MINI[r][c];if(k!=='.')R(g,HEART_COL[k],x0+c,y0+r,1,1)}
+  if(beat)R(g,'#fff1ee',x0+1,y0+1,1,1);                       // 두근 순간 반짝
+  for(let i=0;i<3;i++){   // 반짝이 입자
+    const life=(t*0.7+i/3)%1,a=Math.sin(life*Math.PI).toFixed(2),px=Math.round(cx+(i-1)*4),py=Math.round(y0-2-life*4);
+    R(g,`rgba(255,200,200,${a})`,px,py,1,1);
+  }
+}
+
+/* ---------- 적 도트 (왼쪽을 보고 서 있음). (x,gy)=발 밑 중앙. t=시간, hurt=피격 깜빡임 ---------- */
+const ENEMY_SPRITE={
+  slime(g,x,gy,t,atk){   // 졸음 슬라임: 눈이 반쯤 감긴 말랑한 덩어리
+    const b=Math.floor(t*3.5)%2,l=atk?-2:0;
+    R(g,'rgba(20,38,44,.25)',x-7,gy-1,14,2);
+    R(g,'#5a5fb0',x-6+l,gy-8+b,12,8-b);R(g,'#7c82e0',x-5+l,gy-9+b,10,7-b);R(g,'#7c82e0',x-6+l,gy-7+b,12,5);
+    R(g,'#a7acf2',x-4+l,gy-8+b,3,1);
+    R(g,'#1f2240',x-4+l,gy-5+b,3,1);R(g,'#1f2240',x+1+l,gy-5+b,3,1);R(g,'#1f2240',x-1+l,gy-3+b,2,1);   // 졸린 눈 + 입
+    if(Math.floor(t*1.2)%3===0){R(g,'#cfd3ff',x+4,gy-13,3,1);R(g,'#cfd3ff',x+5,gy-12,1,1);R(g,'#cfd3ff',x+4,gy-11,3,1)}   // z
+  },
+  pillow(g,x,gy,t,atk){  // 베개 방패병: 오염된 베개, 실밥, 성난 눈
+    const st=Math.floor(t*2.5)%2,l=atk?-2:0;
+    R(g,'rgba(20,38,44,.25)',x-8,gy-1,16,2);
+    R(g,'#3b3470',x-4+l,gy-2,3,2-st);R(g,'#3b3470',x+1+l,gy-2,3,1+st);
+    R(g,'#9a93cf',x-7+l,gy-16,14,15);R(g,'#d9d4f5',x-6+l,gy-15,12,13);R(g,'#eeeaff',x-5+l,gy-14,5,1);
+    for(const [cx,cy] of [[-6,-15],[5,-15],[-6,-3],[5,-3]])R(g,'#6f68ad',x+cx+l,gy+cy,2,2);   // 모서리 매듭
+    R(g,'#2b2450',x-4+l,gy-10,3,1);R(g,'#2b2450',x+1+l,gy-10,3,1);R(g,'#2b2450',x-5+l,gy-11,2,1);R(g,'#2b2450',x+3+l,gy-11,2,1);   // 성난 눈
+    R(g,'#3b3470',x-3+l,gy-6,6,1);R(g,'#fbf8f3',x-1+l,gy-6,1,1);R(g,'#fbf8f3',x+1+l,gy-6,1,1);   // 지퍼 입
+  },
+  yawn(g,x,gy,t,atk){    // 하품 궁수: 큰 하품 입 + 작은 활
+    const b=Math.floor(t*3)%2,l=atk?-1:0;
+    R(g,'rgba(20,38,44,.25)',x-6,gy-1,12,2);
+    R(g,'#5b3e86',x-3,gy-2,2,2-b);R(g,'#5b3e86',x+1,gy-2,2,1+b);
+    R(g,'#8a63b8',x-5+l,gy-11+b,10,9);R(g,'#a07dc8',x-4+l,gy-12+b,8,9);R(g,'#c6a8e8',x-3+l,gy-11+b,3,1);
+    R(g,'#1f1636',x-1+l,gy-6+b,5,4);R(g,'#e87a9a',x+l,gy-4+b,3,2);                       // 크게 벌린 입
+    R(g,'#1f1636',x-4+l,gy-9+b,2,1);R(g,'#1f1636',x+2+l,gy-9+b,2,1);                     // 감은 눈
+    R(g,'#8a5a3a',x-8+l,gy-11,1,1);R(g,'#8a5a3a',x-9+l,gy-10,1,4);R(g,'#8a5a3a',x-8+l,gy-6,1,1);R(g,'#e8e0d0',x-8+l,gy-10,1,4);   // 활
+  },
+};
+/* 월드 1 (초원, 동물 군단): 멍덩이 · 구불뱀 · 뚱하마 · 냥코 대장 (왼쪽을 보고 있음) */
+ENEMY_SPRITE.dog=function(g,x,gy,t,atk){   // 멍덩이: 둥근 기본 강아지. 빠르게 달려옴
+  const f=Math.floor(t*10)%2,l=atk?-2:0,wag=Math.floor(t*14)%2;
+  R(g,'rgba(20,38,44,.25)',x-8,gy-1,16,2);
+  R(g,'#9a6a36',x-4,gy-2,2,2-f);R(g,'#9a6a36',x+2,gy-2,2,1+f);
+  R(g,'#d9a66a',x-5+l,gy-9,11,7);R(g,'#f0d9b0',x-3+l,gy-4,6,2);R(g,'#b98248',x-5+l,gy-3,11,1);R(g,'#b98248',x+4+l,gy-8,2,5);
+  R(g,'#b98248',x+6,gy-10-wag,2,4);                                                          // 꼬리
+  R(g,'#d9a66a',x-9+l,gy-13,9,8);R(g,'#e8bb82',x-8+l,gy-13,7,1);
+  R(g,'#8a5a2c',x-9+l,gy-15,3,4);R(g,'#8a5a2c',x-3+l,gy-15,3,4);                              // 쫑긋한 귀
+  R(g,'#f0d9b0',x-12+l,gy-9,5,4);R(g,'#2b2420',x-13+l,gy-9,2,2);                              // 주둥이 + 코
+  R(g,'#2b2420',x-8+l,gy-11,2,2);R(g,'#2b2420',x-4+l,gy-11,2,2);R(g,'#2b2420',x-9+l,gy-12,3,1);R(g,'#2b2420',x-5+l,gy-12,3,1);   // 눈 + 성난 눈썹
+  R(g,'#7a5fc0',x-6+l,gy-5,6,1);                                                             // 악몽에 오염된 보라색 목줄
+};
+ENEMY_SPRITE.snake=function(g,x,gy,t,atk){   // 구불뱀: 똬리를 튼 몸 + 길게 솟은 목
+  const sw=Math.round(Math.sin(t*3)),l=atk?-3:0;
+  R(g,'rgba(20,38,44,.25)',x-8,gy-1,16,2);
+  R(g,'#4f9a50',x-8,gy-4,16,4);R(g,'#6fc070',x-7,gy-6,14,3);R(g,'#4f9a50',x-5,gy-8,10,2);R(g,'#8ad88a',x-6,gy-6,5,1);   // 똬리
+  R(g,'#6fc070',x+1,gy-14,5,8);R(g,'#4f9a50',x+5,gy-13,1,7);R(g,'#e8e0a0',x+1,gy-12,2,1);R(g,'#e8e0a0',x+1,gy-9,2,1);   // 목 + 배 무늬
+  R(g,'#6fc070',x-6+sw+l,gy-18,10,5);R(g,'#8ad88a',x-6+sw+l,gy-18,10,1);R(g,'#4f9a50',x-2+sw+l,gy-14,6,1);   // 머리
+  R(g,'#ffe27a',x-4+sw+l,gy-17,2,2);R(g,'#2b2420',x-4+sw+l,gy-17,1,2);                      // 노란 눈
+  R(g,'#e8504a',x-9+sw+l,gy-15,3,1);R(g,'#e8504a',x-10+sw+l,gy-16,1,1);R(g,'#e8504a',x-10+sw+l,gy-14,1,1);   // 갈라진 혀
+};
+ENEMY_SPRITE.hippo=function(g,x,gy,t,atk){   // 뚱하마(정예): 거대한 하마. 내려찍기 전에 머리를 번쩍 듦
+  const w=Math.floor(t*3)%2,up=atk?3:0;
+  R(g,'rgba(20,38,44,.25)',x-13,gy-1,28,2);
+  R(g,'#6d6590',x-6,gy-4,4,4);R(g,'#6d6590',x+1,gy-4,4,4);R(g,'#6d6590',x+8,gy-4,4,4);
+  R(g,'#8f86b0',x-4,gy-12,16,9);R(g,'#b3abcf',x-2,gy-6,12,3);R(g,'#6d6590',x-4,gy-12,16,1);R(g,'#6d6590',x+10,gy-11,2,8);
+  R(g,'#6d6590',x+12,gy-10,2,2+w);                                                           // 꼬리
+  R(g,'#8f86b0',x-12,gy-15-up,11,11);R(g,'#a69dc8',x-12,gy-15-up,11,1);
+  R(g,'#a8a0c8',x-16,gy-10-up,7,6);R(g,'#4a4268',x-16,gy-9-up,2,2);R(g,'#4a4268',x-12,gy-9-up,2,2);   // 큰 주둥이 + 콧구멍
+  R(g,'#4a4268',x-15,gy-6-up,6,1);R(g,'#fbf8f3',x-15,gy-6-up,1,2);R(g,'#fbf8f3',x-11,gy-6-up,1,2);     // 입 + 엄니
+  R(g,'#6d6590',x-6,gy-17-up,3,3);                                                           // 귀
+  R(g,'#2b2420',x-9,gy-13-up,2,2);R(g,'#2b2420',x-10,gy-14-up,4,1);                          // 성난 눈
+};
+ENEMY_SPRITE.quilt=function(g,x,gy,t,atk){   // 이불 돌격병: 이불을 둘둘 만 채 달려오는 악몽 이불
+  const f=Math.floor(t*12)%2,l=atk?-2:0;
+  R(g,'rgba(20,38,44,.25)',x-9,gy-1,19,2);
+  R(g,'#3b2f6a',x-5,gy-2,3,2-f);R(g,'#3b2f6a',x+3,gy-2,3,1+f);                                // 달리는 다리
+  R(g,'#7a5fc0',x-6+l,gy-10,16,8);R(g,'#9a80da',x-6+l,gy-10,16,1);R(g,'#5a4296',x-6+l,gy-3,16,1);   // 둘둘 만 이불 몸
+  for(let i=0;i<3;i++){R(g,'#b8a0f0',x-2+l+i*4,gy-9,1,6);R(g,'#5a4296',x+l+i*4,gy-8,1,5)}       // 체크 스티치
+  R(g,'#5a4296',x+9+l,gy-10,2,8);R(g,'#f2c14e',x+10+l,gy-8,1,1);R(g,'#f2c14e',x+10+l,gy-5,1,1);    // 묶은 끈 + 단추
+  R(g,'#d9d4f5',x-11+l,gy-12,7,9);R(g,'#eeeaff',x-11+l,gy-12,7,1);                            // 이불 속에서 내민 베개 얼굴
+  R(g,'#2b2450',x-10+l,gy-9,2,2);R(g,'#2b2450',x-7+l,gy-9,2,2);R(g,'#2b2450',x-11+l,gy-10,3,1);R(g,'#2b2450',x-8+l,gy-10,3,1);   // 성난 눈
+  R(g,'#3b3470',x-10+l,gy-6,5,1);                                                           // 입
+};
+/* 월드 2 (모래시계 사막, 모래 제국) — 롤 사막 챔피언 패러디: 스카너(수정 전갈) · 아지르(매 머리 황제) · 나서스(자칼 수호자) · 레넥톤(악어 투사) */
+ENEMY_SPRITE.scorp=function(g,x,gy,t,atk){   // 모래 전갈 (스카너풍): 갈색 껍질 등에 솟은 푸른 수정, 거대한 집게, 큰 수정이 달린 꼬리
+  const f=Math.floor(t*8)%2,l=atk?-3:0,tl=atk?4:0,gl=Math.floor(t*5)%2;
+  R(g,'rgba(20,38,44,.25)',x-10,gy-1,22,2);
+  for(let i=0;i<4;i++)R(g,'#5a3d22',x-5+i*3,gy-3,1,3-((i+f)%2));
+  R(g,'#8a6a3a',x-6+l,gy-8,15,5);R(g,'#b88f50',x-6+l,gy-8,15,1);R(g,'#5e4526',x-6+l,gy-4,15,1);R(g,'#5e4526',x+6+l,gy-7,3,3);       // 껍질 몸통
+  for(let i=0;i<3;i++)R(g,'#5e4526',x-2+l+i*4,gy-7,1,3);
+  const cr=(cx,cy,h)=>{R(g,'#2a9ac0',cx,cy-h+1,3,h);R(g,'#6fe0ff',cx,cy-h,2,h);R(g,'#d8f8ff',cx,cy-h,1,2)};   // 등의 푸른 수정
+  cr(x-3+l,gy-8,3);cr(x+1+l,gy-8,4);cr(x+5+l,gy-8,3);
+  R(g,'#8a6a3a',x-9+l,gy-6,4,3);R(g,'#b88f50',x-9+l,gy-6,4,1);                                                           // 집게 팔
+  R(g,'#a07a40',x-16+l,gy-12,8,4);R(g,'#a07a40',x-16+l,gy-6,8,3);R(g,'#5e4526',x-16+l,gy-8,7,2);R(g,'#c9a060',x-16+l,gy-12,8,1);   // 거대한 집게
+  R(g,'#6fe0ff',x-17+l,gy-12,1,3);R(g,'#6fe0ff',x-17+l,gy-6,1,2);                                                       // 집게 끝 수정
+  R(g,'#6fe0ff',x-6+l,gy-7,2,1);R(g,'#6fe0ff',x-3+l,gy-7,2,1);                                                           // 빛나는 눈
+  R(g,'#8a6a3a',x+8,gy-8,3,3);R(g,'#8a6a3a',x+10,gy-11,3,3);R(g,'#8a6a3a',x+9,gy-14,3,3);R(g,'#8a6a3a',x+5-tl,gy-16+tl,3,3);   // 꼬리
+  R(g,'#2a9ac0',x+1-tl,gy-18+tl*2,4,4);R(g,'#6fe0ff',x+1-tl,gy-19+tl*2,3,4);R(g,gl||atk?'#ffffff':'#d8f8ff',x+1-tl,gy-19+tl*2,1,2);   // 꼬리 끝 큰 수정 침
+};
+ENEMY_SPRITE.emperor=function(g,x,gy,t,atk){   // 모래 비둘기 (아지르풍): 황금 관을 쓴 통통한 비둘기, 머리 뒤의 태양 원반, 모래 원반 위에 둥실
+  const hv=Math.round(Math.sin(t*2)),fl=atk?-4:(Math.floor(t*4)%2?-1:0);
+  g.fillStyle='rgba(255,226,140,.25)';g.beginPath();g.arc(x+1,gy-18+hv,8,0,Math.PI*2);g.fill();
+  g.fillStyle='#f2c14e';g.beginPath();g.arc(x+1,gy-18+hv,6,0,Math.PI*2);g.fill();g.fillStyle='#ffe48a';g.beginPath();g.arc(x+1,gy-18+hv,4,0,Math.PI*2);g.fill();   // 태양 원반
+  R(g,'rgba(20,38,44,.2)',x-8,gy-1,16,2);
+  R(g,'#d9b45a',x-9,gy-3+hv,18,2);R(g,'#f0d080',x-8,gy-4+hv,16,1);R(g,'#a8863a',x-9,gy-2+hv,18,1);                                  // 떠 있는 모래 받침
+  R(g,'#e88aa0',x-4,gy-5+hv,1,2);R(g,'#e88aa0',x+1,gy-5+hv,1,2);R(g,'#e88aa0',x-5,gy-4+hv,2,1);R(g,'#e88aa0',x,gy-4+hv,2,1);       // 분홍 발
+  R(g,'#6e7a90',x+7,gy-10+hv,5,4);R(g,'#8a96ac',x+11,gy-9+hv,3,3);R(g,'#f2f4f8',x+13,gy-9+hv,1,3);                                   // 꼬리깃 (끝에 흰 띠)
+  R(g,'#9aa6b8',x-6,gy-14+hv,13,10);R(g,'#b8c2d2',x-6,gy-14+hv,13,1);R(g,'#c8d0dc',x-6,gy-8+hv,9,4);R(g,'#6e7a90',x+4,gy-13+hv,3,8);   // 통통한 몸 + 배
+  R(g,'#6e7a90',x-1,gy-13+hv+fl,8,6);R(g,'#8a96ac',x-1,gy-13+hv+fl,8,1);R(g,'#5a6580',x+1,gy-11+hv+fl,5,1);R(g,'#5a6580',x+1,gy-9+hv+fl,4,1);   // 날개 (공격 때 활짝 올림)
+  R(g,'#4f9a8a',x-6,gy-17+hv,8,3);R(g,'#8a5ab0',x-4,gy-16+hv,5,2);R(g,'#4f9a8a',x-5,gy-17+hv,2,1);                                   // 무지갯빛 목덜미
+  R(g,'#f2c14e',x-6,gy-14+hv,9,1);R(g,'#2f6fb8',x-3,gy-15+hv,2,2);                                                                   // 황금 목걸이 + 푸른 보석
+  R(g,'#9aa6b8',x-7,gy-22+hv,9,6);R(g,'#b8c2d2',x-7,gy-22+hv,9,1);                                                                   // 둥근 머리
+  R(g,'#e8a020',x-11,gy-19+hv,4,2);R(g,'#c88010',x-11,gy-18+hv,4,1);R(g,'#f8f0e0',x-9,gy-20+hv,2,1);                                  // 짧은 부리
+  R(g,'#e8602a',x-6,gy-20+hv,2,2);R(g,'#2b2420',x-6,gy-20+hv,1,1);                                                                   // 주황 눈
+  R(g,'#f2c14e',x-6,gy-25+hv,7,3);R(g,'#2f6fb8',x-4,gy-24+hv,2,2);R(g,'#f2c14e',x-6,gy-27+hv,2,2);R(g,'#f2c14e',x-3,gy-28+hv,2,3);R(g,'#f2c14e',x,gy-27+hv,2,2);   // 작은 금관
+  if(atk){g.fillStyle='rgba(255,226,140,.6)';g.beginPath();g.arc(x-16,gy-17+hv,3,0,Math.PI*2);g.fill();R(g,'#fff1b8',x-17,gy-18+hv,2,2)}   // 부리 앞 모래 구슬
+  if(Math.floor(t*6)%2)R(g,'#f0d080',x+9,gy-6+hv,2,1);
+};
+ENEMY_SPRITE.jackal=function(g,x,gy,t,atk){   // 자칼 수호자 (나서스풍): 길쭉한 주둥이와 쫑긋한 귀의 자칼, 푸른 천과 황금 갑옷, 초승달 지팡이
+  const w=Math.floor(t*3)%2,up=atk?3:0;
+  R(g,'rgba(20,38,44,.25)',x-10,gy-1,24,2);
+  R(g,'#2f4f8f',x+3,gy-13,7,11);R(g,'#1f3a70',x+8,gy-12,2,10);for(let i=0;i<3;i++)R(g,'#1f3a70',x+3+i*2,gy-2+(i%2),2,2);                   // 너덜한 푸른 망토
+  R(g,'#363c52',x-5,gy-5,4,5);R(g,'#363c52',x+1,gy-5,4,5);R(g,'#f2c14e',x-5,gy-2,4,2);R(g,'#f2c14e',x+1,gy-2,4,2);                       // 다리 + 황금 장화
+  R(g,'#4a5068',x-6,gy-14,13,10);R(g,'#5c6482',x-6,gy-14,13,1);                                                                           // 근육질 몸
+  R(g,'#f2c14e',x-5,gy-13,10,6);R(g,'#ffe48a',x-5,gy-13,10,1);R(g,'#c9a030',x-5,gy-8,10,1);R(g,'#2f6fb8',x-1,gy-11,3,3);               // 황금 흉갑 + 보석
+  R(g,'#f2c14e',x-9,gy-15,5,3);R(g,'#f2c14e',x+4,gy-15,5,3);R(g,'#4a5068',x-9,gy-12,3,6);R(g,'#f2c14e',x-9,gy-8,3,2);                    // 어깨 + 팔 보호대
+  R(g,'#4a5068',x-9,gy-21-up,9,7);R(g,'#5c6482',x-9,gy-21-up,9,1);R(g,'#5c6482',x-16,gy-18-up,8,3);R(g,'#2b2420',x-17,gy-18-up,2,2);   // 머리 + 길쭉한 주둥이
+  R(g,'#4a5068',x-8,gy-25-up,2,4);R(g,'#4a5068',x-3,gy-25-up,2,4);R(g,'#f0a8a8',x-8,gy-24-up,1,2);R(g,'#f2c14e',x-8,gy-26-up,2,1);R(g,'#f2c14e',x-3,gy-26-up,2,1);   // 쫑긋한 귀
+  R(g,'#ffcf4a',x-7,gy-18-up,2,1);R(g,'#f2c14e',x-9,gy-22-up,9,2);R(g,'#2f6fb8',x-5,gy-22-up,2,2);                                         // 눈 + 황금 이마띠
+  R(g,'#8a5a2c',x+10,gy-27+w-up,1,26);R(g,'#f2c14e',x+8,gy-29-up,5,1);R(g,'#f2c14e',x+8,gy-28-up,1,2);R(g,'#f2c14e',x+12,gy-28-up,1,2);R(g,'#6fb8ff',x+10,gy-28-up,1,2);   // 초승달 지팡이
+  R(g,'#4a5068',x+7,gy-12,3,2);
+};
+ENEMY_SPRITE.sandsoldier=function(g,x,gy,t,atk){   // 모래 병사 (아지르의 병사풍): 황금 투구와 푸른 깃의 모래 창병
+  const f=Math.floor(t*10)%2,l=atk?-3:0;
+  R(g,'rgba(20,38,44,.2)',x-5,gy-1,10,2);
+  R(g,'#b8943c',x-2,gy-2,2,2-f);R(g,'#b8943c',x+1,gy-2,2,1+f);
+  R(g,'#d9b45a',x-3,gy-8,6,6);R(g,'#f0d080',x-3,gy-8,6,1);R(g,'#2f6fb8',x-3,gy-5,6,1);
+  R(g,'#e8c878',x-3,gy-13,6,5);R(g,'#2b2420',x-3,gy-11,2,1);R(g,'#2b2420',x,gy-11,2,1);
+  R(g,'#f2c14e',x-3,gy-14,6,2);R(g,'#2f6fb8',x,gy-17,1,3);R(g,'#2f6fb8',x+1,gy-16,1,2);                                                   // 황금 투구 + 푸른 깃
+  R(g,'#8a5a2c',x-7+l,gy-14,1,13);R(g,'#f2c14e',x-8+l,gy-16,3,2);R(g,'#dfe6ee',x-7+l,gy-17,1,1);
+  R(g,'rgba(217,180,90,.6)',x+3,gy-3+f,2,1);R(g,'rgba(217,180,90,.5)',x+4,gy-6,1,1);
+};
+ENEMY_SPRITE.b2=function(g,x,gy,t,atk,k){   // 모래칼날 장군 (레넥톤풍): 황금 갑옷의 거대한 악어, 커다란 칼날, 이빨 가득한 입
+  k=k||1;
+  const Q=(c,ox,oy,w,h)=>R(g,c,x+ox*k,gy+oy*k,w*k,h*k),up=atk?-2:0,arm=atk?-6:0;
+  Q('rgba(20,38,44,.25)',-12,-1,27,2);
+  Q('#3f6a30',8,-5,7,4);Q('#5e8a4a',8,-6,6,2);Q('#3f6a30',14,-7,4,4);Q('#3a5a2a',16,-8,2,3);                                    // 굵은 꼬리
+  Q('#3f6a30',-6,-3,4,3);Q('#3f6a30',2,-3,4,3);Q('#f2c14e',-6,-2,4,1);Q('#f2c14e',2,-2,4,1);                                    // 다리 + 황금 발목 보호대
+  Q('#5e8a4a',-7,-11+up,14,8);Q('#7aa860',-7,-11+up,14,1);                                                                      // 초록 비늘 몸
+  Q('#f2c14e',-8,-14+up,16,6);Q('#ffe48a',-8,-14+up,16,1);Q('#c9a030',-8,-9+up,16,1);Q('#c9a030',-1,-14+up,2,5);Q('#e0584a',-1,-12+up,2,2);   // 황금 흉갑 + 붉은 보석
+  Q('#f2c14e',-11,-15+up,4,4);Q('#f2c14e',7,-15+up,4,4);Q('#e0584a',-10,-14+up,2,2);Q('#e0584a',8,-14+up,2,2);                    // 어깨 갑옷 + 보석
+  Q('#5e8a4a',-14,-18+up,9,6);Q('#7aa860',-14,-18+up,9,1);Q('#3f6a30',-14,-12+up,10,3);                                          // 악어 머리와 아래턱
+  for(let i=0;i<5;i++)Q('#fbf8f3',-14+i*2,-13+up,1,2);                                                                          // 이빨
+  Q('#ffcf4a',-8,-17+up,2,2);Q('#2b2420',-8,-17+up,1,2);                                                                        // 눈
+  Q('#f2c14e',-8,-20+up,6,2);Q('#e0584a',-6,-22+up,2,2);Q('#c9a030',-5,-20+up,1,2);                                              // 황금 머리장식 + 붉은 깃
+  Q('#f2c14e',-13,-11+arm,3,3);Q('#dfe6ee',-17,-17+arm,3,9);Q('#ffffff',-17,-17+arm,1,9);Q('#9aa6b5',-15,-9+arm,3,2);              // 앞팔: 황금 보호대 + 커다란 칼날(칼날은 위로 솟음)
+  Q('#f2c14e',10,-11+arm,3,3);Q('#dfe6ee',12,-9+arm,7,2);Q('#ffffff',12,-9+arm,7,1);                                             // 뒷팔 칼날
+};
+ENEMY_SPRITE.b1=function(g,x,gy,t,atk,k){   // 냥코 대장(보스): 각진 몸의 거대한 흰 고양이. 붉은 머리띠
+  k=k||1;
+  const Q=(c,ox,oy,w,h)=>R(g,c,x+ox*k,gy+oy*k,w*k,h*k),up=atk?-2:0,arm=atk?-4:0;
+  Q('rgba(20,38,44,.25)',-11,-1,22,2);
+  Q('#d8d2c4',-6,-2,4,2);Q('#d8d2c4',2,-2,4,2);                                               // 다리
+  Q('#f4f0e8',-8,-14+up,16,12);Q('#ffffff',-8,-14+up,16,1);Q('#d8d2c4',-8,-3+up,16,1);Q('#d8d2c4',6,-13+up,2,10);   // 네모난 몸
+  Q('#f4f0e8',-8,-17+up,3,3);Q('#f4f0e8',5,-17+up,3,3);Q('#f0a8a8',-7,-16+up,1,2);Q('#f0a8a8',6,-16+up,1,2);       // 고양이 귀
+  Q('#c0392b',-8,-12+up,16,2);Q('#e0584a',-8,-12+up,16,1);Q('#c0392b',8,-12+up,3,3);                              // 붉은 머리띠
+  Q('#2b2420',-6,-9+up,3,2);Q('#2b2420',-1,-9+up,3,2);Q('#2b2420',-7,-10+up,4,1);Q('#2b2420',-2,-10+up,4,1);       // 성난 눈
+  Q('#e08a8a',-4,-6+up,2,1);Q('#2b2420',-6,-5+up,7,1);Q('#2b2420',-6,-4+up,1,1);Q('#2b2420',0,-4+up,1,1);           // 코 + 입
+  Q('#2b2420',-12,-8+up,4,1);Q('#2b2420',-12,-6+up,4,1);                                                           // 수염
+  Q('#d8d2c4',2,-8+up,4,3);                                                                                        // 꿰맨 천 조각
+  Q('#f4f0e8',-11,-8+arm,3,5);Q('#f4f0e8',8,-8+arm,3,5);Q('#d8d2c4',-11,-4+arm,3,1);Q('#d8d2c4',8,-4+arm,3,1);       // 팔
+};
+/* 그림자 보스: 원본 도트를 오프스크린에 그린 뒤 어두운 보랏빛으로 덮고 붉은 눈빛을 얹음 */
+const shc=document.createElement('canvas');shc.width=112;shc.height=100;const shg=shc.getContext('2d');
+function shadowOf(base){
+  return function(g,x,gy,t,atk,k){
+    shg.clearRect(0,0,112,100);ENEMY_SPRITE[base](shg,56,88,t,atk,k);
+    shg.globalCompositeOperation='source-atop';shg.fillStyle='rgba(28,8,56,.66)';shg.fillRect(0,0,112,100);shg.globalCompositeOperation='source-over';
+    g.drawImage(shc,Math.round(x)-56,gy-88);
+  };
+}
+ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');
+function drawEnemy(g,id,x,gy,t,atk,sc){const f=ENEMY_SPRITE[id];if(f)f(g,Math.round(x),gy,t,atk,sc||1)}
+
+/* ---------- 투사체 도트 (y = 바닥 기준 높이) ---------- */
+function drawShot(g,s,sx,gy,t){
+  const y=gy-(s.h||7);
+  if(s.kind==='bone'){const ang=s.spin*22;drawBone(g,Math.round(sx-Math.cos(ang)*3),Math.round(y-Math.sin(ang)*3),ang,6)}
+  else if(s.kind==='arrow'){R(g,'#c9a36a',sx-4,y,8,1);R(g,'#dfe6ee',sx+4,y-1,2,3);R(g,'#e0715a',sx-5,y-1,2,1);R(g,'#e0715a',sx-5,y+1,2,1)}   // 양말 궁수의 화살
+  else if(s.kind==='snow'){const f=Math.floor(s.spin*10)%2;R(g,'rgba(160,220,255,.4)',sx-3,y-3,6,6);R(g,'#eaf6ff',sx-1,y-2,3,5);R(g,'#eaf6ff',sx-2,y-1,5,3);R(g,'#8fd0ee',sx,y-1+f,1,1)}   // 얼음 구슬
+  else if(s.kind==='note'){const f=Math.floor(s.spin*8)%2;R(g,'#f7d85a',sx-2,y+1-f,3,2);R(g,'#f7d85a',sx,y-4-f,1,6);R(g,'#f7d85a',sx+1,y-4-f,2,1);R(g,'#fff1b8',sx-1,y+1-f,1,1)}   // 다람쥐 바드의 음표
+  else if(s.kind==='star'){   // 야광별 마법사: 빙글빙글 도는 별
+    g.save();g.translate(sx,y);g.rotate(s.spin*9);
+    g.fillStyle='rgba(255,230,140,.32)';g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.fill();
+    g.fillStyle='#ffe48a';g.beginPath();for(let i=0;i<10;i++){const r=i%2?2.6:5.6,a=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();
+    g.fillStyle='#fff6c8';g.beginPath();g.arc(0,0,1.3,0,Math.PI*2);g.fill();
+    g.restore();
+  }
+  else if(s.kind==='sand'){const f=Math.floor(s.spin*8)%2;R(g,'#e8c878',sx-2,y-2,5,4);R(g,'#f0d080',sx-1,y-2,2,1);R(g,'#c9a850',sx-2,y+1,5,1);R(g,'rgba(217,180,90,.5)',sx+3,y-1+f,3,1)}   // 모래 비둘기의 모래 구슬
+  else if(s.kind==='spit'){const f=Math.floor(s.spin*8)%2;R(g,'#7cc87c',sx-2,y-1,5,3);R(g,'#bff0a8',sx-1,y-1,2,1);R(g,'#4f9a50',sx-2,y+1+f,4,1);R(g,'#7cc87c',sx+3,y+f,1,1)}   // 구불뱀의 독침
+  else if(s.kind==='yawn'){const f=Math.floor(s.spin*8)%2;R(g,'rgba(180,150,230,.5)',sx-3,y-3,6,6);R(g,'#c6a8e8',sx-2,y-2,4,4);R(g,'#8a63b8',sx-1+f,y-1,2,2)}
+}

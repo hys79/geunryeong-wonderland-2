@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "geunryeong2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["devserver.py", "8002"],
+      "port": 8002
+    }
+  ]
+}

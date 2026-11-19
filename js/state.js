@@ -1,0 +1,58 @@
+'use strict';
+/* 캔버스, 게임 상태, 저장/불러오기 */
+
+const cv=document.getElementById('c'), mg=cv.getContext('2d');
+const wc=document.createElement('canvas'); wc.width=VW; wc.height=VH;   // 도트 월드(240x144) → 화면에 4배로 확대
+const wg=wc.getContext('2d');
+const spr=document.createElement('canvas'); spr.width=48; spr.height=24;  // 메뉴 장면용 작은 캔버스
+const sg=spr.getContext('2d');
+
+const AUD={music:0.5,sfx:0.5,musicMuted:false,sfxMuted:false};
+
+/* G.prog[월드][라운드] = 별 개수(0 = 미클리어) */
+const newProg=()=>WORLDS.map(w=>new Array(w.rounds).fill(0));
+const G={
+  state:'title', time:0, ui:1,
+  coins:0,                                   // 꿈조각 (영구 재화)
+  prog:newProg(),
+  up:{hp:0,melee:0,ranged:0,aspd:0,energy:0,bed:0},   // 베리 강화 레벨 (bed = 근령이 체력, 현재 상점에는 없음)
+  unitLv:UNITS.map(()=>1),                   // 유닛 레벨 (1~6)
+  selWorld:0, selRound:0,                    // 레벨 선택 화면 / 현재 라운드
+  shopTab:0, seen:{}, codexTab:0, codexSel:[0,0], shopSel:[0,0], shopFrom:'title', shopMsg:'',
+  B:null, result:null,                       // 전투 상태 / 결과
+};
+const K={left:false,right:false};
+
+/* 능력치 계산 (레벨당 증가율은 임시값) */
+const stat={
+  berryHp:()=>CFG.BERRY_HP+20*G.up.hp,
+  bedHp:()=>CFG.BED_HP+60*G.up.bed,
+  energyRate:()=>CFG.ENERGY_RATE+0.25*G.up.energy,
+  unitScale:i=>1+0.12*(G.unitLv[i]-1),
+  meleeRange:()=>CFG.BERRY_MELEE_RANGE,
+  meleeDmg:()=>Math.round(14*(1+0.18*G.up.melee)),
+  rangedRange:()=>84,
+  rangedDmg:()=>Math.round(8*(1+0.18*G.up.ranged)),
+  pierce:()=>G.up.ranged,                      // 관통 수 (맞을 때마다 피해 50% 감소)
+  atkInt:()=>0.9/(1+0.1*G.up.aspd),
+};
+
+/* ---------- 저장 ---------- */
+const SAVE_KEY='geunryeong2_save', SAVE_VER=1;
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,coins:G.coins,prog:G.prog,up:G.up,unitLv:G.unitLv,seen:G.seen,aud:AUD}))}catch(e){}}
+function load(){try{
+  const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return;
+  if(s.aud){for(const k of ['music','sfx'])if(typeof s.aud[k]==='number')AUD[k]=s.aud[k];
+    AUD.musicMuted=!!s.aud.musicMuted;AUD.sfxMuted=!!s.aud.sfxMuted}
+  if(s.ver!==SAVE_VER)return;
+  G.coins=s.coins|0;
+  if(Array.isArray(s.prog))WORLDS.forEach((w,i)=>{for(let r=0;r<w.rounds;r++)G.prog[i][r]=clamp(((s.prog[i]&&s.prog[i][r])|0),0,3)});
+  for(const k in G.up)G.up[k]=clamp(((s.up&&s.up[k])|0),0,CFG.UP_MAX);
+  if(s.seen&&typeof s.seen==='object')G.seen=s.seen;
+  if(Array.isArray(s.unitLv))UNITS.forEach((u,i)=>{G.unitLv[i]=clamp(s.unitLv[i]|0||1,1,CFG.UP_MAX)});
+}catch(e){}}
+function wipeAll(){
+  G.coins=0;G.prog=newProg();for(const k in G.up)G.up[k]=0;G.unitLv=UNITS.map(()=>1);
+  G.seen={};G.selWorld=0;G.selRound=0;G.state='title';save();
+}
+load();

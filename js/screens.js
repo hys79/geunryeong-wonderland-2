@@ -1,0 +1,521 @@
+'use strict';
+/* 메뉴 화면: 메인 메뉴 · 레벨 선택 · 상점 · 결과 */
+
+const clearedCount=w=>G.prog[w].filter(s=>s>0).length;
+const totalCleared=()=>WORLDS.reduce((a,_,i)=>a+clearedCount(i),0);
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* 메뉴 공통 배경: 아침 하늘 + 구름 + 햇살 (mode 'lose'는 흐린 새벽) */
+function menuBg(t,mode){
+  skyGradient(mode);
+  if(mode!=='lose'){
+    const rg=mg.createRadialGradient(780,60,10,780,60,360);rg.addColorStop(0,'rgba(255,246,196,.8)');rg.addColorStop(1,'rgba(255,246,196,0)');
+    mg.fillStyle=rg;mg.fillRect(0,0,960,576);
+  }
+  drawClouds(t*0.6,5,mode==='lose'?0.55:0.8);
+  mg.fillStyle=mode==='lose'?'#aab4c8':'#bfe3a8';mg.beginPath();mg.ellipse(200,640,520,140,0,0,Math.PI*2);mg.fill();   // 아래쪽 언덕
+  mg.fillStyle=mode==='lose'?'#98a3bb':'#a3d48f';mg.beginPath();mg.ellipse(760,650,520,150,0,0,Math.PI*2);mg.fill();
+  for(let i=0;i<26;i++){   // 이슬 반짝임
+    const x=Math.round(hash2(i,1,4)*960),y=Math.round(hash2(i,2,4)*576),a=0.15+0.45*Math.abs(Math.sin(t*1.3+i*1.9));
+    mg.fillStyle=`rgba(255,255,255,${a.toFixed(2)})`;mg.fillRect(x,y,2,2);mg.fillRect(x-1,y,4,1);
+  }
+}
+const SUBTXT='#2b5560', SUBSTROKE='rgba(255,255,255,.75)';   // 밝은 배경 위 보조 글씨
+function title(text,sub){
+  txt(text,480,42,36,C.cream,'center','#1f5560');
+  R(mg,C.amber,462,66,36,4);
+  if(sub)txt(sub,480,92,15,SUBTXT,'center',SUBSTROKE,'normal');
+}
+
+/* ---------- 메인 메뉴 ---------- */
+/* 아침: 침대에서 자고 있는 근령이를 베리가 깨우러 옴 */
+const mc=document.createElement('canvas');mc.width=48;mc.height=40;const mcg=mc.getContext('2d');   // 메뉴 장면 전용 (침대가 높아서 spr보다 크게)
+function paintMorningScene(t){
+  mcg.clearRect(0,0,48,40);
+  drawBed(mcg,1,38,t,0);
+  const hop=Math.abs(Math.sin(t*2.6))>0.85?1:0;
+  drawBerry(mcg,42,38-hop,'l',false,t,'happy',t);
+}
+function drawTitle(){
+  const t=G.time;drawMorning(t);
+  if('letterSpacing' in mg)mg.letterSpacing='8px';
+  txt('이상한 나라의',480,48,24,'#ffb02e','center','#1f5560');
+  if('letterSpacing' in mg)mg.letterSpacing='0px';
+  txt('근령이 2',480,112,80,C.cream,'center','#1f5560');
+  R(mg,'#ffb02e',452,162,56,4);
+  txt('근령이의 꿈속 전구를 모두 켜자',480,186,16,SUBTXT,'center',SUBSTROKE,'normal');
+
+  paintMorningScene(t);
+  mg.imageSmoothingEnabled=false;mg.drawImage(mc,288,114,432,360);
+  const ph=Math.floor(t/3.2)%2;
+  if(ph===0)bubble(['멍멍! 일어나!','출근 시간이야!','근령아~!'][Math.floor(t/6.4)%3],676,336);
+  else bubble(Math.floor(t/6.4)%2?'zzZ...':'5분만 더...',372,246);
+
+  const prog=totalCleared()>0;
+  button(370,478,220,46,prog?'이어하기':'시작하기',()=>{G.state='levels';if(!worldUnlocked(G.selWorld))G.selWorld=0},{style:'primary',size:19});
+  button(320,532,100,36,'업그레이드',openShop,{style:'secondary',size:14});
+  button(430,532,100,36,'도감',()=>{G.state='codex'},{style:'secondary',size:15});
+  button(540,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
+  coinPill(16,12,140);
+  txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
+}
+
+/* ---------- 레벨 선택 ---------- */
+function drawLevels(){
+  menuBg(G.time);
+  title('레벨 선택','월드를 고르고 전구를 켜러 가자');
+  coinPill(16,12,130);
+  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  button(158,528,110,38,'상점',openShop,{style:'secondary',size:15});
+  // 왼쪽: 월드 목록
+  WORLDS.forEach((W,i)=>{
+    const open=worldUnlocked(i),sel=G.selWorld===i,y=116+i*58;
+    button(24,y,262,52,'',()=>{G.selWorld=i},{style:sel?'primary':(open?'card':'soft'),disabled:!open,
+      draw:(x,yy,w,h)=>{
+        const col=sel?C.ink:(open?C.ink:C.sub);
+        const nm=i===0?W.name:(open?`월드 ${i}  ${W.name}`:`월드 ${i}  ???`);   // 아직 해금되지 않은 월드는 이름을 숨김
+        txt(nm,x+14,yy+(i===0?19:h/2),16,col,'left','');
+        if(i===0)txt('튜토리얼',x+14,yy+39,12,sel?C.ink:C.sub,'left','','normal');
+        txt(open?`${clearedCount(i)}/${W.rounds}`:'잠김',x+w-14,yy+h/2,15,open?col:C.sub,'right','','normal');
+      }});
+  });
+  // 오른쪽: 선택한 월드의 라운드
+  const W=WORLDS[G.selWorld],w=G.selWorld,px=306,py=116,pw=630,ph=398;
+  panel(px,py,pw,ph,C.cream,BW.panel);
+  txt(w===0?W.name:(worldUnlocked(w)?`월드 ${w}  ${W.name}`:`월드 ${w}  ???`),px+24,py+32,24,C.ink,'left','');
+  if(w===0)txt('튜토리얼',px+24,py+60,14,C.sub,'left','','normal');
+  R(mg,C.deep,px+24,py+74,pw-48,3);
+  const per=W.rounds===6?3:4,cw=100,ch=112,gx=18,gyy=16,rows=Math.ceil(W.rounds/per);
+  const gw=per*cw+(per-1)*gx,x0=px+(pw-gw)/2,y0=py+96;
+  for(let r=0;r<W.rounds;r++){
+    const info=roundInfo(w,r),open=roundUnlocked(w,r),st=G.prog[w][r];
+    const x=x0+(r%per)*(cw+gx),y=y0+Math.floor(r/per)*(ch+gyy);
+    button(x,y,cw,ch,'',()=>startRound(w,r),{style:st>0?'card':(open?'card':'soft'),disabled:!open,
+      draw:(bx,by,bw,bh)=>{
+        const cx2=bx+bw/2,cy2=by+42;
+        // 전구 아이콘: 켜짐(노랑) / 얼음(하늘) / 잠김(회색)
+        const lit=st>0;
+        if(lit){mg.fillStyle='rgba(255,226,140,.35)';mg.beginPath();mg.arc(cx2,cy2,28,0,Math.PI*2);mg.fill()}
+        const gc=lit?'#ffe48a':(open?'#8aa3b8':'#b5b0a4');
+        R(mg,gc,cx2-9,cy2-16,18,22);R(mg,gc,cx2-12,cy2-12,24,14);R(mg,gc,cx2-6,cy2+6,12,5);
+        R(mg,'#5a5f6b',cx2-6,cy2+11,12,7);
+        if(open&&!lit){R(mg,'rgba(170,222,245,.85)',cx2-13,cy2-14,26,28);R(mg,'rgba(255,255,255,.85)',cx2-10,cy2-12,7,3)}
+        if(!open)txt('잠김',cx2,cy2,13,C.sub,'center','','normal');
+        txt(w===0?'입구':String(r+1),cx2,by+78,16,open?C.ink:C.sub,'center','');
+        txt(starTxt(st),cx2,by+99,13,st>0?'#d9a31f':C.line,'center','','normal');
+      }});
+  }
+  if(!worldUnlocked(w))txt('이전 월드의 보스를 먼저 쓰러뜨리자',px+pw/2,py+ph-28,14,C.sub,'center','','normal');
+}
+
+/* ---------- 상점 (업그레이드) ---------- */
+function buyUp(id){
+  const lv=G.up[id];if(lv>=CFG.UP_MAX){sfx.no();return}
+  const c=upPrice(lv);
+  if(G.coins<c){sfx.no();G.shopMsg='꿈조각이 부족해요';return}
+  G.coins-=c;G.up[id]++;sfx.buy();save();G.shopMsg='강화 완료!';
+}
+function buyUnit(i){
+  if(!unitUnlocked(i)){sfx.no();return}
+  const lv=G.unitLv[i];if(lv>=CFG.UP_MAX){sfx.no();return}
+  const c=upPrice(lv);
+  if(G.coins<c){sfx.no();G.shopMsg='꿈조각이 부족해요';return}
+  G.coins-=c;G.unitLv[i]++;sfx.buy();save();G.shopMsg=G.unitLv[i]===4?`${UNITS[i].name}의 특수 능력이 열렸어요!`:'강화 완료!';
+}
+function openShop(){G.shopFrom=(G.state==='levels'||G.state==='result')?G.state:'title';G.shopMsg='';G.state='shop'}
+/* 베리 강화 수치 미리보기: 현재 → 다음 레벨 */
+function upStats(id,lv){
+  return ({
+    hp:()=>`${CFG.BERRY_HP+20*lv}`,
+    melee:()=>`${Math.round(14*(1+0.18*lv))}`,
+    ranged:()=>`${Math.round(8*(1+0.18*lv))} / ${lv}`,
+    aspd:()=>`${(0.9/(1+0.1*lv)).toFixed(2)}초`,
+    energy:()=>`${(CFG.ENERGY_RATE+0.25*lv).toFixed(2)}/초`,
+  })[id]();
+}
+function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upStats(id,lv)}  →  ${upStats(id,lv+1)}`}
+
+/* 상점 항목 목록: 탭 0 = 베리(강화 5종), 탭 1 = 꿈 친구들(유닛 7종) */
+function shopItems(tab){
+  if(tab===0){
+    const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:0,price:upPrice(G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
+    const poses={hp:'heart',melee:'melee',ranged:'ranged',aspd:'run',energy:'sleep'};
+    return BERRY_UPS.map(u=>mk(u,poses[u.id]));
+  }
+  return UNITS.map((u,i)=>{const lv=G.unitLv[i];return {name:unitUnlocked(i)?u.name:'???',sub:u.role,desc:lv>=4?`특수 능력: ${u.lv4}`:'특수 능력: ??? (Lv4 해금)',
+    lv,max:CFG.UP_MAX,base:1,price:upPrice(lv),buy:()=>buyUnit(i),unit:i,color:u.color,locked:!unitUnlocked(i),lockTxt:'아직 만나지 못했어요'}});
+}
+function shopMove(d){const n=shopItems(G.shopTab).length;G.shopSel[G.shopTab]=(G.shopSel[G.shopTab]+d+n)%n;G.shopMsg='';sfx.click()}
+function shopBuy(){const it=shopItems(G.shopTab)[G.shopSel[G.shopTab]];if(it&&!it.locked)it.buy();else sfx.no()}
+/* 가운데 큰 그림: 베리(강화 항목에 따라 포즈) / 꿈 친구 */
+function drawShopFigure(it,t){
+  const S=10,bx=480,by=338;
+  mg.fillStyle='rgba(247,200,96,.16)';mg.beginPath();mg.ellipse(bx,by+4,170,22,0,0,Math.PI*2);mg.fill();
+  mg.fillStyle='rgba(0,0,0,.25)';mg.beginPath();mg.ellipse(bx,by+4,110,12,0,0,Math.PI*2);mg.fill();
+  sg.clearRect(0,0,48,24);
+  if(it.pose==='bed')drawBed(sg,7,22);
+  else if(it.unit!==undefined){if(!it.locked)drawPlush(sg,{i:it.unit,x:24,ph:t,hit:false},0,22)}
+  else{
+    const p=it.pose;
+    if(p==='melee'||p==='ranged')drawBerryAtk(sg,19,22,p,t);
+    else if(p==='sleep')drawBerrySleep(sg,24,22,t);
+    else if(p==='heart'){drawBerry(sg,20,22,'r',false,0,null,t);drawHeartIcon(sg,29,13,t)}
+    else drawBerry(sg,24,22,p==='run'||p==='walk'?'r':'r',p==='walk'||p==='run',t*(p==='run'?1.8:1),p==='happy'?'happy':p==='dig'?'dig':p==='sit'?'sit':null,t);
+  }
+  mg.imageSmoothingEnabled=false;
+  const w=48*S,h=24*S;
+  if(it.locked){mg.globalAlpha=1;txt('?',bx,by-70,72,C.sub,'center',C.deep)}
+  else mg.drawImage(spr,bx-24*S,by-22*S,w,h);
+}
+function shopCardSmall(x,y,w,h,it,onClick){
+  button(x,y,w,h,'',onClick,{style:'soft',
+    draw:(cx,cy,cw,ch)=>{
+      txt(it.name,cx+cw/2,cy+ch/2-8,13,C.sub,'center','','normal');
+      txt(it.locked?'잠김':`Lv ${it.lv}`,cx+cw/2,cy+ch/2+14,13,C.sub,'center','','normal');
+    }});
+}
+/* 왼쪽 위 현황표: 베리 현재 스탯 + 꿈 친구들 레벨 */
+const UNIT_SHORT=['인형','방패','양말','아이스팩','다람쥐','핫팩','야광별'];
+function drawShopStatus(){
+  const tab=G.shopTab,items=shopItems(tab),it=items[clamp(G.shopSel[tab],0,items.length-1)];
+  const isUnit=tab===1,x=16,w=232,y=58;
+  const rows=isUnit?infoRowsUnit(it.unit,!it.locked):infoRowsBerry();
+  const iw=w-24,h=46+sheetHeight(rows,iw,12,19)+8;
+  glass(x,y,w,h);
+  txt(isUnit?(it.locked?'???':UNITS[it.unit].name):'베리',x+12,y+18,15,C.amber,'left','','normal');
+  R(mg,C.glassLine,x+12,y+30,w-24,1);
+  drawStatSheet2(x+12,y+48,iw,rows,12,19);
+}
+/* 어두운 패널용 표 (drawStatSheet의 밝은 글씨 버전) */
+function drawStatSheet2(x,y,w,rows,size=12,rh=19){
+  let cy=y;
+  for(const r of rows){
+    const val=String(r[1]);
+    txt(r[0],x,cy,size,'#b9d3cf','left','','normal');
+    mg.font=fnt(size,'normal');
+    const col=r[2]?'#8fe3c6':C.cream;
+    if(mg.measureText(val).width<=w-86){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
+    else{const n=wrapText(val,x+w,cy,w-86,16,size,col,'right');cy+=Math.max(1,n)*16+3}
+  }
+  return cy;
+}
+function drawShop(){
+  menuBg(G.time);
+  txt('업그레이드',480,42,36,C.cream,'center',C.deep);
+  R(mg,C.amber,462,66,36,4);
+  coinPill(16,12,130);
+  drawShopStatus();
+  button(16,528,130,38,'돌아가기',()=>{G.state=G.shopFrom},{style:'secondary',size:15});
+  ['베리','꿈 친구들'].forEach((n,i)=>button(300+i*190,84,170,34,n,()=>{G.shopTab=i;G.shopMsg='';sfx.click()},{style:G.shopTab===i?'primary':'secondary',size:16}));
+  const items=shopItems(G.shopTab),n=items.length,sel=G.shopSel[G.shopTab]=clamp(G.shopSel[G.shopTab],0,n-1);
+  const it=items[sel],prev=items[(sel-1+n)%n],next=items[(sel+1)%n];
+  drawShopFigure(it,G.time);
+  // 캐러셀: [작은 카드] [큰 카드] [작은 카드]
+  const cy=392,px=375,pw=210,ph=104;
+  shopCardSmall(px-8-130,cy+20,130,64,prev,()=>shopMove(-1));
+  shopCardSmall(px+pw+8,cy+20,130,64,next,()=>shopMove(1));
+  panel(px,cy,pw,ph,C.cream,BW.small+1);
+  txt(it.name,px+pw/2,cy+18,17,C.ink,'center','');
+  const words=it.locked?it.lockTxt:it.desc;
+  if(it.pv)txt(it.pv,px+pw/2,cy+ph-36,11,C.teal,'center','','normal');
+  const maxW=pw-24;mg.font=fnt(12,'normal');let line='',ly=cy+40;
+  for(const ch of words){if(mg.measureText(line+ch).width>maxW){txt(line,px+pw/2,ly,12,C.ink,'center','','normal');line=ch;ly+=15}else line+=ch}
+  if(line)txt(line,px+pw/2,ly,12,C.ink,'center','','normal');
+  if(!it.locked){
+    const np=it.max-it.base,w0=np*18-5,x0=px+(pw-w0)/2-20;
+    for(let k=0;k<np;k++){mg.fillStyle=k<it.lv-it.base?C.teal:C.line;mg.fillRect(x0+k*18,cy+ph-22,13,12)}
+    txt(`Lv ${it.lv}`,x0+np*18+8,cy+ph-16,13,C.sub,'left','','normal');
+  }
+  const maxed=it.lv>=it.max,can=!it.locked&&!maxed&&G.coins>=it.price;
+  button(px+20,cy+ph+8,pw-40,28,'',shopBuy,{style:can?'primary':'soft',disabled:!!it.locked,
+    draw:(x,y,w,h)=>{
+      if(it.locked)txt('잠김',x+w/2,y+h/2+1,15,C.sub,'center','');
+      else if(maxed)txt('MAX',x+w/2,y+h/2+1,16,C.teal,'center','');
+      else{coinIcon(x+w/2-34,y+h/2,7);txt(`${it.price}  강화`,x+w/2-20,y+h/2+1,15,can?C.ink:C.sub,'left','')}
+    }});
+  if(G.shopMsg)txt(G.shopMsg,480,556,14,SUBTXT,'center',SUBSTROKE,'normal');
+}
+
+/* ---------- 라운드 결과 ---------- */
+function drawResult(){
+  const r=G.result,t=G.time,win=r.win;
+  menuBg(t,win?undefined:'lose');
+  if(win){
+    const cc=[C.amber,C.mint,C.cream,C.coral,'#6cc3d5'];
+    for(let i=0;i<46;i++){const x=hash2(i,3,5)*960,y=((t*70+hash2(i,4,5)*600)%640)-30;
+      mg.save();mg.translate(Math.round(x),Math.round(y));mg.fillStyle=cc[i%5];mg.globalAlpha=0.85;mg.fillRect(-5,-3,10,6);mg.restore()}
+  }
+  const W=WORLDS[r.info.w];
+  txt(win?'전구 점등!':'다시 도전해 보자',480,86,44,win?C.amber:C.cream,'center',C.deep);
+  txt(r.info.w===0?W.name:`${W.name}  ${r.info.name}`,480,130,17,SUBTXT,'center',SUBSTROKE,'normal');
+  if(win){
+    for(let i=0;i<3;i++)txt('★',414+i*66,186,50,i<r.stars?'#f2c14e':'#3b4a52','center',C.deep);
+    txt(['클리어','베리 체력 50% 이상','근령이 체력 70% 이상'][Math.min(2,r.stars-1)]||'',480,230,14,SUBTXT,'center',SUBSTROKE,'normal');
+  }
+  // 꿈조각 획득 내역 (처치 / 클리어 / 보스 / 첫 클리어 따로)
+  const rows=r.rewards.filter(x=>x.val>0||x.always),rh=24,ph=rows.length*rh+66,py=win?252:170,px=310,pw=340;
+  glass(px,py,pw,ph);
+  txt('획득한 꿈조각',px+16,py+17,13,C.amber,'left','','normal');
+  rows.forEach((x,i)=>{const y=py+40+i*rh;txt(x.label,px+16,y,15,'#cfe3df','left','','normal');coinIcon(px+pw-70,y,6);txt(`+ ${x.val}`,px+pw-16,y,15,x.val>0?C.cream:C.sub,'right','','normal')});
+  const ty=py+ph-16;R(mg,C.glassLine,px+12,ty-17,pw-24,1);
+  txt('합계',px+16,ty+2,16,C.cream,'left','');coinIcon(px+pw-82,ty+2,8);txt(`+ ${r.coins}`,px+pw-16,ty+2,19,C.amber,'right','');
+  const hasNext=win&&(r.info.r<W.rounds-1||r.info.w<WORLDS.length-1);
+  const by=py+ph+18,x0=213;
+  if(hasNext)button(x0,by,170,44,'다음',nextRound,{style:'primary',size:18});
+  else button(x0,by,170,44,'다시 도전',()=>startRound(r.info.w,r.info.r),{style:'primary',size:18});
+  button(x0+182,by,170,44,'업그레이드',openShop,{style:'soft',size:17});
+  button(x0+364,by,170,44,'레벨 선택',()=>{G.state='levels'},{style:'soft',size:17});
+  if(hasNext){
+    button(x0+91,by+52,170,36,'다시 도전',()=>startRound(r.info.w,r.info.r),{style:'secondary',size:15});
+    button(x0+273,by+52,170,36,'메인 메뉴',()=>{G.state='title'},{style:'secondary',size:15});
+  }else button(x0+182,by+52,170,36,'메인 메뉴',()=>{G.state='title'},{style:'secondary',size:15});
+}
+
+/* ---------- 도감 (꿈 친구들 / 적) ---------- */
+function wrapText(s,x,y,maxW,lh,size,col,align='left'){
+  mg.font=fnt(size,'normal');let line='',n=0;
+  for(const ch of s){if(mg.measureText(line+ch).width>maxW){txt(line,x,y+n*lh,size,col,align,'','normal');line='';n++;if(ch===' ')continue}line+=ch}
+  if(line){txt(line,x,y+n*lh,size,col,align,'','normal');n++}
+  return n;
+}
+function codexEntries(tab){
+  if(tab===0)return UNITS.map((u,i)=>({tab:0,i,id:u.id,known:unitUnlocked(i),name:u.name,d:u}));
+  const order=ENEMIES.filter(e=>e.kind==='generic');   // 범용 → 월드 1~5(일반·일반·정예·보스) → 월드 6(보스)
+  for(let w=1;w<=5;w++)order.push(...ENEMIES.filter(e=>e.world===w&&(e.kind==='world'||e.kind==='elite')),...ENEMIES.filter(e=>e.world===w&&e.kind==='boss'));
+  order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
+  return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
+}
+const cdc=document.createElement('canvas');cdc.width=48;cdc.height=34;const cdg=cdc.getContext('2d');   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
+function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 위치)를 돌려줌
+  if(en.tab===1){cdg.clearRect(0,0,48,34);if(en.known)drawEnemy(cdg,en.id,24,32,t,false,1);return {cv:cdc,sy:6,sh:26}}
+  sg.clearRect(0,0,48,24);
+  if(en.known)drawPlush(sg,{i:en.i,x:24,ph:t*0.6,hit:true,atkT:0,hurt:0},0,22);
+  return {cv:spr,sy:0,sh:24};
+}
+/* 도감 줄 구성: 적 탭은 [범용 6 · 월드 1~5(각 일반2+정예1) · 보스 6]을 줄로 나눠 한눈에 보이게 */
+function codexRows(tab){
+  if(tab===0)return [{label:'꿈 친구들',sub:'',start:0,len:7}];
+  const names=['범용 적','월드 1','월드 2','월드 3','월드 4','월드 5','월드 6'];
+  const subs=['',...[1,2,3,4,5,6].map(w=>WORLDS[w].name)];
+  const cnt=w=>ENEMIES.filter(e=>e.world===w&&(e.kind==='world'||e.kind==='elite'||e.kind==='boss')).length;
+  const lens=[ENEMIES.filter(e=>e.kind==='generic').length,cnt(1),cnt(2),cnt(3),cnt(4),cnt(5),cnt(6)];   // 칸 수는 적 데이터에서 계산 (월드 2는 모래 병사 포함 5칸)
+  let start=0;return lens.map((len,i)=>{const r={label:names[i],sub:subs[i],start,len};start+=len;return r});
+}
+function codexMoveRow(dir){   // ↑↓: 같은 칸 번호의 윗줄/아랫줄로
+  const rows=codexRows(G.codexTab),s=G.codexSel,cur=s[G.codexTab];
+  const ri=rows.findIndex(r=>cur>=r.start&&cur<r.start+r.len),nr=rows[ri+dir];
+  if(!nr)return;
+  s[G.codexTab]=nr.start+Math.min(cur-rows[ri].start,nr.len-1);sfx.click();
+}
+function codexMove(d){
+  const n=codexEntries(G.codexTab).length,s=G.codexSel;
+  s[G.codexTab]=clamp(s[G.codexTab]+d,0,n-1);sfx.click();
+}
+function drawCodex(){
+  menuBg(G.time);
+  txt('도감',480,42,36,C.cream,'center',C.deep);
+  R(mg,C.amber,462,66,36,4);
+  coinPill(16,12,130);
+  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  ['꿈 친구들','적'].forEach((n,i)=>button(300+i*190,84,170,34,n,()=>{G.codexTab=i;sfx.click()},{style:G.codexTab===i?'primary':'secondary',size:16}));
+  const tab=G.codexTab,list=codexEntries(tab),sel=G.codexSel[tab]=clamp(G.codexSel[tab],0,list.length-1),cur=list[sel];
+  const found=list.filter(e=>e.known).length;
+  txt(`발견 ${found} / ${list.length}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
+  // 왼쪽: 그림 격자. 적 탭은 줄마다 이름표가 붙은 구성 (범용 / 월드별 / 보스)
+  const enemy=tab===1,ts=enemy?52:72,pitch=enemy?57:80,gx=enemy?106:24,gy=enemy?126:130;
+  const tile=(en,i,x,y)=>{
+    const on=i===sel;
+    button(x,y,ts,ts,'',()=>{G.codexSel[tab]=i;sfx.click()},{style:on?'primary':(en.known?'card':'soft'),
+      draw:(bx,by,bw,bh)=>{
+        if(!en.known){txt('?',bx+bw/2,by+bh/2+1,enemy?24:30,C.sub,'center','','normal');return}
+        const cs=codexSprite(en,G.time*0.8);
+        mg.imageSmoothingEnabled=false;
+        if(enemy)mg.drawImage(cs.cv,12,cs.sy,24,26,bx+2,by+0,48,52);else mg.drawImage(spr,12,1,24,22,bx+8,by+8,56,51);
+      }});
+  };
+  codexRows(tab).forEach((row,ri)=>{
+    const y=gy+ri*(enemy?pitch:0);
+    if(enemy){
+      txt(row.label,24,y+ts/2-8,14,SUBTXT,'left',SUBSTROKE,'normal');
+      if(row.sub)txt(row.sub,24,y+ts/2+10,11,SUBTXT,'left',SUBSTROKE,'normal');
+      R(mg,'rgba(255,255,255,.35)',gx-8,y+ts+2,row.len*pitch+4,1);   // 줄 구분선
+    }
+    for(let c=0;c<row.len;c++){const i=row.start+c;tile(list[i],i,gx+c*(enemy?pitch:80),y)}
+  });
+  // 오른쪽: 상세
+  const px=598,py=122,pw=338,ph=440;
+  panel(px,py,pw,ph,C.cream,BW.small+1);
+  infoButton(px+pw-44,py+8,G.codexInfo&&cur.known,()=>{G.codexInfo=!G.codexInfo;sfx.click()},!cur.known);   // ⓘ 정보 더보기
+  if(G.codexInfo&&cur.known){   // 자세히 보기: 모든 수치 + 설명 + 메모
+    const cx2=px+pw/2,d0=cur.d;
+    txt(cur.name,cx2,py+30,22,C.ink,'center','');
+    txt(tab===0?d0.role:`${ENEMY_KIND_NAME[d0.kind]}${d0.world?`  ·  월드 ${d0.world}`:''}`,cx2,py+54,13,C.teal,'center','','normal');
+    R(mg,C.line,px+24,py+68,pw-48,2);
+    const rows=tab===0?infoRowsUnit(cur.i,true,false):infoRowsEnemy(d0);
+    let y=drawStatSheet(px+24,py+90,pw-48,rows,13,21);
+    if(tab===1){   // 적: 베리의 한마디 (설명 문구는 앞면에 있음)
+      R(mg,C.line,px+24,y-6,pw-48,2);
+      txt('베리의 한마디',px+24,y+12,12,C.sub,'left','','normal');
+      wrapText(`"${d0.callout}"`,px+24,y+34,pw-48,17,13,C.ink,'left');   // 베리의 한마디는 왼쪽 정렬
+    }
+    return;
+  }
+  const cs0=codexSprite(cur,G.time);
+  mg.imageSmoothingEnabled=false;
+  if(cur.known)mg.drawImage(cs0.cv,8,cs0.sy,32,cs0.sh,px+(pw-224)/2,py+(cs0.sh===26?4:8),224,cs0.sh*7);
+  else txt('?',px+pw/2,py+100,90,C.line,'center','','normal');
+  const cx=px+pw/2,d=cur.d;
+  txt(cur.known?cur.name:'???',cx,py+208,24,C.ink,'center','');
+  if(!cur.known){wrapText('아직 만나지 못했어요',cx,py+252,pw-40,18,15,C.sub,'center');return}
+  // 기본 카드: 체력 · 공격력 · 근접/원거리 만. 나머지는 ⓘ 자세히 보기에서
+  const hp=tab===0?Math.round(d.hp*stat.unitScale(cur.i)):d.hp,atk=tab===0?Math.round(d.atk*stat.unitScale(cur.i)):d.atk,kind=tab===0?(d.kind==='melee'?'근접':d.kind==='bomb'?'근접 (자폭)':d.kind==='aoe'?'원거리 (범위)':'원거리'):d.rtype;
+  txt(`체력 ${hp}   ·   공격력 ${atk}   ·   ${kind}`,cx,py+256,16,C.ink,'center','','normal');
+  R(mg,C.line,px+24,py+280,pw-48,2);
+  wrapText(tab===0?d.flavor:d.desc,cx,py+306,pw-44,18,14,C.ink,'center');   // 설명 문구는 앞면에
+  txt('ⓘ를 누르면 자세히 볼 수 있어요',cx,py+ph-28,12,C.sub,'center','','normal');
+}
+
+/* ---------- 상세 정보 (업그레이드 · 도감 공용) ---------- */
+const KIND_NAME={melee:'근접',ranged:'원거리',bomb:'자폭',aoe:'범위 원거리'};
+const f1=v=>String(Math.round(v*10)/10);
+/* 꿈 친구 정보. known=false면 전부 ??? */
+function infoRowsUnit(i,known=true,withNext=false){
+  const LABELS=['역할','레벨','체력','공격력','공격 속도','사거리','이동 속도','비용','쿨다운'];
+  if(!known)return [...LABELS,'특수 능력'].map(l=>[l,'???']);
+  const u=UNITS[i],k=stat.unitScale(i),lv=G.unitLv[i],bomb=u.kind==='bomb';
+  const hp=Math.round(u.hp*k),atk=Math.round(u.atk*k);
+  const rows=[
+    ['역할',u.role],
+    ['레벨',`Lv ${lv} / ${CFG.UP_MAX}`],
+    ['체력',hp],
+    ['공격력',bomb?`${atk} (폭발, 1회)`:atk],
+    ['공격 속도',bomb?'-':`${u.int}초 (초당 ${f1(atk/u.int)})`],
+    ['사거리',`${KIND_NAME[u.kind]} · ${bomb?'접촉':u.range}`],
+    ['이동 속도',u.spd],
+    ['비용',u.cost],
+    ['쿨다운',`${u.cd}초`],
+  ];
+  rows.push(['특수 능력',lv>=4?u.lv4:'??? (Lv4 해금)',lv>=4]);
+  return rows;
+}
+/* 적 정보 (월드 0 기준 기본 수치) */
+function infoRowsEnemy(d){
+  return [
+    ['분류',`${ENEMY_KIND_NAME[d.kind]}${d.world?` · 월드 ${d.world}`:''}`],
+    ['체력',d.hp],
+    ['공격력',d.atk],
+    ['공격 속도',`${d.int}초마다 (초당 ${f1(d.atk/d.int)})`],
+    ['사거리',`${d.rtype} · ${d.range}`],
+    ['이동 속도',d.spd],
+    ['처치 보상',`꿈조각 ${d.reward}`],
+  ];
+}
+/* 베리 정보 (현재 강화 반영) */
+function infoRowsBerry(){
+  return [
+    ['최대 체력',stat.berryHp()],
+    ['근령이 체력',stat.bedHp()],
+    ['근접 공격력',stat.meleeDmg()],
+    ['원거리 사거리',stat.rangedRange()],
+    ['원거리 공격력',stat.rangedDmg()],
+    ['원거리 관통',`${stat.pierce()}마리`],
+    ['공격 간격',`${stat.atkInt().toFixed(2)}초`],
+    ['이동 속도',CFG.BERRY_SPEED],
+    ['꿈 에너지',`초당 ${stat.energyRate().toFixed(2)}`],
+  ];
+}
+/* 표: 왼쪽 이름, 오른쪽 값 (값이 길면 오른쪽 정렬로 줄바꿈). 끝난 y 반환 */
+function drawStatSheet(x,y,w,rows,size=13,rh=19){
+  let cy=y;
+  for(const r of rows){
+    const val=String(r[1]);
+    txt(r[0],x,cy,size,C.sub,'left','','normal');
+    mg.font=fnt(size,'normal');
+    const col=r[2]?C.teal:C.ink;
+    if(mg.measureText(val).width<=w-86){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
+    else{const n=wrapText(val,x+w,cy,w-86,16,size,col,'right');cy+=Math.max(1,n)*16+3}
+  }
+  return cy;
+}
+function sheetHeight(rows,w,size=13,rh=19){
+  mg.font=fnt(size,'normal');let h=0;
+  for(const r of rows){
+    const val=String(r[1]);
+    if(mg.measureText(val).width<=w-86){h+=rh;continue}
+    let line='',n=0;for(const ch of val){if(mg.measureText(line+ch).width>w-86){n++;line=''}line+=ch}if(line)n++;
+    h+=Math.max(1,n)*16+3;
+  }
+  return h;
+}
+/* ⓘ 정보 버튼 (32x32) */
+function infoButton(x,y,on,onClick,disabled=false){
+  button(x,y,32,32,'',onClick,{style:on?'primary':'secondary',disabled,
+    draw:(bx,by,bw,bh)=>{const c=disabled?C.sub:(on?C.ink:C.cream);R(mg,c,bx+14,by+7,4,4);R(mg,c,bx+13,by+13,6,3);R(mg,c,bx+14,by+16,4,9);R(mg,c,bx+12,by+24,8,2)}});
+}
+
+/* ---------- 조작법 ---------- */
+/* 키캡: (x, cy) = 왼쪽 끝, 세로 가운데. 높이 28 (그림자 포함해도 한 줄(50px) 안에 들어감) */
+function keycap(x,cy,label,w=30){
+  const y=cy-15;
+  mg.fillStyle='#b9b09c';mg.fillRect(x,y+4,w,26);                       // 아래 두께
+  mg.fillStyle='#fffdf7';mg.fillRect(x,y,w,26);borderRect(x,y,w,30,2,C.deep);
+  mg.fillStyle='#fffdf7';mg.fillRect(x+2,y+2,w-4,22);                    // 윗면
+  R(mg,'#ece6d6',x+2,y+20,w-4,4);R(mg,'#fff',x+3,y+3,w-6,1);
+  txt(label,x+w/2,y+12,label.length>2?12:15,C.ink,'center','','normal');
+  return w+6;
+}
+function chip(x,cy,label,w,col=C.teal){
+  mg.fillStyle=col;mg.fillRect(x,cy-12,w,24);borderRect(x,cy-12,w,24,2,C.deep);
+  R(mg,'rgba(255,255,255,.25)',x+2,cy-10,w-4,2);
+  txt(label,x+w/2,cy+1,13,C.cream,'center','');
+  return w+8;
+}
+function mouseIcon(x,cy){   // 마우스 + 가운데 휠 (위아래 화살표는 오른쪽에 붙여서 칸 안에 유지)
+  const y=cy-19;
+  mg.fillStyle='#b9b09c';mg.fillRect(x,y+3,26,38);
+  mg.fillStyle='#fffdf7';mg.fillRect(x,y,26,38);borderRect(x,y,26,38,2,C.deep);
+  R(mg,C.deep,x+2,y+14,22,2);R(mg,C.deep,x+12,y+2,2,12);                                   // 버튼 구분선
+  R(mg,'#ece6d6',x+2,y+16,22,20);
+  R(mg,C.amber,x+10,y+4,6,9);borderRect(x+10,y+4,6,9,1,C.deep);                            // 휠
+  mg.fillStyle=C.teal;
+  mg.beginPath();mg.moveTo(x+34,y+10);mg.lineTo(x+40,y+17);mg.lineTo(x+28,y+17);mg.closePath();mg.fill();       // ▲
+  mg.beginPath();mg.moveTo(x+34,y+36);mg.lineTo(x+40,y+29);mg.lineTo(x+28,y+29);mg.closePath();mg.fill();       // ▼
+  return 48;
+}
+function minimapIcon(x,cy){   // 미니맵 클릭 아이콘
+  const y=cy-8;
+  mg.fillStyle='#2b3b44';mg.fillRect(x,y,60,16);borderRect(x,y,60,16,2,C.deep);
+  R(mg,C.mint,x+2,y+2,3,12);R(mg,'#8fd0ee',x+55,y+2,3,12);
+  R(mg,C.amber,x+22,y+5,3,6);R(mg,'#b08ae8',x+42,y+5,2,6);
+  borderRect(x+16,y+1,22,14,2,'#ffffff');                                                  // 카메라 프레임
+  mg.fillStyle=C.deep;mg.beginPath();mg.moveTo(x+44,y+14);mg.lineTo(x+44,y+27);mg.lineTo(x+48,y+23);mg.lineTo(x+53,y+23);mg.closePath();mg.fill();   // 마우스 포인터
+  mg.fillStyle='#fff';mg.beginPath();mg.moveTo(x+45,y+17);mg.lineTo(x+45,y+24);mg.lineTo(x+47,y+22);mg.lineTo(x+50,y+22);mg.closePath();mg.fill();
+  return 68;
+}
+function drawHelp(){
+  menuBg(G.time);
+  txt('조작법',480,42,36,C.cream,'center','#1f5560');
+  R(mg,C.amber,462,66,36,4);
+  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  const px=100,py=84,pw=760,ph=428,rowH=58,iconX=px+30;
+  panel(px,py,pw,ph,C.cream,BW.small+1);
+  const rows=[
+    {k:cy=>{let x=iconX;x+=keycap(x,cy,'A');x+=keycap(x,cy,'D');x+=8;x+=keycap(x,cy,'←');keycap(x,cy,'→')},h:'베리 이동',d:'베리를 좌우로 움직여요. 공격은 자동으로 해요.'},
+    {k:cy=>{chip(iconX,cy,'자동',52)},h:'뼈다귀 공격',d:'가까우면 휘두르고, 멀면 던져서 공격해요'},
+    {k:cy=>{let x=iconX;x+=keycap(x,cy,'1');x+=keycap(x,cy,'2');txt('···',x+2,cy,14,C.sub,'left','','normal');x+=30;keycap(x,cy,'7')},h:'꿈 친구 소환',d:'하단 버튼을 누르거나 숫자 키로 불러요. 꿈 에너지가 필요하고 쿨다운이 있어요.'},
+    {k:cy=>{let x=iconX;x+=mouseIcon(x,cy);txt('또는',x+2,cy,12,C.sub,'left','','normal');x+=34;minimapIcon(x,cy)},h:'맵 둘러보기',d:'휠 또는 미니맵 클릭·드래그로 베리가 없는 곳도 볼 수 있어요.'},
+    {k:cy=>{keycap(iconX,cy,'Space',92)},h:'베리 시점으로',d:'맵을 둘러본 뒤 스페이스 바를 누르면 바로 베리에게 돌아와요.'},
+    {k:cy=>{keycap(iconX,cy,'Esc',48)},h:'일시정지',d:'소리 조절과 라운드 나가기. 나가면 이번 라운드의 꿈조각은 사라져요.'},
+  ];
+  rows.forEach((r,i)=>{
+    const y=py+18+i*rowH,cy=y+25;
+    r.k(cy);
+    txt(r.h,px+250,y+10,17,C.ink,'left','');
+    wrapText(r.d,px+250,y+32,pw-280,17,13,C.sub,'left');
+    if(i<rows.length-1)R(mg,C.line,px+24,y+rowH-4,pw-48,1);
+  });
+  const gy=py+ph-48;
+  R(mg,C.deep,px+24,gy-14,pw-48,2);
+  chip(px+30,gy+14,'목표',52,C.coral);
+  wrapText('전구를 덮은 얼음을 깨뜨려 불을 켜요! 근령이나 베리의 체력이 0이 되면 실패해요.',px+100,gy+10,pw-130,17,14,C.ink,'left');
+}
