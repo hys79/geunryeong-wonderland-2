@@ -347,7 +347,7 @@ function updateEnemies(dt){
       e.hit=true;
       if(e.cdT<=0){
         e.cdT=e.int;e.atkT=0.2;
-        if(e.range>20)shoot('e',e.x-(D.shot==='spit'?11:5),-1,atk,D.shot||'yawn',{speed:D.shot==='spit'?85:70,h:D.shot==='spit'?15:7});   // 구불뱀은 입에서 발사
+        if(e.range>20)shoot('e',e.x-(D.shot==='spit'?11:5),-1,atk,D.shot||'yawn',{speed:D.shot==='spit'?85:70,h:D.shot==='spit'?13:7});   // 구불뱀은 입에서 발사
         else tgt?dmg(tgt,atk,-1,{kb:40}):hurtBed(atk);
         if(D.double)e.dblT=0.25;
       }

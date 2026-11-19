@@ -186,7 +186,7 @@ function statusMarks(g,x,gy,e,t,top){
 function hpBar(g,x,gy,hp,max,col,top=20){
   if(hp>=max)return;
   const w=12,v=Math.max(1,Math.round(w*hp/max));
-  R(g,'#14262c',x-7,gy-top,w+2,3);R(g,col,x-6,gy-top+1,v,1);
+  R(g,'#14262c',x-7,gy-top,w+2,4);R(g,col,x-6,gy-top+1,v,2);
 }
 
 /* ---------- 전투 장면 ---------- */
@@ -227,11 +227,11 @@ function drawBattleWorld(){
     }else drawBed(wg,22-cx,gy,t,13,pn);
   }
   const jx=B.ice.hurt>0.04?(Math.floor(B.t*60)%2?1:-1):0,ir=B.ice.hp/B.ice.max;
-  drawBulb(wg,bulbFront()-cx,gy,ir,B.lit,t,jx);
+  drawBulb(wg,bulbFront()-cx,gy+3,ir,B.lit,t,jx);
   if(B.ice.hurt>0.09){   // 맞은 순간 얼음이 하얗게 번쩍
     bfg.clearRect(0,0,56,64);drawBulb(bfg,12,60,ir,0,t,jx);
     bfg.globalCompositeOperation='source-atop';bfg.fillStyle='rgba(255,255,255,.7)';bfg.fillRect(0,0,56,64);bfg.globalCompositeOperation='source-over';
-    wg.drawImage(bfc,bulbFront()-cx-12,gy-60);
+    wg.drawImage(bfc,bulbFront()-cx-12,gy-57);
   }
   for(const z of B.zones){   // 야광별 Lv4: 지속 피해 빛 영역
     const zx=Math.round(z.x-cx),a=clamp(z.t/2,0,1),pl=0.5+0.5*Math.sin(B.t*8);
@@ -362,7 +362,7 @@ function drawBerryHp(ox,oy){
   const B=G.B,b=B.berry,v=clamp(b.hp/b.max,0,1),cx=camX();
   floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-9,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true);
   // 전구 얼음: 전구 바로 위
-  if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-59)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
+  if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-56)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];if(!D||D.kind!=='boss')continue;
