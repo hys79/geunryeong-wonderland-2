@@ -20,22 +20,22 @@ function roundInfo(w,r){
 }
 
 /* 시간 보상: 목표 시간(par) 안에 클리어하면 최대, 목표의 3배(한계)를 넘기면 0. 사이는 직선으로 감소. 첫 클리어 보너스와 별개 */
-const parTime=info=>Math.round((info.w===0?45:70+8*info.r+6*info.w)*(info.boss?1.6:1));
-const timeRewardMax=info=>30+30*info.w;
+const parTime=info=>CFG.PAR[info.w][info.r];
+const timeRewardMax=info=>CFG.CLEAR_MAX[info.w];
 function timeReward(info,t){
-  const par=parTime(info),lim=par*3,pct=Math.max(0,Math.min(1,(lim-t)/(lim-par)));
+  const par=parTime(info),lim=par*CFG.PAR_LIMIT,pct=Math.max(0,Math.min(1,(lim-t)/(lim-par)));
   return {pct,val:Math.round(timeRewardMax(info)*pct),par,lim,max:timeRewardMax(info)};
 }
 
 /* 아군 유닛 7종: 인형 병정은 처음부터, 나머지는 해당 월드(unlock)의 1번째 라운드를 클리어하면 합류 */
 const UNITS=[
-  {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:50, atk:12, cost:5, cd:2,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
-  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:220,atk:6,  cost:12,cd:5,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
-  {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:70, atk:16, cost:10,cd:4,  color:'#e0715a',lv4:'관통 1회 (피해 50% 감소)'},
-  {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:110,atk:8,  cost:15,cd:7,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
-  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:160,atk:10,  cost:20,cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 낮은 확률로 작은 범위 피해 + 넉백'},
-  {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:200,atk:100,cost:25,cd:14, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
-  {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:180,atk:50, cost:30,cd:12, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
+  {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:55, atk:13, cost:5, cd:2,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
+  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:220, atk:7, cost:11, cd:5,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
+  {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:70, atk:15, cost:12, cd:4,  color:'#e0715a',lv4:'관통 1회 (피해 50% 감소)'},
+  {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:110, atk:8, cost:15, cd:7,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
+  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:160, atk:12, cost:16, cd:8, color:'#c98a4a',lv4:'보라 음표 추가: 낮은 확률로 작은 범위 피해 + 넉백'},
+  {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:200, atk:140, cost:22, cd:12, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
+  {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:180, atk:50, cost:30, cd:12, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
 ];
 
 /* 베리 영구 강화 5종 (꿈조각) */
@@ -47,8 +47,9 @@ const BERRY_UPS=[
   {id:'energy',name:'꿈 에너지',   desc:'꿈 에너지 생성 속도'},
 ];
 const BED_UP={id:'bed',name:'근령이',desc:'근령이 최대 체력 증가'};
-/* 강화 가격(임시): 현재 레벨 → 다음 레벨 */
-const upPrice=lv=>Math.round(30*(1+lv*lv*0.6)+lv*15);
+/* 강화 가격: 현재 레벨 → 다음 레벨. 가격표(CFG.PRICE_*) × 항목별 배율(CFG.PRICE_MUL) */
+const berryPrice=(id,lv)=>Math.round(CFG.PRICE_BERRY[lv]*(CFG.PRICE_MUL[id]||1));
+const unitPrice=(i,lv)=>Math.round(CFG.PRICE_UNIT[lv-1]*(CFG.PRICE_MUL[UNITS[i].id]||1));
 
 /* 진행도: 라운드 해금 규칙 */
 function roundUnlocked(w,r){
@@ -127,38 +128,38 @@ const ENEMIES=[
   {id:'hook',  name:'갈고리 정비공',kind:'elite',world:5,impl:true,hp:300,atk:16,range:16,spd:10,int:1.7,reward:22,rtype:'근접',kbResist:0.4,
    hook:{every:10,range:100},
    desc:'커다란 갈고리를 든 정비공. 10초마다 가장 가까운 아군(베리 포함)을 앞으로 끌어당겨 집중 공격한다.',callout:'폭탄 던지는 광대? 이 아저씨는 정비공이잖아! 근령이가 총 게임에서 자주 보던 얘 같은데!'},
-  {id:'b1',    name:'냥코 대장',   kind:'boss',world:1,impl:true,hp:1000,atk:20,range:20,spd:8,int:2.0,reward:60,rtype:'근접',kbResist:0.85,scale:2,barY:44,
-   slam:{every:9,range:44,stun:1.5,mul:1.5},summon:{every:10,id:'dog',n:2},
+  {id:'b1',    name:'냥코 대장',   kind:'boss',world:1,impl:true,hp:1264,atk:23,range:20,spd:8,int:2.0,reward:60,rtype:'근접',kbResist:0.85,scale:2,barY:44,
+   slam:{every:7.9,range:44,stun:1.5,mul:1.5},summon:{every:8.7,id:'dog',n:2},
    desc:'낮잠 초원의 보스. 각진 몸의 거대한 흰 고양이. 쿵 내려찍기로 기절시키고 멍덩이 부하를 불러온다.',callout:'냥코 대장이다... 근령이가 꿈속에서도 이 게임을 하고 있었구나!'},
-  {id:'b2',    name:'모래칼날 장군',kind:'boss',world:2,impl:true,hp:1200,atk:24,range:24,spd:9,int:1.9,reward:70,rtype:'근접',kbResist:0.85,scale:2,barY:46,
-   slam:{every:8,range:50,stun:0.8,mul:1.7},summon:{every:12,id:'sandsoldier',n:3},
+  {id:'b2',    name:'모래칼날 장군',kind:'boss',world:2,impl:true,hp:1120,atk:22,range:24,spd:9,int:1.9,reward:70,rtype:'근접',kbResist:0.85,scale:2,barY:46,
+   slam:{every:8.6,range:50,stun:0.8,mul:1.7},summon:{every:12.8,id:'sandsoldier',n:3},
    desc:'모래시계 사막의 보스. 칼날 팔의 사막 악어 투사. 칼날을 크게 휘둘러 앞쪽 아군을 기절시키고 모래 병사를 불러온다.',callout:'저 칼날 팔... 근령이가 칼바람에서 보던 악어 아저씨 같은데?'},
-  {id:'b3',    name:'얼음망치 대왕',kind:'boss',world:3,impl:true,hp:1400,atk:27,range:26,spd:8,int:2.0,reward:80,rtype:'근접',kbResist:0.85,scale:2,barY:48,
-   slam:{every:8,range:54,stun:1.0,mul:1.7},summon:{every:11,id:'penguin',n:2},
+  {id:'b3',    name:'얼음망치 대왕',kind:'boss',world:3,impl:true,hp:962,atk:20,range:26,spd:8,int:2.0,reward:80,rtype:'근접',kbResist:0.85,scale:2,barY:48,
+   slam:{every:11,range:54,stun:1.0,mul:1.7},summon:{every:15.1,id:'penguin',n:2},
    desc:'서릿발 설원의 보스. 거대한 얼음 망치를 든 펭귄 왕. 망치로 앞쪽을 내려쳐 기절시키고, 보호막을 쓰는 펭귄 친위병을 불러온다.',callout:'저 망치 든 뚱뚱한 왕... 근령이가 좋아하는 분홍 동그라미 게임의 그 대왕 같아!'},
-  {id:'b4',    name:'덩굴 가면술사',kind:'boss',world:4,impl:true,hp:1500,atk:28,range:26,spd:8,int:2.0,reward:90,rtype:'근접',kbResist:0.85,scale:2,barY:48,
-   slam:{every:8,range:56,stun:0.8,mul:1.7},summon:{every:12,id:'hatbox',n:2,nr:true},
+  {id:'b4',    name:'덩굴 가면술사',kind:'boss',world:4,impl:true,hp:809,atk:28,range:26,spd:8,int:2.0,reward:90,rtype:'근접',kbResist:0.85,scale:2,barY:48,
+   slam:{every:8.1,range:56,stun:0.8,mul:1.7},summon:{every:12.2,id:'hatbox',n:2,nr:true},
    desc:'몽환의 정글의 보스. 가면을 쓴 덩굴 표범 마술사. 덩굴로 앞쪽을 내려쳐 기절시키고, 모자 상자를 꺼내 불러온다.',callout:'저 모자 쓴 마술사 표범... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
-  {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:true,hp:1600,atk:26,range:28,spd:8,int:2.0,reward:100,rtype:'근접',kbResist:0.85,scale:2,barY:46,
-   slam:{every:9,range:50,stun:0.8,mul:1.6},bombs:{every:7,n:3,r:20,mul:0.9,wind:1.0},summon:{every:13,id:'tire',n:2,nr:true},
+  {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:true,hp:669,atk:15,range:28,spd:8,int:2.0,reward:100,rtype:'근접',kbResist:0.85,scale:2,barY:46,
+   slam:{every:15.5,range:50,stun:0.8,mul:1.6},bombs:{every:12.1,n:3,r:20,mul:0.9,wind:1.0},summon:{every:22.4,id:'tire',n:2,nr:true},
    desc:'잿불 폐품장의 보스. 폭탄을 마구 던지는 광대 두더지. 아군 머리 위로 폭탄을 떨어뜨리고, 굴러 폭탄 타이어를 풀어놓는다.',callout:'폭탄 던지는 광대? 근령이가 총 게임에서 자주 보던 얘잖아!'},
-  {id:'s1',    name:'그림자 냥코 대장',   kind:'boss',world:6,impl:true,hp:1200,atk:24,range:22,spd:9,int:1.8,reward:50,rtype:'근접',kbResist:0.9,scale:2,barY:44,
-   slam:{every:7,range:50,stun:1.6,mul:1.7},summon:{every:8,id:'dog',n:3},
+  {id:'s1',    name:'그림자 냥코 대장',   kind:'boss',world:6,impl:true,hp:376,atk:28,range:22,spd:9,int:1.8,reward:50,rtype:'근접',kbResist:0.9,scale:2,barY:44,
+   slam:{every:6,range:50,stun:1.6,mul:1.7},summon:{every:6.8,id:'dog',n:3},
    desc:'어두운 골목에서 힘을 되찾은 냥코 대장의 그림자. 원본보다 더 단단하고 더 빠르게 내려찍으며, 멍덩이 부하도 더 많이 불러온다.',callout:'저건... 냥코 대장의 그림자? 어두운 골목에서 훨씬 강해져서 돌아왔잖아!'},
-  {id:'s2',    name:'그림자 모래칼날 장군',kind:'boss',world:6,impl:true,hp:1440,atk:29,range:26,spd:10,int:1.7,reward:55,rtype:'근접',kbResist:0.9,scale:2,barY:46,
-   slam:{every:6.5,range:56,stun:1.0,mul:1.9},summon:{every:10,id:'sandsoldier',n:4},
+  {id:'s2',    name:'그림자 모래칼날 장군',kind:'boss',world:6,impl:true,hp:412,atk:21,range:26,spd:10,int:1.7,reward:55,rtype:'근접',kbResist:0.9,scale:2,barY:46,
+   slam:{every:9.2,range:56,stun:1.0,mul:1.9},summon:{every:14.1,id:'sandsoldier',n:4},
    desc:'어둠을 먹고 더 커진 모래칼날 장군의 그림자. 칼날이 더 넓게 휘둘러지고 모래 병사도 더 많이 나온다.',callout:'모래칼날 장군의 그림자다! 칼날이 훨씬 날카로워졌어...'},
-  {id:'s3',    name:'그림자 얼음망치 대왕',kind:'boss',world:6,impl:true,hp:1680,atk:30,range:28,spd:9,int:1.8,reward:55,rtype:'근접',kbResist:0.9,scale:2,barY:48,
-   slam:{every:7,range:60,stun:1.2,mul:1.9},summon:{every:9,id:'penguin',n:3,nr:true},
+  {id:'s3',    name:'그림자 얼음망치 대왕',kind:'boss',world:6,impl:true,hp:457,atk:14,range:28,spd:9,int:1.8,reward:55,rtype:'근접',kbResist:0.9,scale:2,barY:48,
+   slam:{every:15.5,range:60,stun:1.2,mul:1.9},summon:{every:20,id:'penguin',n:3,nr:true},
    desc:'어둠에 잠긴 얼음망치 대왕의 그림자. 망치가 더 빠르게 떨어지고 펭귄 친위병도 더 많이 불러온다.',callout:'얼음망치 대왕의 그림자야! 망치가 훨씬 무거워 보여...'},
-  {id:'s4',    name:'그림자 덩굴 가면술사',kind:'boss',world:6,impl:true,hp:1800,atk:33,range:28,spd:9,int:1.8,reward:58,rtype:'근접',kbResist:0.9,scale:2,barY:48,
-   slam:{every:6.5,range:58,stun:1.0,mul:1.9},summon:{every:10,id:'hatbox',n:3,nr:true},
+  {id:'s4',    name:'그림자 덩굴 가면술사',kind:'boss',world:6,impl:true,hp:524,atk:15,range:28,spd:9,int:1.8,reward:58,rtype:'근접',kbResist:0.9,scale:2,barY:48,
+   slam:{every:14.4,range:58,stun:1.0,mul:1.9},summon:{every:22.2,id:'hatbox',n:3,nr:true},
    desc:'어둠에 잠긴 덩굴 가면술사의 그림자. 덩굴이 더 넓게 휘둘러지고 모자 상자가 줄줄이 튀어나온다.',callout:'덩굴 가면술사의 그림자다... 모자에서 뭐가 자꾸 튀어나와!'},
-  {id:'s5',    name:'그림자 폐품 폭탄 두더지',kind:'boss',world:6,impl:true,hp:1900,atk:32,range:30,spd:9,int:1.8,reward:60,rtype:'근접',kbResist:0.9,scale:2,barY:46,
-   slam:{every:7.5,range:52,stun:0.8,mul:1.8},bombs:{every:6,n:3,r:22,mul:1.1,wind:0.9},summon:{every:11,id:'tire',n:3,nr:true},
+  {id:'s5',    name:'그림자 폐품 폭탄 두더지',kind:'boss',world:6,impl:true,hp:591,atk:15,range:30,spd:9,int:1.8,reward:60,rtype:'근접',kbResist:0.9,scale:2,barY:46,
+   slam:{every:15.8,range:52,stun:0.8,mul:1.8},bombs:{every:12.6,n:3,r:22,mul:1.1,wind:0.9},summon:{every:23.2,id:'tire',n:3,nr:true},
    desc:'어둠에 잠긴 폐품 폭탄 두더지의 그림자. 폭탄이 더 많이, 더 자주 떨어진다.',callout:'폭탄 두더지의 그림자잖아! 폭탄이 비처럼 쏟아져!'},
-  {id:'b6',    name:'그림자 베리', kind:'boss',world:6,impl:true,hp:2400,atk:32,range:60,spd:12,int:1.6,reward:150,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
-   shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:9,range:44,stun:1.0,mul:1.6},
+  {id:'b6',    name:'그림자 베리', kind:'boss',world:6,impl:true,hp:768,atk:28,range:60,spd:12,int:1.6,reward:150,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
+   shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:10.4,range:44,stun:1.0,mul:1.6},
    desc:'어둠에 잠식된 베리의 그림자. 근령이가 영영 일어나지 않을까 봐 두려워하는 베리의 마음이 만든 모습. 베리처럼 가까우면 휘두르고 멀면 뼈다귀를 던진다.',callout:'저건... 나?! ...근령이, 무서워서 이런 모습까지 꿈에 넣어둔 거야?'},
 ];
 /* 월드 규칙: 악몽의 가호 (월드의 3·6번째 라운드. 12초마다 적 전체에 펄스 효과) */
@@ -225,13 +226,18 @@ const ROUND_POOLS={
   ],
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */
-const WORLD_RATE={1:[1,1,1,1,0.8,1],2:[1,1,1,1,0.8,1],3:[1,1,1,1,0.8,1],4:[1,1,1,1,0.8,1],5:[1,1,1,1,0.8,1],6:[1,1,1,1,1,0.9]};
+const WORLD_RATE={1:[0.67, 1.28, 1.2, 1.14, 1.14, 0.87],2:[0.85, 2.04, 1.61, 1.43, 1.2, 1.07],3:[0.71, 0.95, 1.01, 1.14, 1.28, 1.38],4:[0.56, 0.4, 0.4, 0.95, 0.85, 1.02],5:[0.6, 1.07, 0.95, 1.28, 1.35, 1.72],6:[0.85, 1.41, 2.22, 2.22, 2.11, 1.15]};
 /* 스케일링을 데이터에 미리 반영: 도감에 적힌 체력/공격력 = 인게임 실제 값.
-   월드 특수/정예/보스 = 자기 월드 기준 (체력 ×(1.15+0.3·월드), 공격력 ×(1+0.15·월드)), 범용 적 = 월드 1 기준 (이후 월드에서는 런타임에 더 강해짐: battle.js enemyScale) */
-for(const e of ENEMIES){
-  if(!e.impl)continue;
-  const w=e.kind==='generic'?1:e.world;
-  e.hp=Math.round(e.hp*(1.15+0.3*w));e.atk=Math.round(e.atk*(1+0.15*w));
+   월드 특수/정예/보스 = 자기 월드 기준 (체력 ×CFG.WORLD_HP[월드], 공격력 ×CFG.WORLD_ATK[월드], 처치 보상 ×CFG.WORLD_REWARD[월드]),
+   범용 적 = 월드 1 기준 (이후 월드에서는 런타임에 더 강해짐: battle.js enemyScale). 시뮬레이션이 수치를 바꾼 뒤 다시 부를 수 있게 원본값(raw*)을 보관 */
+function bakeEnemies(){
+  for(const e of ENEMIES){
+    if(!e.impl)continue;
+    if(e.rawHp==null){e.rawHp=e.hp;e.rawAtk=e.atk;e.rawReward=e.reward}
+    const w=e.kind==='generic'?1:e.world;
+    e.hp=Math.round(e.rawHp*CFG.WORLD_HP[w]);e.atk=Math.round(e.rawAtk*CFG.WORLD_ATK[w]);e.reward=e.rawReward>0?Math.max(1,Math.round(e.rawReward*CFG.WORLD_REWARD[w])):0;
+  }
 }
+bakeEnemies();
 const ENEMY_BY_ID=Object.fromEntries(ENEMIES.map(e=>[e.id,e]));
 const ENEMY_KIND_NAME={generic:'범용 적',world:'월드 특수',elite:'정예',boss:'보스'};

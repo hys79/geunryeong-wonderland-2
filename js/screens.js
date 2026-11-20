@@ -111,14 +111,14 @@ function drawLevels(){
 /* ---------- 상점 (업그레이드) ---------- */
 function buyUp(id){
   const lv=G.up[id];if(lv>=CFG.UP_MAX){sfx.no();return}
-  const c=upPrice(lv);
+  const c=berryPrice(id,lv);
   if(G.coins<c){sfx.no();G.shopMsg='꿈조각이 부족해요';return}
   G.coins-=c;G.up[id]++;sfx.buy();save();G.shopMsg='강화 완료!';
 }
 function buyUnit(i){
   if(!unitUnlocked(i)){sfx.no();return}
   const lv=G.unitLv[i];if(lv>=CFG.UP_MAX){sfx.no();return}
-  const c=upPrice(lv);
+  const c=unitPrice(i,lv);
   if(G.coins<c){sfx.no();G.shopMsg='꿈조각이 부족해요';return}
   G.coins-=c;G.unitLv[i]++;sfx.buy();save();G.shopMsg=G.unitLv[i]===4?`${UNITS[i].name}의 특수 능력이 열렸어요!`:'강화 완료!';
 }
@@ -126,11 +126,11 @@ function openShop(){G.shopFrom=(G.state==='levels'||G.state==='result')?G.state:
 /* 베리 강화 수치 미리보기: 현재 → 다음 레벨 */
 function upStats(id,lv){
   return ({
-    hp:()=>`${CFG.BERRY_HP+20*lv}`,
-    melee:()=>`${Math.round(14*(1+0.18*lv))}`,
-    ranged:()=>`${Math.round(8*(1+0.18*lv))} / ${lv}`,
-    aspd:()=>`${(0.9/(1+0.1*lv)).toFixed(2)}초`,
-    energy:()=>`${(CFG.ENERGY_RATE+0.25*lv).toFixed(2)}/초`,
+    hp:()=>`${stat.berryHpAt(lv)}`,
+    melee:()=>`${stat.meleeDmgAt(lv)}`,
+    ranged:()=>`${stat.rangedDmgAt(lv)} / ${lv}`,
+    aspd:()=>`${stat.atkIntAt(lv).toFixed(2)}초`,
+    energy:()=>`${stat.energyRateAt(lv).toFixed(2)}/초`,
   })[id]();
 }
 function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upStats(id,lv)}  →  ${upStats(id,lv+1)}`}
@@ -138,12 +138,12 @@ function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upSt
 /* 상점 항목 목록: 탭 0 = 베리(강화 5종), 탭 1 = 꿈 친구들(유닛 7종) */
 function shopItems(tab){
   if(tab===0){
-    const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:0,price:upPrice(G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
+    const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:0,price:berryPrice(u.id,G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
     const poses={hp:'heart',melee:'melee',ranged:'ranged',aspd:'run',energy:'sleep'};
     return BERRY_UPS.map(u=>mk(u,poses[u.id]));
   }
   return UNITS.map((u,i)=>{const lv=G.unitLv[i];return {name:unitUnlocked(i)?u.name:'???',sub:u.role,desc:lv>=4?`특수 능력: ${u.lv4}`:'특수 능력: ??? (Lv4 해금)',
-    lv,max:CFG.UP_MAX,base:1,price:upPrice(lv),buy:()=>buyUnit(i),unit:i,color:u.color,locked:!unitUnlocked(i),lockTxt:'아직 만나지 못했어요'}});
+    lv,max:CFG.UP_MAX,base:1,price:unitPrice(i,lv),buy:()=>buyUnit(i),unit:i,color:u.color,locked:!unitUnlocked(i),lockTxt:'아직 만나지 못했어요'}});
 }
 function shopMove(d){const n=shopItems(G.shopTab).length;G.shopSel[G.shopTab]=(G.shopSel[G.shopTab]+d+n)%n;G.shopMsg='';sfx.click()}
 function shopBuy(){const it=shopItems(G.shopTab)[G.shopSel[G.shopTab]];if(it&&!it.locked)it.buy();else sfx.no()}

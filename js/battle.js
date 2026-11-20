@@ -4,7 +4,7 @@
 const BED_X=56;                                   // 근령이(침대) 앞쪽 끝 (적이 여기까지 오면 근령이를 때림)
 const bulbFront=()=>CFG.LANE_LEN-48;              // 전구 앞쪽 끝 (아군이 여기 닿으면 얼음을 때림)
 const SPAWN_X=()=>CFG.LANE_LEN-34;
-const iceHpFor=info=>Math.round((900+150*info.w+150*info.r)*(info.boss?1.6:1)*(info.w===0?0.7:1));
+const iceHpFor=info=>Math.round((CFG.ICE.base+CFG.ICE.perWorld*info.w+CFG.ICE.perRound*info.r)*(info.boss?CFG.ICE.boss:1)*(info.w===0?CFG.ICE.tutorial:1));
 
 /* 악몽의 가호: 월드 규칙에 정해진 라운드(3·6번째)에서 12초마다 적 전체에 펄스 효과 */
 function nmInit(info){const R=WORLD_RULES[info.w],rule=R&&R.nm;return rule&&rule.rounds.includes(info.r)?{rule,next:rule.every,active:0,warn:false}:null}
@@ -212,11 +212,12 @@ function spawnFromPool(p){
 /* 런타임 스케일: 월드 특수/정예/보스는 데이터에 이미 반영(×1). 범용 적만 월드 1 기준값에서 월드가 깊어질수록 강해짐 (튜토리얼은 약간 약하게) */
 function enemyScale(D,w,k){
   if(D.kind!=='generic')return 1;
-  return k==='hp'?(1+0.3*w+0.1)/1.45:(1+0.15*w)/1.15;
+  const A=k==='hp'?CFG.WORLD_HP:k==='atk'?CFG.WORLD_ATK:CFG.WORLD_REWARD;
+  return A[w]/A[1];
 }
 function spawnEnemy(id,dx=0){
-  const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?1.25:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?1.15:1);
-  const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
+  const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_HP:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_ATK:1),rs=enemyScale(D,B.info.w,'reward');
+  const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:Math.max(1,Math.round(D.reward*rs)),sp:0.3,
     hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
   puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
@@ -231,7 +232,7 @@ function spawnBoss(){
   puff(e.x,-12,'#fff6d8',14);
 }
 /* 웨이브: 일정 시간마다 "적들이 몰려와요!" 배너 → 잠시 동안 스폰 간격이 크게 줄고(몰려옴), 끝나면 잠깐 숨 돌릴 틈(느린 스폰) */
-const WAVE={first:30,every:38,dur:7,calm:6,rush:0.3,breath:1.6};
+const WAVE=CFG.WAVE;
 function updateSpawns(dt){
   const B=G.B,info=B.info;
   if(info.boss&&!B.boss&&B.t>=4)spawnBoss();
@@ -242,9 +243,9 @@ function updateSpawns(dt){
   else{W.next-=dt;if(W.next<=0&&!B.finale){W.active=WAVE.dur;W.next=WAVE.every;B.banner={text:'적들이 몰려와요!',sub:'잠시 동안 적이 빠르게 몰려와요',t:2.4};B.shake=Math.max(B.shake,1.6);sfx.crack();B.spawnT=Math.min(B.spawnT,0.4)}}
   B.spawnT-=dt;
   if(B.spawnT>0)return;
-  const ramp=Math.max(0.85,1-B.t/700),base=(info.w===0?7.5:7.2-0.45*info.r-0.3*info.w)*(info.boss?1.5:1)*((WORLD_RATE[info.w]&&WORLD_RATE[info.w][info.r])||1);   // 보스 라운드는 일반 적이 드물게
+  const SP=CFG.SPAWN,ramp=Math.max(SP.rampMin,1-B.t/SP.rampT),base=(info.w===0?SP.tutorial:SP.base-SP.perRound*info.r-SP.perWorld*info.w)*(info.boss?SP.boss:1)*((WORLD_RATE[info.w]&&WORLD_RATE[info.w][info.r])||1);   // 보스 라운드는 일반 적이 드물게
   const wm=W.active>0?(info.boss?WAVE.rush*1.5:WAVE.rush):(W.calm>0?WAVE.breath:1);
-  B.spawnT=Math.max(W.active>0?1.0:2.6,base*ramp*wm);
+  B.spawnT=Math.max(W.active>0?SP.waveMin:SP.min,base*ramp*wm);
   const p=pickEnemy(info);
   if(p)spawnFromPool(p);
 }
@@ -573,7 +574,7 @@ function openResult(){
     rewards.push({label:tr.val>0?`클리어 보상 (${mmss(tc)})`:`클리어 보상 (${mmss(tc)} · 시간 초과)`,val:tr.val,always:true});   // 빨리 클리어할수록 많이, 한계 시간 이후엔 0
     const old=G.prog[info.w][info.r];
     G.prog[info.w][info.r]=Math.max(old,stars);
-    if(old===0)rewards.push({label:'첫 클리어 보너스',val:70});
+    if(old===0)rewards.push({label:'첫 클리어 보너스',val:CFG.FIRST_CLEAR});
   }
   const coins=rewards.reduce((a,r)=>a+r.val,0);
   G.coins+=coins;save();

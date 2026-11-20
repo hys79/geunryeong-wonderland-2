@@ -25,17 +25,22 @@ const K={left:false,right:false};
 
 /* 능력치 계산 (레벨당 증가율은 임시값) */
 const stat={
-  berryHp:()=>CFG.BERRY_HP+20*G.up.hp,
+  berryHpAt:lv=>CFG.BERRY_HP+CFG.UP.hp*lv,
+  berryHp:()=>stat.berryHpAt(G.up.hp),
   bedHp:()=>CFG.BED_HP+60*G.up.bed,
-  energyRate:()=>CFG.ENERGY_RATE+0.25*G.up.energy,
-  unitScale:i=>1+0.12*(G.unitLv[i]-1),                       // 유닛 레벨당 체력·공격력 +12%
-  unitCd:i=>UNITS[i].cd*(1-0.04*(G.unitLv[i]-1)),            // 유닛 레벨당 소환 쿨다운 -4% (Lv6 = -20%)
+  energyRateAt:lv=>CFG.ENERGY_RATE+CFG.UP.energy*lv,
+  energyRate:()=>stat.energyRateAt(G.up.energy),
+  unitScale:i=>1+CFG.UNIT_LV_STAT*(G.unitLv[i]-1),                       // 유닛 레벨당 체력·공격력 증가
+  unitCd:i=>UNITS[i].cd*(1-CFG.UNIT_LV_CD*(G.unitLv[i]-1)),              // 유닛 레벨당 소환 쿨다운 감소
   meleeRange:()=>CFG.BERRY_MELEE_RANGE,
-  meleeDmg:()=>Math.round(14*(1+0.18*G.up.melee)),
-  rangedRange:()=>84,
-  rangedDmg:()=>Math.round(8*(1+0.18*G.up.ranged)),
+  meleeDmgAt:lv=>Math.round(CFG.BERRY_MELEE*(1+CFG.UP.melee*lv)),
+  meleeDmg:()=>stat.meleeDmgAt(G.up.melee),
+  rangedRange:()=>CFG.BERRY_RANGE,
+  rangedDmgAt:lv=>Math.round(CFG.BERRY_RANGED*(1+CFG.UP.ranged*lv)),
+  rangedDmg:()=>stat.rangedDmgAt(G.up.ranged),
   pierce:()=>G.up.ranged,                      // 관통 수 (맞을 때마다 피해 50% 감소)
-  atkInt:()=>0.9/(1+0.1*G.up.aspd),
+  atkIntAt:lv=>CFG.BERRY_INT/(1+CFG.UP.aspd*lv),
+  atkInt:()=>stat.atkIntAt(G.up.aspd),
 };
 
 /* ---------- 저장 ---------- */

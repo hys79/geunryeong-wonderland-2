@@ -1,0 +1,473 @@
+{
+ "units": [
+  {
+   "id": "bear",
+   "hp": 55,
+   "atk": 13,
+   "cost": 5,
+   "cd": 2
+  },
+  {
+   "id": "cushion",
+   "hp": 220,
+   "atk": 7,
+   "cost": 11,
+   "cd": 5
+  },
+  {
+   "id": "slipper",
+   "hp": 70,
+   "atk": 15,
+   "cost": 12,
+   "cd": 4
+  },
+  {
+   "id": "icepack",
+   "hp": 110,
+   "atk": 8,
+   "cost": 15,
+   "cd": 7
+  },
+  {
+   "id": "squirrel",
+   "hp": 160,
+   "atk": 12,
+   "cost": 16,
+   "cd": 8
+  },
+  {
+   "id": "hotpack",
+   "hp": 200,
+   "atk": 140,
+   "cost": 22,
+   "cd": 12
+  },
+  {
+   "id": "star",
+   "hp": 180,
+   "atk": 50,
+   "cost": 30,
+   "cd": 12
+  }
+ ],
+ "CFG": {
+  "UP": {
+   "hp": 25,
+   "melee": 0.2,
+   "ranged": 0.2,
+   "aspd": 0.1,
+   "energy": 0.2
+  },
+  "PRICE_BERRY": [
+   30,
+   63,
+   132,
+   237,
+   378,
+   555
+  ],
+  "PRICE_UNIT": [
+   63,
+   132,
+   237,
+   378,
+   555
+  ],
+  "PRICE_MUL": {
+   "hp": 0.8,
+   "melee": 0.8,
+   "ranged": 1.25,
+   "aspd": 1.2,
+   "energy": 1.55,
+   "bear": 1,
+   "cushion": 0.95,
+   "slipper": 1,
+   "icepack": 0.8,
+   "squirrel": 0.75,
+   "hotpack": 0.8,
+   "star": 1.2
+  },
+  "WORLD_HP": [
+   0.8,
+   1,
+   1.36,
+   1.85,
+   2.52,
+   3.43,
+   4.67
+  ],
+  "WORLD_ATK": [
+   0.9,
+   1,
+   1.15,
+   1.32,
+   1.51,
+   1.72,
+   1.98
+  ],
+  "WORLD_REWARD": [
+   0.5,
+   0.5,
+   0.91,
+   1.32,
+   1.73,
+   2.14,
+   2.55
+  ],
+  "DARK_HP": 1.25,
+  "DARK_ATK": 1.15,
+  "ICE": {
+   "base": 2382,
+   "perWorld": 397,
+   "perRound": 397,
+   "boss": 1.6,
+   "tutorial": 0.7
+  },
+  "SPAWN": {
+   "base": 7.2,
+   "perRound": 0.45,
+   "perWorld": 0.3,
+   "tutorial": 7.5,
+   "boss": 1.5,
+   "min": 2.6,
+   "waveMin": 1,
+   "rampT": 700,
+   "rampMin": 0.85
+  },
+  "WAVE": {
+   "first": 30,
+   "every": 38,
+   "dur": 7,
+   "calm": 6,
+   "rush": 0.3,
+   "breath": 1.6
+  },
+  "CLEAR_MAX": [
+   10,
+   49,
+   87,
+   126,
+   164,
+   203,
+   241
+  ],
+  "FIRST_CLEAR": 40,
+  "PAR_LIMIT": 3,
+  "PAR": [
+   [
+    50
+   ],
+   [
+    65,
+    75,
+    85,
+    95,
+    95,
+    105
+   ],
+   [
+    80,
+    80,
+    85,
+    90,
+    100,
+    65
+   ],
+   [
+    85,
+    90,
+    100,
+    105,
+    100,
+    75
+   ],
+   [
+    95,
+    100,
+    105,
+    105,
+    105,
+    105
+   ],
+   [
+    95,
+    80,
+    75,
+    75,
+    80,
+    65
+   ],
+   [
+    90,
+    70,
+    75,
+    105,
+    75,
+    185
+   ]
+  ],
+  "ENERGY_RATE": 0.7,
+  "BERRY_HP": 100,
+  "BERRY_MELEE": 14,
+  "BERRY_RANGED": 8,
+  "BERRY_INT": 0.9,
+  "UNIT_LV_STAT": 0.12,
+  "UNIT_LV_CD": 0.04,
+  "BERRY_REGEN": 0.005,
+  "BED_HP": 300
+ },
+ "bosses": {
+  "b1": {
+   "rawHp": 1264,
+   "rawAtk": 23,
+   "slam": {
+    "every": 7.9
+   },
+   "summon": {
+    "every": 8.7
+   }
+  },
+  "b2": {
+   "rawHp": 1120,
+   "rawAtk": 22,
+   "slam": {
+    "every": 8.6
+   },
+   "summon": {
+    "every": 12.8
+   }
+  },
+  "b3": {
+   "rawHp": 962,
+   "rawAtk": 20,
+   "slam": {
+    "every": 11
+   },
+   "summon": {
+    "every": 15.1
+   }
+  },
+  "b4": {
+   "rawHp": 809,
+   "rawAtk": 28,
+   "slam": {
+    "every": 8.1
+   },
+   "summon": {
+    "every": 12.2
+   }
+  },
+  "b5": {
+   "rawHp": 669,
+   "rawAtk": 15,
+   "slam": {
+    "every": 15.5
+   },
+   "summon": {
+    "every": 22.4
+   },
+   "bombs": {
+    "every": 12.1
+   }
+  },
+  "s1": {
+   "rawHp": 376,
+   "rawAtk": 28,
+   "slam": {
+    "every": 6
+   },
+   "summon": {
+    "every": 6.8
+   }
+  },
+  "s2": {
+   "rawHp": 412,
+   "rawAtk": 21,
+   "slam": {
+    "every": 9.2
+   },
+   "summon": {
+    "every": 14.1
+   }
+  },
+  "s3": {
+   "rawHp": 457,
+   "rawAtk": 14,
+   "slam": {
+    "every": 15.5
+   },
+   "summon": {
+    "every": 20
+   }
+  },
+  "s4": {
+   "rawHp": 524,
+   "rawAtk": 15,
+   "slam": {
+    "every": 14.4
+   },
+   "summon": {
+    "every": 22.2
+   }
+  },
+  "s5": {
+   "rawHp": 591,
+   "rawAtk": 15,
+   "slam": {
+    "every": 15.8
+   },
+   "summon": {
+    "every": 23.2
+   },
+   "bombs": {
+    "every": 12.6
+   }
+  },
+  "b6": {
+   "rawHp": 768,
+   "rawAtk": 28,
+   "slam": {
+    "every": 10.4
+   }
+  }
+ },
+ "rates": {
+  "1": [
+   0.67,
+   1.28,
+   1.2,
+   1.14,
+   1.14,
+   0.87
+  ],
+  "2": [
+   0.85,
+   2.04,
+   1.61,
+   1.43,
+   1.2,
+   1.07
+  ],
+  "3": [
+   0.71,
+   0.95,
+   1.01,
+   1.14,
+   1.28,
+   1.38
+  ],
+  "4": [
+   0.56,
+   0.4,
+   0.4,
+   0.95,
+   0.85,
+   1.02
+  ],
+  "5": [
+   0.6,
+   1.07,
+   0.95,
+   1.28,
+   1.35,
+   1.72
+  ],
+  "6": [
+   0.85,
+   1.41,
+   2.22,
+   2.22,
+   2.11,
+   1.15
+  ]
+ },
+ "enemies": {
+  "slime": {
+   "rawHp": 30,
+   "rawAtk": 5
+  },
+  "pillow": {
+   "rawHp": 150,
+   "rawAtk": 5
+  },
+  "yawn": {
+   "rawHp": 32,
+   "rawAtk": 7
+  },
+  "quilt": {
+   "rawHp": 40,
+   "rawAtk": 8
+  },
+  "dog": {
+   "rawHp": 22,
+   "rawAtk": 5
+  },
+  "snake": {
+   "rawHp": 46,
+   "rawAtk": 9
+  },
+  "hippo": {
+   "rawHp": 300,
+   "rawAtk": 14
+  },
+  "scorp": {
+   "rawHp": 60,
+   "rawAtk": 16
+  },
+  "emperor": {
+   "rawHp": 70,
+   "rawAtk": 6,
+   "summon": {
+    "every": 12
+   }
+  },
+  "sandsoldier": {
+   "rawHp": 24,
+   "rawAtk": 5
+  },
+  "jackal": {
+   "rawHp": 340,
+   "rawAtk": 18
+  },
+  "snowy": {
+   "rawHp": 46,
+   "rawAtk": 8
+  },
+  "eye": {
+   "rawHp": 26,
+   "rawAtk": 11
+  },
+  "snowman": {
+   "rawHp": 330,
+   "rawAtk": 13
+  },
+  "penguin": {
+   "rawHp": 60,
+   "rawAtk": 7
+  },
+  "hatbox": {
+   "rawHp": 40,
+   "rawAtk": 12
+  },
+  "rabbit": {
+   "rawHp": 36,
+   "rawAtk": 9
+  },
+  "dancer": {
+   "rawHp": 280,
+   "rawAtk": 10
+  },
+  "tire": {
+   "rawHp": 30,
+   "rawAtk": 14
+  },
+  "golem": {
+   "rawHp": 190,
+   "rawAtk": 12
+  },
+  "hook": {
+   "rawHp": 300,
+   "rawAtk": 16
+  }
+ }
+}
