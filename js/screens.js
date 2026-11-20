@@ -249,8 +249,8 @@ function drawResult(){
   txt(win?'전구 점등!':'다시 도전해 보자',480,86,44,win?C.amber:C.cream,'center',C.deep);
   txt(r.info.w===0?W.name:`${W.name}  ${r.info.name}`,480,130,17,SUBTXT,'center',SUBSTROKE,'normal');
   if(win){
-    for(let i=0;i<3;i++)txt('★',414+i*66,186,50,i<r.stars?'#f2c14e':'#3b4a52','center',C.deep);
-    txt(['클리어','베리 체력 50% 이상','근령이 체력 70% 이상'][Math.min(2,r.stars-1)]||'',480,230,14,SUBTXT,'center',SUBSTROKE,'normal');
+    const sf=r.starFlags||[true,false,false],lab=['클리어','근령이 체력 100%',`${Math.floor(parTime(r.info)/60)}:${String(parTime(r.info)%60).padStart(2,'0')} 이내`];
+    for(let i=0;i<3;i++){const x=350+i*130;txt('★',x,186,50,sf[i]?'#f2c14e':'#3b4a52','center',C.deep);mg.globalAlpha=sf[i]?1:0.55;txt(lab[i],x,224,13,SUBTXT,'center',SUBSTROKE,'normal');mg.globalAlpha=1}
   }
   // 꿈조각 획득 내역 (처치 / 클리어 / 보스 / 첫 클리어 따로)
   const rows=r.rewards.filter(x=>x.val>0||x.always),rh=24,ph=rows.length*rh+66+(win&&r.timeTip?16:0),py=win?252:170,px=310,pw=340;

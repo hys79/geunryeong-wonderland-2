@@ -567,9 +567,11 @@ function updateBattle(dt){
 /* 결과 화면으로: 별 계산 + 보상 */
 function openResult(){
   const B=G.B,win=B.over==='win',info=B.info;
-  let stars=0;const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
+  let stars=0,starFlags=[false,false,false];const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
   if(win){
-    stars=1+(B.berry.hp/B.berry.max>=0.5?1:0)+(B.bed.hp/B.bed.max>=0.7?1:0);
+    const tcs=B.tClear==null?B.t:B.tClear;
+    starFlags=[true,B.bed.hp>=B.bed.max-0.001,tcs<=parTime(info)];   // ★1 클리어 · ★2 근령이 체력 100% 보존 · ★3 목표 시간 이내 클리어
+    stars=starFlags.filter(Boolean).length;
     const tc=B.tClear==null?B.t:B.tClear,tr=timeReward(info,tc),mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
     rewards.push({label:tr.val>0?`클리어 보상 (${mmss(tc)})`:`클리어 보상 (${mmss(tc)} · 시간 초과)`,val:tr.val,always:true});   // 빨리 클리어할수록 많이, 한계 시간 이후엔 0
     const old=G.prog[info.w][info.r];
@@ -578,7 +580,7 @@ function openResult(){
   }
   const coins=rewards.reduce((a,r)=>a+r.val,0);
   G.coins+=coins;save();
-  G.result={win,stars,coins,rewards,info,kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
+  G.result={win,stars,starFlags,coins,rewards,info,kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
 }
 function nextRound(){   // 결과 → 다음 라운드(있으면) 또는 레벨 선택
   const {w,r}=G.result.info,W=WORLDS[w];
