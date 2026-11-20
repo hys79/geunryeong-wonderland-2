@@ -18,7 +18,7 @@ function startRound(w,r){
     bed:{hp:stat.bedHp(),max:stat.bedHp(),hurt:0,pain:0},
     ice:{hp:ice,max:ice,idle:0,hurt:0},
     energy:5,cd:UNITS.map(()=>0),cdMax:UNITS.map((u,i)=>stat.unitCd(i)),units:[],enemies:[],shots:[],parts:[],zones:[],
-    spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW/2,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
+    spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW*CFG.CAM_BERRY,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
     lava:[],marks:[],lines:[],spawned:{},lastSp:{},nm:nmInit(info),boss:null,bossDead:false,banner:null,eliteDone:false};
   const nm=G.B.nm;if(nm)G.B.banner={text:'악몽의 가호',sub:nm.rule.type==='random'?`${nm.rule.every}초마다 월드 1~5의 가호가 무작위로 발동!`:`${nm.rule.every}초마다 ${nm.rule.name}! (${nm.rule.desc})`,t:3.2};
   G.state='play';G.time=0;
@@ -687,7 +687,7 @@ function updateBattle(dt){
   const B=G.B;B.t+=dt;G.time+=dt;
   if(B.bubble){B.bubble.t-=dt;if(B.bubble.t<=0)B.bubble=null}
   B.bed.hurt=Math.max(0,B.bed.hurt-dt);B.bed.pain=Math.max(0,B.bed.pain-dt);
-  {const tgt=B.camFree?B.camTarget:clamp(B.berry.x-VW/2,0,CFG.LANE_LEN-VW);B.camX+=(tgt-B.camX)*Math.min(1,dt*(B.finale?3.2:12))}   // 처치 연출 중에는 카메라를 천천히 이동   // 카메라: 베리를 따라가거나(기본) 휠/미니맵으로 자유 이동
+  {const tgt=B.camFree?B.camTarget:clamp(B.berry.x-VW*CFG.CAM_BERRY,0,CFG.LANE_LEN-VW);B.camX+=(tgt-B.camX)*Math.min(1,dt*(B.finale?3.2:12))}   // 처치 연출 중에는 카메라를 천천히 이동   // 카메라: 베리를 따라가거나(기본) 휠/미니맵으로 자유 이동
   B.ice.hurt=Math.max(0,B.ice.hurt-dt);
   B.shake=Math.max(0,B.shake-dt*14);B.red=Math.max(0,B.red-dt);
   if(B.freeze>0){B.freeze-=dt;updateParts(dt*0.25);return}   // 히트스톱: 강타 순간 잠깐 멈춤
