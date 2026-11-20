@@ -187,7 +187,7 @@ function hpBar(g,x,gy,hp,max,col,top=20,elite=false,ally=false){   // 정예는 
   if(hp>=max)return;
   if(ally){   // 아군: 작고 외곽선 없는 반투명 바 (여러 명이 겹쳐도 구분되게)
     const w=8,v=Math.max(1,Math.round(w*hp/max));
-    R(g,'rgba(20,38,44,.4)',x-w/2,gy-top+1,w,1);g.globalAlpha=0.7;R(g,col,x-w/2,gy-top+1,v,1);g.globalAlpha=1;return;
+    R(g,'rgba(20,38,44,.3)',x-w/2,gy-top+1,w,1);g.globalAlpha=0.8;R(g,col,x-w/2,gy-top+1,v,1);g.globalAlpha=1;return;
   }
   const w=elite?14:10,v=Math.max(1,Math.round(w*hp/max)),h=elite?2:1;
   R(g,"#14262c",x-w/2-1,gy-top,w+2,h+2);R(g,col,x-w/2,gy-top+1,v,h);
@@ -272,7 +272,7 @@ function drawBattleWorld(){
       wg.beginPath();wg.arc(Math.round(x),cy2,rr,0,Math.PI*2);wg.fill();wg.stroke();wg.restore();
     }
     if(e.rageT>0)for(let i=0;i<4;i++)R(wg,i%2?'#ff7a2a':'#ffcf4a',Math.round(x)-5+i*3,gy-12-Math.floor(((B.t*8+i*1.3)%1)*8),2,2);   // 분노: 붉은 불꽃
-    if(D.kind!=='boss')hpBar(wg,Math.round(x),gy,e.hp,e.max,D.kind==='elite'?'#ffc83c':'#b08ae8',e.id==='hippo'?24:(e.id==='snake'||e.id==='emperor'||e.id==='jackal'?27:20),D.kind==='elite');
+    if(D.kind!=='boss')hpBar(wg,Math.round(x),gy,e.hp,e.max,D.kind==='elite'?'#ffc83c':'#b08ae8',e.id==='hippo'?24:(e.id==='snake'||e.id==='emperor'||e.id==='jackal'?27:20),D.kind==='elite',D.kind!=='elite');
   }
   for(const u of B.units.slice().sort((a,c)=>(a.yo||0)-(c.yo||0))){
     const gy=BATTLE_GY+(u.yo||0),x=u.x-cx;if(x<-20||x>VW+20)continue;
@@ -382,18 +382,20 @@ function drawNmHud(B){   // 간소화: 미니맵 아래 중앙에 한 줄 + 얇�
   mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+6,y+17,w-12,3);mg.fillStyle=act?'#b08ae8':(warn?'#ff7a6a':'#7a5fc0');mg.fillRect(x+6,y+17,Math.round((w-12)*clamp(v,0,1)),3);
 }
 /* 머리 위에 뜨는 체력 바 + % (베리 · 전구 얼음 · 보스 공통). sx = 가운데 x, top = 바의 위쪽 y */
-function floatHp(sx,top,v,col,w=64,label,inside=false){
-  v=clamp(v,0,1);const h=9,x=Math.round(sx-w/2);
+function floatHp(sx,top,v,col,w=64,label,inside=false,slim=false){
+  v=clamp(v,0,1);const h=slim?7:9,x=Math.round(sx-w/2),ga=mg.globalAlpha;if(slim)mg.globalAlpha=0.8;
+  if(slim)top+=1;
   mg.fillStyle='rgba(0,0,0,.6)';mg.fillRect(x-2,top-2,w+4,h+4);
   mg.fillStyle=col;mg.fillRect(x,top,Math.round(w*v),h);
   borderRect(x-2,top-2,w+4,h+4,2,C.deep);
   if(inside)txt(Math.max(0,Math.ceil(v*100))+'%',x+w+8,top+h/2+1,13,C.cream,'left',C.deep);   // 체력바 바로 오른쪽에 %
   else txt(Math.max(0,Math.ceil(v*100))+'%',sx,top-12,13,C.cream,'center',C.deep);
   if(label)txt(label,sx,top-(inside?14:28),15,C.cream,'center',C.deep);   // % 가 바 오른쪽에 있으면 이름을 바로 위에 붙임
+  mg.globalAlpha=ga;
 }
 function drawBerryHp(ox,oy){
   const B=G.B,b=B.berry,v=clamp(b.hp/b.max,0,1),cx=camX();
-  floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-9,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true);
+  floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-9,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true,true);   // 베리: 약간 얇고 반투명
   // 전구 얼음: 전구 바로 위
   if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-53)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
   // 근령이(침대): 침대 바로 위
