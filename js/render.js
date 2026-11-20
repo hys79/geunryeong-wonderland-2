@@ -183,8 +183,12 @@ function statusMarks(g,x,gy,e,t,top){
   const BB=G.B,ar=BB&&nmRule();if(e.side==='e'&&ar&&ar.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
   if(e.haste>0){R(g,'#f7d85a',x+4,top-2,2,2);R(g,'#f7d85a',x+3,top,2,1);R(g,'#fff1b8',x+4,top+1,2,2)}
 }
-function hpBar(g,x,gy,hp,max,col,top=20,elite=false){   // 정예는 금색 + 더 굵은 바로 구분
+function hpBar(g,x,gy,hp,max,col,top=20,elite=false,ally=false){   // 정예는 금색 + 더 굵은 바로 구분
   if(hp>=max)return;
+  if(ally){   // 아군: 작고 외곽선 없는 반투명 바 (여러 명이 겹쳐도 구분되게)
+    const w=8,v=Math.max(1,Math.round(w*hp/max));
+    R(g,'rgba(20,38,44,.4)',x-w/2,gy-top+1,w,1);g.globalAlpha=0.7;R(g,col,x-w/2,gy-top+1,v,1);g.globalAlpha=1;return;
+  }
   const w=elite?14:10,v=Math.max(1,Math.round(w*hp/max)),h=elite?2:1;
   R(g,"#14262c",x-w/2-1,gy-top,w+2,h+2);R(g,col,x-w/2,gy-top+1,v,h);
 }
@@ -275,7 +279,7 @@ function drawBattleWorld(){
     if(flashing(u))drawFlash((g,fx,fy)=>drawPlush(g,{...u,x:fx,hurt:0},0,fy),x,gy);
     else drawPlush(wg,u,cx,gy);
     statusMarks(wg,Math.round(x),gy,u,B.t,gy-27);
-    hpBar(wg,Math.round(x),gy,u.hp,u.max,'#7fcfb0',26);
+    hpBar(wg,Math.round(x),gy,u.hp,u.max,'#7fcfb0',26,false,true);
   }
   const b=B.berry,bx=Math.round(b.x-cx);
   const drawB=(g,x,y)=>{if(b.atk)drawBerryAtkP(g,x,y,b.atk.kind,b.atk.t/b.atk.dur,B.t,b.face,true);else drawBerry(g,x,y,b.face,b.moving,b.ph,null,B.t)};
