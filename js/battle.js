@@ -37,7 +37,7 @@ function summon(i){
   if(B.cd[i]>0||B.energy<u.cost){sfx.no();return}
   B.energy-=u.cost;B.cd[i]=B.cdMax[i]=stat.unitCd(i);
   const k=stat.unitScale(i);
-  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0});
+  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0,life:stat.life(i),lifeMax:stat.life(i),dying:false,fade:0});   // life: 남은 수명(초)
   sfx.summon();
 }
 
@@ -57,7 +57,7 @@ function hitFx(x,dir,d,col,big,y=-9){
 }
 function dmg(ent,d,dir=0,o={}){
   const B=G.B,big=!!o.big;
-  if(ent.protect>0)return;   // 스폰 직후 무적
+  if(ent.protect>0||ent.dying)return;   // 스폰 직후 무적 / 사라지는 중인 유닛은 피해를 받지 않음
   if(ent.shield>0){   // 신기루 방벽: 보호막이 먼저 피해를 흡수
     const ab=Math.min(ent.shield,d);ent.shield-=ab;d-=ab;
     if(d<=0.01){ent.hurt=0.08;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.5,max:0.5,num:Math.max(1,Math.round(ab)),col:'#8fd0ee'});hitSfx();return}
@@ -88,7 +88,7 @@ function hurtIce(d,big){
   const after=iceStage(B.ice.hp/B.ice.max);
   if(after>before&&after<5){iceShards(12,true);B.shake=Math.max(B.shake,2.2);B.freeze=Math.max(B.freeze,0.05);sfx.crack()}   // 한 단계 더 깨짐
 }
-function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){if(e.protect>0)continue;const d=Math.abs(e.x-x);   // 스폰 보호 중인 적은 목표가 되지 않음
+function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){if(e.protect>0||e.dying)continue;const d=Math.abs(e.x-x);   // 스폰 보호 중인 적은 목표가 되지 않음
     if(d<bd){bd=d;best=e}}return best}
 function allies(){   // 아군(유닛 + 베리) 목록. 프레임마다 여러 번 불리므로 유닛 배열이 바뀔 때만 다시 만듦
   const B=G.B;
@@ -146,7 +146,7 @@ function explode(side,x,r,d,o={}){
     B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.2,max:0.2,glow:true,r:r*1.7,col:'rgba(190,235,255,.5)'});
     for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*50;B.parts.push({x,y:-7,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7-15,g:80,life:0.3+Math.random()*0.2,max:0.5,col:i%2?'#eaf6ff':'#9fd8ff',sz:1+(i%3===0?1:0)})}
   }
-  for(const e of foes)if(Math.abs(e.x-x)<=r&&!(e.protect>0)){
+  for(const e of foes)if(Math.abs(e.x-x)<=r&&!(e.protect>0)&&!e.dying){
     const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
     dmg(e,d*mul,e.x>=x?1:-1,{kb:o.kb||(o.soft?35:90),big:!o.soft});
     if(o.fx)applyFx(e,o.fx[0],o.fx[1],o.fx[2]||0);
@@ -239,7 +239,7 @@ function updateShots(dt){
       if(!s.dead&&s.x>=bulbFront()){if(s.aoe)explode('a',s.x,s.aoe,s.dmg,s);else hurtIce(s.dmg);s.dead=true}
     }else{
       for(const a of allies()){
-        if(a.hp<=0||Math.abs(a.x-s.x)>6)continue;
+        if(a.hp<=0||a.dying||Math.abs(a.x-s.x)>6)continue;
         if(s.aoe)explode('e',s.x,s.aoe,s.dmg,{vfx:s.vfx||'bomb',kb:40});   // 광역 적의 포탄: 터지면서 주변 아군 모두에게 피해
         else dmg(a,s.dmg,-1,{kb:30});
         s.dead=true;break;
@@ -395,6 +395,10 @@ function updateUnits(dt){
   for(const u of B.units){
     u.ph+=dt;u.atkT=Math.max(0,u.atkT-dt);u.hurt=Math.max(0,u.hurt-dt);
     updateFx(u,dt);
+    if(u.lifeMax>0){   // 수명: 다 되면 스르르 사라짐 (사라지는 동안은 행동·피격 없음)
+      if(u.dying){u.fade-=dt;if(u.fade<=0)u.gone=true;continue}
+      u.life-=dt;if(u.life<=0){u.life=0;u.dying=true;u.fade=CFG.LIFE_FADE;u.atkT=0;u.hit=false;continue}
+    }
     if(u.haste>0)u.haste-=dt;
     if(u.puff>0)u.puff-=dt;
     const stunned=hasFx(u,'stun');

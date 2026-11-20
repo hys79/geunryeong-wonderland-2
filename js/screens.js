@@ -414,7 +414,7 @@ const KIND_NAME={melee:'근접',ranged:'원거리',bomb:'자폭',aoe:'범위 원
 const f1=v=>String(Math.round(v*10)/10);
 /* 꿈 친구 정보. known=false면 전부 ??? */
 function infoRowsUnit(i,known=true,withNext=false){
-  const LABELS=['역할','레벨','체력','공격력','공격 속도','사거리','이동 속도','비용','쿨다운'];
+  const LABELS=['역할','레벨','체력','공격력','공격 속도','사거리','이동 속도','비용','쿨다운','수명'];
   if(!known)return [...LABELS,'특수 능력'].map(l=>[l,'???']);
   const u=UNITS[i],k=stat.unitScale(i),lv=G.unitLv[i],bomb=u.kind==='bomb';
   const hp=Math.round(u.hp*k),atk=Math.round(u.atk*k);
@@ -429,6 +429,7 @@ function infoRowsUnit(i,known=true,withNext=false){
     ['이동 속도',u.spd],
     ['비용',u.cost],
     ['쿨다운',nx?`${f1(stat.unitCd(i))} → ${f1(cdN)}초`:`${f1(stat.unitCd(i))}초`,nx],
+    ['수명',stat.life(i)?(nx?`${f1(stat.life(i))} → ${f1(stat.lifeAt(i,lv+1))}초`:`${f1(stat.life(i))}초`):'없음',nx&&stat.life(i)>0],
   ];
   rows.push(['특수 능력',lv>=4?u.lv4:'??? (Lv4 해금)',lv>=4]);
   return rows;

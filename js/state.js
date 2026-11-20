@@ -31,6 +31,8 @@ const stat={
   energyRateAt:lv=>CFG.ENERGY_RATE+CFG.UP.energy*(lv-1),
   energyRate:()=>stat.energyRateAt(G.up.energy),
   unitScale:i=>1+CFG.UNIT_LV_STAT*(G.unitLv[i]-1),                       // 유닛 레벨당 체력·공격력 증가
+  lifeAt:(i,lv)=>{const b=CFG.LIFESPAN[UNITS[i].id];return b?b*(1+CFG.LIFE_LV*(lv-1)):0},   // 꿈 친구 수명(초). 0 = 없음
+  life:i=>stat.lifeAt(i,G.unitLv[i]),
   unitCd:i=>UNITS[i].cd*(1-CFG.UNIT_LV_CD*(G.unitLv[i]-1)),              // 유닛 레벨당 소환 쿨다운 감소
   meleeRange:()=>CFG.BERRY_MELEE_RANGE,
   meleeDmgAt:lv=>Math.round(CFG.BERRY_MELEE*(1+CFG.UP.weapon*(lv-1))),

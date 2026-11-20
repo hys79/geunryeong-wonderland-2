@@ -276,10 +276,18 @@ function drawBattleWorld(){
   }
   for(const u of B.units.slice().sort((a,c)=>(a.yo||0)-(c.yo||0))){
     const gy=BATTLE_GY+(u.yo||0),x=u.x-cx;if(x<-20||x>VW+20)continue;
+    const lw=u.lifeMax>0&&!u.dying&&u.life<=CFG.LIFE_WARN;   // 수명이 얼마 안 남으면 점멸, 다 되면 서서히 투명해짐
+    const al=u.dying?clamp(u.fade/CFG.LIFE_FADE,0,1):(lw?(Math.floor(B.t*(5+(CFG.LIFE_WARN-u.life)*1.6))%2?0.35:1):1);
+    wg.globalAlpha=al;
     if(flashing(u))drawFlash((g,fx,fy)=>drawPlush(g,{...u,x:fx,hurt:0},0,fy),x,gy);
     else drawPlush(wg,u,cx,gy);
     statusMarks(wg,Math.round(x),gy,u,B.t,gy-27);
     hpBar(wg,Math.round(x),gy,u.hp,u.max,'#7fcfb0',26,false,true);
+    if(u.lifeMax>0&&!u.dying){   // 체력바 아래의 가는 수명 줄
+      const w=8,v=Math.max(1,Math.round(w*u.life/u.lifeMax)),lx=Math.round(x)-w/2,ly=gy-26+2;
+      R(wg,'rgba(20,38,44,.3)',lx,ly,w,1);wg.globalAlpha=al*0.85;R(wg,lw?'#ffb06a':'#8fd0ee',lx,ly,v,1);
+    }
+    wg.globalAlpha=1;
   }
   const b=B.berry,bx=Math.round(b.x-cx);
   const drawB=(g,x,y)=>{if(b.atk)drawBerryAtkP(g,x,y,b.atk.kind,b.atk.t/b.atk.dur,B.t,b.face,true);else drawBerry(g,x,y,b.face,b.moving,b.ph,null,B.t)};
