@@ -198,9 +198,8 @@ function drawStatSheet2(x,y,w,rows,size=12,rh=19){
   for(const r of rows){
     const val=String(r[1]);
     txt(r[0],x,cy,size,'#b9d3cf','left','','normal');
-    mg.font=fnt(size,'normal');
-    const col=r[2]?'#8fe3c6':C.cream;
-    if(mg.measureText(val).width<=w-mg.measureText(r[0]).width-12){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
+    const col=r[2]?'#8fe3c6':C.cream,fs=fitValueSize(r[0],val,w,size);
+    if(fs){txt(val,x+w,cy,fs,col,'right','','normal');cy+=rh}
     else{const n=wrapText(val,x,cy+17,w,16,size,col,'left');cy+=17+Math.max(1,n)*16+4}
   }
   return cy;
@@ -453,14 +452,19 @@ function infoRowsBerry(){
   ];
 }
 /* 표: 왼쪽 이름, 오른쪽 값 (값이 길면 오른쪽 정렬로 줄바꿈). 끝난 y 반환 */
+/* 이름과 같은 줄에 값이 들어가도록 글자 크기를 줄여 맞춤. 최소 크기로도 안 들어가면 0 */
+function fitValueSize(label,val,w,size){
+  mg.font=fnt(size,'normal');const lw=mg.measureText(label).width;
+  for(let sz=size;sz>=9;sz--){mg.font=fnt(sz,'normal');if(mg.measureText(val).width<=w-lw-12)return sz}
+  return 0;
+}
 function drawStatSheet(x,y,w,rows,size=13,rh=19){
   let cy=y;
   for(const r of rows){
     const val=String(r[1]);
     txt(r[0],x,cy,size,C.sub,'left','','normal');
-    mg.font=fnt(size,'normal');
-    const col=r[2]?C.teal:C.ink;
-    if(mg.measureText(val).width<=w-mg.measureText(r[0]).width-12){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
+    const col=r[2]?C.teal:C.ink,fs=fitValueSize(r[0],val,w,size);
+    if(fs){txt(val,x+w,cy,fs,col,'right','','normal');cy+=rh}
     else{const n=wrapText(val,x,cy+17,w,16,size,col,'left');cy+=17+Math.max(1,n)*16+4}   // 긴 값: 이름 아래 줄에 왼쪽 정렬로 줄바꿈
   }
   return cy;
@@ -469,7 +473,8 @@ function sheetHeight(rows,w,size=13,rh=19){
   mg.font=fnt(size,'normal');let h=0;
   for(const r of rows){
     const val=String(r[1]);
-    if(mg.measureText(val).width<=w-mg.measureText(r[0]).width-12){h+=rh;continue}
+    if(fitValueSize(r[0],val,w,size)){h+=rh;continue}
+    mg.font=fnt(size,'normal');
     let line='',n=0;for(const ch of val){if(mg.measureText(line+ch).width>w){n++;line=''}line+=ch}if(line)n++;
     h+=17+Math.max(1,n)*16+4;
   }
