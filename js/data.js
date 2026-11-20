@@ -10,12 +10,13 @@ const WORLDS=[
   {id:4,name:'몽환의 정글', sub:'마술 극장',    rounds:6, boss:'덩굴 가면술사',  sky:['#2f6b5a','#8fcf9a'],ground:'#3f7d4e',ground2:'#5a9b64'},
   {id:5,name:'잿불 폐품장', sub:'폐품장 용병단',rounds:6, boss:'폐품 폭탄 두더지',sky:['#5a2a2a','#e0715a'],ground:'#5a4540',ground2:'#7a5a50'},
   {id:6,name:'어두운 골목',sub:'총집합',       rounds:6,boss:'그림자 베리',      sky:['#0b0f1a','#2a2440'],ground:'#2a2a38',ground2:'#363648'},
+  {id:7,name:'악몽 챌린지',sub:'최종 보너스',  rounds:3, boss:'모든 보스',      sky:['#1a0b2e','#7a2a5a'],ground:'#3a2540',ground2:'#4d3256'},
 ];
-const TOTAL_ROUNDS=WORLDS.reduce((a,w)=>a+w.rounds,0);   // 37 (튜토리얼 1 + 월드 1~6 각 6라운드)
+const TOTAL_ROUNDS=WORLDS.reduce((a,w)=>a+w.rounds,0);   // 40 (튜토리얼 1 + 월드 1~6 각 6라운드 + 악몽 챌린지 3)
 
 /* 라운드 이름: 월드의 마지막 라운드는 보스전 */
 function roundInfo(w,r){
-  const W=WORLDS[w],boss=W.boss&&(w===6||r===W.rounds-1);   // 월드 6은 6-1~6-5 그림자 보스, 6-6 그림자 베리
+  const W=WORLDS[w],boss=W.boss&&(w===6||r===W.rounds-1);   // 월드 6은 6-1~6-5 그림자 보스, 6-6 그림자 베리 / 월드 7(악몽 챌린지)은 7-3이 모든 보스가 차례로 나오는 보스전
   return {w,r,boss,name:W.id===0?'꿈의 입구':`${w}-${r+1}`,label:boss?'보스':String(r+1)};
 }
 
@@ -31,7 +32,7 @@ function timeReward(info,t){
 const UNITS=[
   {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:55, atk:13, cost:5, cd:2,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
   {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:220, atk:7, cost:11, cd:5,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
-  {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:70, atk:15, cost:12, cd:4,  color:'#e0715a',lv4:'관통 1회 (피해 50% 감소)'},
+  {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:70, atk:15, cost:12, cd:4,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:110, atk:8, cost:15, cd:7,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
   {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:160, atk:12, cost:16, cd:8, color:'#c98a4a',lv4:'보라 음표 추가: 낮은 확률로 작은 범위 피해 + 넉백'},
   {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:200, atk:140, cost:22, cd:12, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
@@ -168,10 +169,13 @@ const WORLD_RULES={
   2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 15% 보호막 (8초)',every:20,dur:8,pct:0.15,bossPct:0.05}},
   4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 5% 회복',every:20,dur:3,pct:0.05,bossPct:0.02}},
   5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +25% (6초)',every:20,dur:6,rate:1.25}},
+  7:{nm:{rounds:[0,1,2],type:'random',name:'악몽의 가호',desc:'모든 가호가 무작위로 발동',every:CFG.CHALLENGE.nmEvery,dur:6}},   // 악몽 챌린지: 월드 1~5의 가호가 빠른 주기로 무작위 발동
   6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:20,dur:6}},
   3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (4초)',every:20,dur:4}},
   1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +25%',every:20,dur:5,mul:1.25}},
 };
+/* 악몽 챌린지: 정예 5종 / 보스 6종 등장 순서 */
+const CH_ELITES=['hippo','jackal','snowman','dancer','hook'],CH_BOSSES=['b1','b2','b3','b4','b5','b6'];
 /* 정예 적: 각 월드 4라운드부터, 얼음이 50% 깨졌을 때 1회 등장 (보스전은 보스 체력 50%에서 소환) */
 const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman',4:'dancer',5:'hook'};
 /* 라운드별 적 구성. 범용 적 4종(슬라임·베개 방패병·하품 궁수·이불 돌격병)은 모든 라운드에 섞여 나오고, 월드 특수 적은 라운드마다 하나씩 추가됨
@@ -225,9 +229,15 @@ const ROUND_POOLS={
     [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                       // 6-5 그림자 폐품 폭탄 두더지
     [{id:'rabbit',w:3},{id:'tire',w:3},{id:'scorp',w:2},{id:'snowy',w:2},{id:'dog',w:2,group:3},{id:'slime',w:1},{id:'quilt',w:1}],     // 6-6 그림자 베리 (총집합)
   ],
+  7:[   // 악몽 챌린지: 모든 월드의 적이 섞여 나옴
+    [{id:'dog',w:2,group:3},{id:'snake',w:2},{id:'scorp',w:2},{id:'emperor',w:2},{id:'snowy',w:2},{id:'eye',w:2},{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'tire',w:2},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],   // 7-1 총집합
+    [{id:'dog',w:1,group:3},{id:'snake',w:1},{id:'scorp',w:1},{id:'emperor',w:1},{id:'snowy',w:1},{id:'eye',w:1},{id:'hatbox',w:1},{id:'rabbit',w:1},{id:'tire',w:1},{id:'golem',w:1},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],   // 7-2 정예 5종이 차례로 (졸개는 조금 덜)
+    [{id:'dog',w:1,group:3},{id:'snake',w:1},{id:'scorp',w:1},{id:'snowy',w:1},{id:'hatbox',w:1},{id:'tire',w:1},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],   // 7-3 보스 6종이 차례로
+  ],
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */
 const WORLD_RATE={1:[0.68, 1.26, 1.02, 1.15, 1.26, 0.99],2:[0.77, 1.79, 1.59, 1.3, 1.22, 1.12],3:[0.79, 1.15, 1.15, 1.37, 1.26, 1.09],4:[0.62, 0.61, 0.66, 0.97, 0.94, 1.08],5:[0.68, 1.22, 1.19, 1.54, 1.64, 1.04],6:[1.05, 1.05, 1.08, 1.1, 1.08, 1.15]};
+WORLD_RATE[7]=CFG.CHALLENGE.rate;   // 악몽 챌린지 스폰 간격 배율 (config.js)
 /* 스케일링을 데이터에 미리 반영: 도감에 적힌 체력/공격력 = 인게임 실제 값.
    월드 특수/정예/보스 = 자기 월드 기준 (체력 ×CFG.WORLD_HP[월드], 공격력 ×CFG.WORLD_ATK[월드], 처치 보상 ×CFG.WORLD_REWARD[월드]),
    범용 적 = 월드 1 기준 (이후 월드에서는 런타임에 더 강해짐: battle.js enemyScale). 시뮬레이션이 수치를 바꾼 뒤 다시 부를 수 있게 원본값(raw*)을 보관 */

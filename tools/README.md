@@ -24,3 +24,6 @@
 4. `node econ.js` → `node finalize.js` → `python apply.py` 로 게임 파일에 반영.
 5. **반영 직후 `calib_state.json` 을 변경 없음으로 되돌리고 `unit_patch.js`·`econ_patch.js` 를 비우세요.** (보정은 게임 파일 값에 배율을 곱하는 방식이라, 반영된 값 위에 다시 곱하면 이중 적용됩니다.)
 6. `FINAL=1 node evalref.js 120` 과 `node campaign.js 16` 으로 검증, `node export.js && python mk2.py && python inject_cache.py ../balance_data.xlsx` 로 엑셀 갱신.
+
+## 악몽 챌린지 (월드 7) 주의
+월드 7(악몽 챌린지 7-1~7-3)은 시뮬레이션 보정 대상이 아니라 `CFG.CHALLENGE`(config.js)로 직접 조정한다. `apply.py` 는 CFG 밸런스 블록을 통째로 다시 쓰므로, 다시 돌리면 `CHALLENGE` 줄과 각 배열의 월드 7 칸(WORLD_HP/ATK/REWARD, CLEAR_MAX, PAR[7])이 사라진다 — 실행 후 복원할 것.

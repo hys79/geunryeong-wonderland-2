@@ -61,6 +61,7 @@ function drawTitle(){
 }
 
 /* ---------- 레벨 선택 ---------- */
+const worldTitle=(w,open)=>w===0?WORLDS[0].name:(w===7?(open?WORLDS[7].name:'???'):(open?`월드 ${w}  ${WORLDS[w].name}`:`월드 ${w}  ???`));   // 악몽 챌린지는 열리기 전까지 이름 비공개
 function drawLevels(){
   menuBg(G.time);
   title('레벨 선택','월드를 고르고 전구를 켜러 가자');
@@ -69,20 +70,21 @@ function drawLevels(){
   button(158,528,110,38,'상점',openShop,{style:'secondary',size:15});
   // 왼쪽: 월드 목록
   WORLDS.forEach((W,i)=>{
-    const open=worldUnlocked(i),sel=G.selWorld===i,y=116+i*58;
-    button(24,y,262,52,'',()=>{G.selWorld=i},{style:sel?'primary':(open?'card':'soft'),disabled:!open,
+    const open=worldUnlocked(i),sel=G.selWorld===i,y=112+i*50;
+    button(24,y,262,46,'',()=>{G.selWorld=i},{style:sel?'primary':(open?'card':'soft'),disabled:!open,
       draw:(x,yy,w,h)=>{
         const col=sel?C.ink:(open?C.ink:C.sub);
-        const nm=i===0?W.name:(open?`월드 ${i}  ${W.name}`:`월드 ${i}  ???`);   // 아직 해금되지 않은 월드는 이름을 숨김
+        const nm=worldTitle(i,open);   // 아직 해금되지 않은 월드는 이름을 숨김
         txt(nm,x+14,yy+(i===0?19:h/2),16,col,'left','');
-        if(i===0)txt('튜토리얼',x+14,yy+39,12,sel?C.ink:C.sub,'left','','normal');
+        if(i===0)txt('튜토리얼',x+14,yy+35,12,sel?C.ink:C.sub,'left','','normal');
         txt(open?`${clearedCount(i)}/${W.rounds}`:'잠김',x+w-14,yy+h/2,15,open?col:C.sub,'right','','normal');
       }});
   });
   // 오른쪽: 선택한 월드의 라운드
   const W=WORLDS[G.selWorld],w=G.selWorld,px=306,py=116,pw=630,ph=398;
   panel(px,py,pw,ph,C.cream,BW.panel);
-  txt(w===0?W.name:(worldUnlocked(w)?`월드 ${w}  ${W.name}`:`월드 ${w}  ???`),px+24,py+32,24,C.ink,'left','');
+  txt(worldTitle(w,worldUnlocked(w)),px+24,py+32,24,C.ink,'left','');
+  if(w===7&&worldUnlocked(w))txt('최종 보너스 · 월드 6 클리어 후 도전할 수 있는 어려운 챌린지',px+24,py+60,14,C.sub,'left','','normal');
   if(w===0)txt('튜토리얼',px+24,py+60,14,C.sub,'left','','normal');
   R(mg,C.deep,px+24,py+74,pw-48,3);
   const per=W.rounds===6?3:4,cw=100,ch=112,gx=18,gyy=16,rows=Math.ceil(W.rounds/per);
@@ -105,7 +107,7 @@ function drawLevels(){
         txt(starTxt(st),cx2,by+99,13,st>0?'#d9a31f':C.line,'center','','normal');
       }});
   }
-  if(!worldUnlocked(w))txt('이전 월드의 보스를 먼저 쓰러뜨리자',px+pw/2,py+ph-28,14,C.sub,'center','','normal');
+  if(!worldUnlocked(w))txt(w===7?'월드 6을 클리어하면 열려요':'이전 월드의 보스를 먼저 쓰러뜨리자',px+pw/2,py+ph-28,14,C.sub,'center','','normal');
 }
 
 /* ---------- 상점 (업그레이드) ---------- */

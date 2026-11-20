@@ -216,7 +216,7 @@ function enemyScale(D,w,k){
   return A[w]/A[1];
 }
 function spawnEnemy(id,dx=0){
-  const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_HP:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_ATK:1),rs=enemyScale(D,B.info.w,'reward');
+  const B=G.B,D=ENEMY_BY_ID[id],ch=B.info.w===7&&D.kind!=='boss'&&D.kind!=='elite',cb=B.info.w===7&&D.kind==='boss',hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_HP:1)*(ch?CFG.CHALLENGE.hp:cb?CFG.CHALLENGE.boss:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_ATK:1)*(ch?CFG.CHALLENGE.atk:1),rs=enemyScale(D,B.info.w,'reward');
   const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:Math.max(1,Math.round(D.reward*rs)),sp:0.3,
     hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
@@ -227,8 +227,8 @@ function spawnEnemy(id,dx=0){
   return e;
 }
 function spawnBoss(){
-  const B=G.B,sid='s'+(B.info.r+1),bid=B.info.w===6?(B.info.r===5?'b6':((ENEMY_BY_ID[sid]&&ENEMY_BY_ID[sid].impl)?sid:'s1')):((ENEMY_BY_ID['b'+B.info.w]&&ENEMY_BY_ID['b'+B.info.w].impl)?'b'+B.info.w:'b1'),e=spawnEnemy(bid);B.boss=e;   // 월드 6: 6-1~6-5 그림자 보스 (미구현 보스는 임시로 그림자 냥코 대장). 구현 안 된 월드는 임시로 냥코 대장
-  B.banner={text:'보스 등장!',sub:ENEMY_BY_ID[bid].name,t:3};B.shake=Math.max(B.shake,3);sfx.crack();
+  const B=G.B,sid='s'+(B.info.r+1),bid=B.info.w===7?(B.bossQ||(B.bossQ=CH_BOSSES.slice())).shift():B.info.w===6?(B.info.r===5?'b6':((ENEMY_BY_ID[sid]&&ENEMY_BY_ID[sid].impl)?sid:'s1')):((ENEMY_BY_ID['b'+B.info.w]&&ENEMY_BY_ID['b'+B.info.w].impl)?'b'+B.info.w:'b1'),e=spawnEnemy(bid);B.boss=e;   // 월드 6: 6-1~6-5 그림자 보스 (미구현 보스는 임시로 그림자 냥코 대장). 구현 안 된 월드는 임시로 냥코 대장
+  B.banner={text:'보스 등장!',sub:ENEMY_BY_ID[bid].name+(B.info.w===7?` (${CH_BOSSES.length-B.bossQ.length}/${CH_BOSSES.length})`:''),t:3};B.shake=Math.max(B.shake,3);sfx.crack();
   puff(e.x,-12,'#fff6d8',14);
 }
 /* 웨이브: 일정 시간마다 "적들이 몰려와요!" 배너 → 잠시 동안 스폰 간격이 크게 줄고(몰려옴), 끝나면 잠깐 숨 돌릴 틈(느린 스폰) */
@@ -236,6 +236,7 @@ const WAVE=CFG.WAVE;
 function updateSpawns(dt){
   const B=G.B,info=B.info;
   if(info.boss&&!B.boss&&B.t>=4)spawnBoss();
+  if(B.nextBossT>0){B.nextBossT-=dt;if(B.nextBossT<=0)spawnBoss()}   // 악몽 챌린지: 앞 보스를 쓰러뜨리면 잠시 뒤 다음 보스
   if(!B.wave)B.wave={next:WAVE.first,active:0,calm:0};
   const W=B.wave;
   if(W.active>0){W.active-=dt;if(W.active<=0){W.active=0;W.calm=WAVE.calm}}
@@ -252,7 +253,17 @@ function updateSpawns(dt){
 /* 악몽의 가호 타이머/발동 */
 /* 정예(중간 보스): 4라운드부터, 얼음 피해가 50%에 닿는 순간 1회 등장. 보스전에서는 보스 체력이 50%일 때 소환 */
 function updateElite(){
-  const B=G.B,info=B.info,id=WORLD_ELITE[info.w];
+  const B=G.B,info=B.info;
+  if(info.w===7){   // 악몽 챌린지 7-2: 정예 5종이 차례로 (첫 정예는 시작 6초 뒤, 이후 얼음 체력 80·60·40·20%에서)
+    if(info.r!==1)return;
+    const n=B.eliteN||0;
+    if(n<CH_ELITES.length&&(n===0?B.t>=6:B.ice.hp<=B.ice.max*(1-n*0.2))){
+      B.eliteN=n+1;const id=CH_ELITES[n];spawnEnemy(id);
+      B.banner={text:'정예 등장!',sub:`${ENEMY_BY_ID[id].name} (${n+1}/${CH_ELITES.length})`,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
+    }
+    return;
+  }
+  const id=WORLD_ELITE[info.w];
   if(!id||B.eliteDone||info.r<3)return;
   const trig=info.boss?(B.boss&&!B.bossDead&&B.boss.hp<=B.boss.max*0.5):(B.ice.hp<=B.ice.max*0.5);
   if(!trig)return;
@@ -484,7 +495,8 @@ function sweepDead(){
     e.gone=true;if(!e.noReward){B.earned+=e.reward;B.kills++;B.energy=Math.min(CFG.ENERGY_MAX,B.energy+0.5)}   // 시간이 다 돼서 흩어진 소환수는 보상 없음
     puff(e.x,-6,'#8e84d8',12);B.shake=Math.max(B.shake,1.2);
     {const DD=ENEMY_BY_ID[e.id];if(DD.deathBoom){const b=DD.deathBoom;explode('e',e.x,b.r,e.atk*b.mul,{fx:['burn',b.burn,e.atk*b.dps],vfx:'bomb'});if(e.x<=BED_X+b.r)hurtBed(e.atk*b.mul)}}   // 용암 골렘: 죽을 때 폭발 (약한 범위 피해 + 화상)
-    if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
+    if(ENEMY_BY_ID[e.id].kind==='boss'&&B.bossQ&&B.bossQ.length){B.nextBossT=3.5;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.banner={text:'보스 격파!',sub:`${ENEMY_BY_ID[e.id].name} · 다음 보스가 곧 나타나요`,t:2.4}}   // 악몽 챌린지: 아직 남은 보스가 있음
+    else if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
     if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+e.reward});sfx.pop&&sfx.pop();
   }
   B.enemies=B.enemies.filter(e=>!e.gone);
