@@ -62,10 +62,11 @@ function dmg(ent,d,dir=0,o={}){
     const ab=Math.min(ent.shield,d);ent.shield-=ab;d-=ab;
     if(d<=0.01){ent.hurt=0.08;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.5,max:0.5,num:Math.max(1,Math.round(ab)),col:'#8fd0ee'});hitSfx();return}
   }
-  if(o.quiet){   // 화상/빛 영역 같은 지속 피해: 숫자만 가볍게
+  if(o.quiet){   // 화상/빛 영역 같은 지속 피해: 숫자만 가볍게 (넉백은 kb 를 따로 준 경우만)
+    if(o.kb&&ent.side==='a')ent.kbv=(ent.kbv||0)+dir*Math.max(o.kb,CFG.ALLY_KB)*(1-(ent.kbResist||0));
     ent.hp-=d;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.55,max:0.55,num:Math.max(1,Math.round(d)),col:o.col||'#fff'});return;
   }
-  ent.hp-=d;ent.hurt=0.16;ent.kbv=(ent.kbv||0)+dir*(o.kb||45)*(1-(ent.kbResist||0));
+  ent.hp-=d;ent.hurt=0.16;ent.kbv=(ent.kbv||0)+dir*(ent.side==='a'?Math.max(o.kb||0,CFG.ALLY_KB):(o.kb||45))*(1-(ent.kbResist||0));   // 아군은 어떤 피해를 받아도 최소한 약한 넉백(CFG.ALLY_KB)을 받음
   hitSfx(big);
   hitFx(ent.x,dir||1,d,ent.side==='e'?(big?'#ffd24a':'#fff6d0'):'#ff7a70',big);
   if(o.shake)B.shake=Math.max(B.shake,o.shake);
@@ -428,7 +429,7 @@ function updateUnits(dt){
 /* 얼음 숨결: 앞쪽 범위 아군을 둔화 + 약한 피해 */
 function doBreath(e,D){
   const B=G.B,s=D.breath,x0=e.x-s.range,x1=e.x+4;
-  for(const a of allies())if(a.hp>0&&a.x>=x0&&a.x<=x1){dmg(a,e.atk*0.4,-1,{kb:15,quiet:true,col:'#bfe9ff'});applyFx(a,'slow',s.slow)}
+  for(const a of allies())if(a.hp>0&&a.x>=x0&&a.x<=x1){dmg(a,e.atk*0.4,-1,{kb:CFG.ALLY_KB,quiet:true,col:'#bfe9ff'});applyFx(a,'slow',s.slow)}
   for(let i=0;i<22;i++)B.parts.push({x:e.x-4-Math.random()*s.range,y:-6-Math.random()*8,vx:-20-Math.random()*40,vy:(Math.random()-.5)*14,g:0,life:0.5+Math.random()*0.3,max:0.8,col:i%3?'#eaf6ff':'#9fd8ff',sz:2});
   B.shake=Math.max(B.shake,0.8);sfx.hit();
 }

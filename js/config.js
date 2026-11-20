@@ -22,6 +22,7 @@ const CFG = {
   REWARD: { base: 0.2, normal: 1, elite: 4, boss: 15 },   // 처치 보상(꿈조각) = round(base × 스테이지 번호 × 종류 배율). 스테이지 번호 = (월드-1)×6 + 라운드 (튜토리얼은 1). 일반·월드 특수 = normal, 정예 = elite, 보스 = boss. 소환수(모래 병사·펭귄)는 보상 없음
   DARK_HP: 1.25, DARK_ATK: 1.15,                                              // 월드 6 어둠 오염 졸개 추가 배율 (보스 제외)
   CHALLENGE: { mob: { hp: 1.25, atk: 1.2 }, elite: { hp: 1.3, atk: 1.4 }, boss: { hp: 0.4, atk: 1.4 }, nmEvery: 14, rate: [0.7, 1.15, 1.0] },   // 월드 7 악몽 챌린지: 일반 적/정예/보스(그림자 베리 제외) 체력·공격력 추가 배율, 악몽의 가호 주기(초), 라운드별 스폰 간격 배율
+  ALLY_KB: 60,   // 아군(유닛·베리)이 피해를 받을 때 최소 넉백 세기 (약한 넉백)
   SHOCK: { pct: 0.2, stun: 5, kb: 520, windup: 1.0 },   // 충격파(얼음·보스 체력 25%에서 1회): 베리 제외 아군 최대 체력 비례 피해(pct) + 기절(초), 베리 포함 아군 전체 강한 넉백(kb), 발동 전 예고 시간(초)
   ICE: { base: 2382, perWorld: 397, perRound: 397, boss: 1.6, tutorial: 0.7 }, // 전구 얼음 체력 = (base + perWorld×월드 + perRound×라운드) × 보스 배율 × 튜토리얼 배율
   SPAWN: { base: 4.3, perRound: 0.36, perWorld: 0.29, tutorial: 4.9, boss: 1.6, min: 1.45, protect: 1.0, waveMin: 0.75, rampT: 700, rampMin: 0.85 },   // 일반 스폰 간격(초)
