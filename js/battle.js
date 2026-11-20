@@ -3,7 +3,7 @@
 
 const BED_X=56;                                   // 근령이(침대) 앞쪽 끝 (적이 여기까지 오면 근령이를 때림)
 const bulbFront=()=>CFG.LANE_LEN-48;              // 전구 앞쪽 끝 (아군이 여기 닿으면 얼음을 때림)
-const SPAWN_X=()=>CFG.LANE_LEN-34;
+const SPAWN_X=()=>bulbFront()+4;                  // 적은 전구 탑 바로 앞에서 나타남 (탑 뒤에 아군이 닿지 않는 자리가 생기지 않도록)
 const iceHpFor=info=>Math.round((CFG.ICE.base+CFG.ICE.perWorld*info.w+CFG.ICE.perRound*info.r)*(info.boss?CFG.ICE.boss:1)*(info.w===0?CFG.ICE.tutorial:1));
 
 /* 악몽의 가호: 월드 규칙에 정해진 라운드(3·6번째)에서 12초마다 적 전체에 펄스 효과 */
@@ -57,6 +57,7 @@ function hitFx(x,dir,d,col,big,y=-9){
 }
 function dmg(ent,d,dir=0,o={}){
   const B=G.B,big=!!o.big;
+  if(ent.protect>0)return;   // 스폰 직후 무적
   if(ent.shield>0){   // 신기루 방벽: 보호막이 먼저 피해를 흡수
     const ab=Math.min(ent.shield,d);ent.shield-=ab;d-=ab;
     if(d<=0.01){ent.hurt=0.08;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.5,max:0.5,num:Math.max(1,Math.round(ab)),col:'#8fd0ee'});hitSfx();return}
@@ -86,13 +87,15 @@ function hurtIce(d,big){
   const after=iceStage(B.ice.hp/B.ice.max);
   if(after>before&&after<5){iceShards(12,true);B.shake=Math.max(B.shake,2.2);B.freeze=Math.max(B.freeze,0.05);sfx.crack()}   // 한 단계 더 깨짐
 }
-function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){const d=Math.abs(e.x-x);if(d<bd){bd=d;best=e}}return best}
+function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){if(e.protect>0)continue;const d=Math.abs(e.x-x);   // 스폰 보호 중인 적은 목표가 되지 않음
+    if(d<bd){bd=d;best=e}}return best}
 function allies(){const B=G.B;return B.units.concat([B.berry])}
 
 /* ---------- 상태이상: 둔화 / 화상 / 기절 ----------
    같은 종류는 지속 중 중첩 불가 + 끝난 직후 2초 면역, 다른 종류는 서로 무관하게 적용 (베리 · 아군 · 적 공통) */
 function hasFx(e,t){const s=e.fx&&e.fx[t];return !!(s&&s.t>0)}
 function applyFx(e,type,dur,dps=0){
+  if(e.protect>0)return false;
   if(type==='stun'&&e.uid==='cushion'&&e.lv>=4)return false;   // 푹신 방패 Lv4: 스턴 면역
   const f=e.fx||(e.fx={}),s=f[type]||(f[type]={t:0,imm:0,tick:0,dps:0});
   if(s.t>0||s.imm>0)return false;
@@ -138,7 +141,7 @@ function explode(side,x,r,d,o={}){
     B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.2,max:0.2,glow:true,r:r*1.7,col:'rgba(190,235,255,.5)'});
     for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*50;B.parts.push({x,y:-7,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7-15,g:80,life:0.3+Math.random()*0.2,max:0.5,col:i%2?'#eaf6ff':'#9fd8ff',sz:1+(i%3===0?1:0)})}
   }
-  for(const e of foes)if(Math.abs(e.x-x)<=r){
+  for(const e of foes)if(Math.abs(e.x-x)<=r&&!(e.protect>0)){
     const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
     dmg(e,d*mul,e.x>=x?1:-1,{kb:o.kb||(o.soft?35:90),big:!o.soft});
     if(o.fx)applyFx(e,o.fx[0],o.fx[1],o.fx[2]||0);
@@ -173,7 +176,7 @@ function updateShots(dt){
     if(s.dead)continue;
     if(s.side==='a'){
       for(const e of B.enemies){
-        if(e.hp<=0||s.hits.includes(e)||Math.abs(e.x-s.x)>6)continue;
+        if(e.hp<=0||e.protect>0||s.hits.includes(e)||Math.abs(e.x-s.x)>6)continue;   // 보호 중인 적은 통과
         s.hits.push(e);
         if(s.aoe){explode('a',s.x,s.aoe,s.dmg,s);s.dead=true;break}
         dmg(e,s.dmg,1,{kb:s.kind==='bone'?75:35,big:s.kind==='bone'});
@@ -218,7 +221,7 @@ function enemyScale(D,w,k){
 function spawnEnemy(id,dx=0){
   const B=G.B,D=ENEMY_BY_ID[id],C7=B.info.w===7&&id!=='b6'?CFG.CHALLENGE[D.kind==='boss'?'boss':D.kind==='elite'?'elite':'mob']:null,   // 악몽 챌린지: 월드 6 이전의 적은 추가 강화 (그림자 보스 b6 제외)
     hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_HP:1)*(C7?C7.hp:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_ATK:1)*(C7?C7.atk:1);
-  const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:r5(D.hp*hs),max:r5(D.hp*hs),atk:r5(D.atk*as),range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:enemyReward(D,B.info),sp:0.3,
+  const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:r5(D.hp*hs),max:r5(D.hp*hs),atk:r5(D.atk*as),range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:enemyReward(D,B.info),sp:0.3,protect:CFG.SPAWN.protect,
     hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
   puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
@@ -433,7 +436,7 @@ function updateEnemies(dt){
   const B=G.B,ar=nmRule(),nmMul=(ar&&ar.mul)?ar.mul:1,nmRate=(ar&&ar.rate)?ar.rate:1;
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];
-    e.ph+=dt;e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);
+    e.ph+=dt;e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);e.protect=Math.max(0,(e.protect||0)-dt);
     updateFx(e,dt);
     if(e.shieldT>0){e.shieldT-=dt;if(e.shieldT<=0)e.shield=0}
     if(D.rage&&!e.rageUsed&&e.hp<=e.max*D.rage.hp){e.rageUsed=true;e.rageT=D.rage.dur;puff(e.x,-8,'#ff6a4a',12);B.shake=Math.max(B.shake,2)}   // 자칼 수호자: 체력 50% 이하에서 1회 분노
@@ -488,7 +491,7 @@ function applyKnock(dt){   // 맞은 쪽이 뒤로 밀렸다가 멈춤
   for(const e of B.enemies.concat(B.units,[B.berry])){
     if(e.pull){const d=e.pull.to-e.x;if(Math.abs(d)<=3||e.hp<=0)e.pull=null;else{e.x+=Math.sign(d)*Math.min(Math.abs(d),300*dt);if(e===B.berry)e.x=Math.min(e.x,bulbFront());e.kbv=0;continue}}   // 갈고리에 끌려오는 중
     if(!e.kbv)continue;
-    e.x=clamp(e.x+e.kbv*dt,12,e===B.berry?bulbFront():CFG.LANE_LEN-12);
+    e.x=clamp(e.x+e.kbv*dt,12,e.side==='e'?SPAWN_X():bulbFront());   // 넉백으로도 탑 뒤까지 밀려나지 않음
     e.kbv*=Math.max(0,1-dt*11);if(Math.abs(e.kbv)<3)e.kbv=0;
   }
 }

@@ -259,7 +259,7 @@ function drawBattleWorld(){
     CUR_E=e;
     if(e.leapT>0)R(wg,'rgba(20,38,44,.2)',Math.round(x)-6,gy-1,12,2);
     if(flashing(e))drawFlash((g,fx,fy)=>drawEnemy(g,e.id,fx,fy-lp,e.ph,atkF,sc,e.dark),x,gy);
-    else{wg.globalAlpha=e.sp>0?1-e.sp/0.3:1;drawEnemy(wg,e.id,x,gy+Math.round((e.sp||0)/0.3*5)-lp,e.ph,atkF,sc,e.dark);wg.globalAlpha=1}
+    else{wg.globalAlpha=e.protect>0?0.4+0.2*Math.sin(B.t*18):(e.sp>0?1-e.sp/0.3:1);drawEnemy(wg,e.id,x,gy+Math.round((e.sp||0)/0.3*5)-lp,e.ph,atkF,sc,e.dark);wg.globalAlpha=1}
     CUR_E=null;
     statusMarks(wg,Math.round(x),gy,e,B.t,gy-(D.barY?D.barY-8:(e.id==='pillow'||e.id==='snake'?20:e.id==='hippo'?21:15)));
     if(e.shield>0){   // 신기루 방벽: 푸른 보호막 방울
