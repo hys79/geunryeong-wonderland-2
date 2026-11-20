@@ -142,6 +142,7 @@ function checkbox(x,y,label,checked,onToggle){
       if(checked){R(mg,'#fff',bx+11,by+h/2,3,3);R(mg,'#fff',bx+14,by+h/2+3,3,3);R(mg,'#fff',bx+17,by+h/2,3,3);R(mg,'#fff',bx+20,by+h/2-3,3,3)}
       txt(label,bx+34,by+h/2+1,14,C.ink,'left','')}});
 }
+function retryRound(){const B=G.B;if(!B)return;const i=B.info;UI.settingsOpen=false;startRound(i.w,i.r)}   // 일시정지 화면의 재도전: 확인 없이 바로 처음부터
 function drawSettingsPanel(){
   if(!UI.settingsOpen)return;
   mg.fillStyle='rgba(10,22,27,.62)';mg.fillRect(0,0,960,576);
@@ -161,7 +162,8 @@ function drawSettingsPanel(){
   checkbox(px+342,py+156,'음소거',AUD.sfxMuted,()=>{AUD.sfxMuted=!AUD.sfxMuted;applyVolumes();save()});
   let by=py+212;
   if(inGame){   // 인게임 도중: 소리 조절 + 라운드 나가기 / 닫기만
-    button(px+pw/2-100,by,200,40,'라운드 나가기',askQuitRound,{modal:true,style:'soft',size:16});
+    button(px+46,by,180,40,'재도전',retryRound,{modal:true,style:'soft',size:16});   // 바로 이 라운드를 처음부터 다시
+    button(px+pw-226,by,180,40,'라운드 나가기',askQuitRound,{modal:true,style:'soft',size:16});
   }else if(away){
     button(px+46,by,180,40,'메인 메뉴로',()=>{UI.settingsOpen=false;G.state='title'},{modal:true,style:'soft',size:16});
     button(px+pw-226,by,180,40,'초기화',askWipe,{modal:true,style:'soft',size:16});
