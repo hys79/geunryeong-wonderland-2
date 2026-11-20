@@ -30,13 +30,13 @@ function timeReward(info,t){
 
 /* 아군 유닛 7종: 인형 병정은 처음부터, 나머지는 해당 월드(unlock)의 1번째 라운드를 클리어하면 합류 */
 const UNITS=[
-  {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:65, atk:13, cost:5, cd:2,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
-  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:11, cd:5,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
-  {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:45, atk:14, cost:12, cd:4,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
-  {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:15, cd:7,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
-  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:16, cd:8, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
-  {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:40, atk:160, cost:22, cd:12, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
-  {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:50, atk:32, cost:30, cd:12, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
+  {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:65, atk:13, cost:5, cd:2.5,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
+  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:11, cd:6,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
+  {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:45, atk:14, cost:12, cd:5,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
+  {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:15, cd:8,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
+  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:16, cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
+  {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:40, atk:160, cost:22, cd:14, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
+  {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:50, atk:32, cost:30, cd:14, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
 ];
 
 /* 베리 영구 강화 5종 (꿈조각) */
