@@ -260,6 +260,13 @@ function pickEnemy(info){
   const B=G.B,p0=progress();
   let pool=poolFor(info).filter(p=>(!p.max||(B.spawned[p.id]||0)<p.max)&&(!p.gap||B.t-(B.lastSp[p.id]===undefined?-999:B.lastSp[p.id])>=p.gap));
   if(!B.firstSpawned){const melee=pool.filter(p=>ENEMY_BY_ID[p.id].rtype==='근접');if(melee.length)pool=melee}   // 라운드에서 맨 처음 스폰되는 적은 반드시 '근접' 태그
+  {   // 원거리 적 / 광역 적은 동시에 존재할 수 있는 수에 상한 (서로 따로 셈). 가득 차면 다른 적으로 대신 뽑음
+    let nr=0,na=0;
+    for(const e of B.enemies){const Q=ENEMY_BY_ID[e.id];if(e.hp<=0||Q.kind==='elite'||Q.kind==='boss')continue;if(Q.aoe)na++;else if(Q.rtype==='원거리')nr++}
+    const cr=CFG.SPAWN_CAP.ranged[info.w],ca=CFG.SPAWN_CAP.aoe[info.w];
+    const open=pool.filter(p=>{const Q=ENEMY_BY_ID[p.id];return Q.aoe?na<ca:(Q.rtype==='원거리'?nr<cr:true)});
+    if(open.length)pool=open;
+  }
   if(!pool.length)return null;
   const mul=[1.7-1.1*p0,0.75+0.5*p0,0.12+1.9*p0],wt=pool.map(p=>p.w*mul[enemyTier(p.id)]),tot=wt.reduce((a,c)=>a+c,0);
   let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=wt[i];if(v<=0)return pool[i]}return pool[0];
