@@ -356,25 +356,36 @@ function drawCodex(){
     }
     for(let c=0;c<row.len;c++){const i=row.start+c;tile(list[i],i,gx+c*(enemy?pitch:80),y)}
   });
-  // 오른쪽: 상세
-  const px=598,py=122,pw=338,ph=440;
+  // 오른쪽: 상세 카드. 누르면 뒤집어서 뒷면(모든 수치)을 보여줌
+  const px=598,py=122,pw=338,ph=440,cxm=px+pw/2,cym=py+ph/2;
+  const key=tab+':'+sel;if(G.cdxKey!==key){G.cdxKey=key;G.codexInfo=false;G.cfT=null}   // 다른 항목을 고르면 앞면부터
+  let p=1;if(G.cfT!=null){p=clamp((performance.now()-G.cfT)/320,0,1);if(p>=1)G.cfT=null}
+  const showBack=cur.known&&(p<0.5&&G.cfT!=null?!G.codexInfo:G.codexInfo);
+  mg.save();mg.translate(cxm,cym);mg.scale(Math.max(0.03,Math.abs(Math.cos(Math.PI*p))),1);mg.translate(-cxm,-cym);
   panel(px,py,pw,ph,C.cream,BW.small+1);
-  infoButton(px+pw-44,py+8,G.codexInfo&&cur.known,()=>{G.codexInfo=!G.codexInfo;sfx.click()},!cur.known);   // ⓘ 정보 더보기
-  if(G.codexInfo&&cur.known){   // 자세히 보기: 모든 수치 + 설명 + 메모
-    const cx2=px+pw/2,d0=cur.d;
-    txt(cur.name,cx2,py+30,22,C.ink,'center','');
-    txt(tab===0?d0.role:`${ENEMY_KIND_NAME[d0.kind]}${d0.world?`  ·  월드 ${d0.world}`:''}`,cx2,py+54,13,C.teal,'center','','normal');
-    R(mg,C.line,px+24,py+68,pw-48,2);
-    const rows=tab===0?infoRowsUnit(cur.i,true,false):infoRowsEnemy(d0);
-    let y=drawStatSheet(px+24,py+90,pw-48,rows,13,21);
-    if(tab===1){   // 적: 베리의 한마디 (설명 문구는 앞면에 있음)
-      R(mg,C.line,px+24,y-6,pw-48,2);
-      txt('베리의 한마디',px+24,y+12,12,C.sub,'left','','normal');
-      wrapText(`"${d0.callout}"`,px+24,y+34,pw-48,17,13,C.ink,'left');   // 베리의 한마디는 왼쪽 정렬
-    }
-    return;
+  if(showBack)drawCodexBack(cur,px,py,pw,ph);else drawCodexFront(cur,px,py,pw,ph);
+  mg.restore();
+  if(cur.known&&!(UI.settingsOpen||UI.confirm)){
+    const m=UI.mouse;if(m.x>=px&&m.x<=px+pw&&m.y>=py&&m.y<=py+ph)UI.hover=true;
+    UI.buttons.push({x:px,y:py,w:pw,h:ph,onClick:()=>{G.cfT=performance.now();G.codexInfo=!G.codexInfo;sfx.click()},modal:false,disabled:false});
   }
-  const cs0=codexSprite(cur,G.time);
+}
+function drawCodexBack(cur,px,py,pw,ph){   // 뒷면: 모든 수치 + 설명 + 메모
+  const tab=cur.tab,cx2=px+pw/2,d0=cur.d;
+  txt(cur.name,cx2,py+30,22,C.ink,'center','');
+  txt(tab===0?d0.role:`${ENEMY_KIND_NAME[d0.kind]}${d0.world?`  ·  월드 ${d0.world}`:''}`,cx2,py+54,13,C.teal,'center','','normal');
+  R(mg,C.line,px+24,py+68,pw-48,2);
+  const rows=tab===0?infoRowsUnit(cur.i,true,false):infoRowsEnemy(d0);
+  let y=drawStatSheet(px+24,py+90,pw-48,rows,13,21);
+  if(tab===1){   // 적: 베리의 한마디 (설명 문구는 앞면에 있음)
+    R(mg,C.line,px+24,y-6,pw-48,2);
+    txt('베리의 한마디',px+24,y+12,12,C.sub,'left','','normal');
+    wrapText(`"${d0.callout}"`,px+24,y+34,pw-48,17,13,C.ink,'left');
+  }
+  txt('카드를 누르면 앞면으로 돌아가요',cx2,py+ph-22,12,C.sub,'center','','normal');
+}
+function drawCodexFront(cur,px,py,pw,ph){   // 앞면: 그림 · 이름 · 체력/공격력/근접·원거리 · 설명
+  const tab=cur.tab,cs0=codexSprite(cur,G.time);
   mg.imageSmoothingEnabled=false;
   if(cur.known){
     if(cur.tab===1){const k=Math.max(1,Math.min(7,Math.floor(Math.min(224/cs0.sw,176/cs0.sh))));mg.drawImage(cs0.cv,cs0.sx,cs0.sy,cs0.sw,cs0.sh,Math.round(px+pw/2-cs0.sw*k/2),Math.round(py+8+176-cs0.sh*k),cs0.sw*k,cs0.sh*k)}
@@ -384,12 +395,11 @@ function drawCodex(){
   const cx=px+pw/2,d=cur.d;
   txt(cur.known?cur.name:'???',cx,py+208,24,C.ink,'center','');
   if(!cur.known){wrapText('아직 만나지 못했어요',cx,py+252,pw-40,18,15,C.sub,'center');return}
-  // 기본 카드: 체력 · 공격력 · 근접/원거리 만. 나머지는 ⓘ 자세히 보기에서
-  const hp=tab===0?Math.round(d.hp*stat.unitScale(cur.i)):d.hp,atk=tab===0?Math.round(d.atk*stat.unitScale(cur.i)):d.atk,kind=tab===0?(d.kind==='melee'?'근접':d.kind==='bomb'?'근접 (자폭)':d.kind==='aoe'?'원거리 (범위)':'원거리'):d.rtype;
+  const hp=tab===0?Math.round(d.hp*stat.unitScale(cur.i)):d.hp,atk=tab===0?Math.round(d.atk*stat.unitScale(cur.i)):d.atk,kind=tab===0?(d.kind==='melee'||d.kind==='bomb'?'근접':'원거리'):d.rtype;   // 요약엔 근접/원거리만 (자폭·범위 설명은 뒷면)
   txt(`체력 ${hp}   ·   공격력 ${atk}   ·   ${kind}`,cx,py+256,16,C.ink,'center','','normal');
   R(mg,C.line,px+24,py+280,pw-48,2);
-  wrapText(tab===0?d.flavor:d.desc,cx,py+306,pw-44,18,14,C.ink,'center');   // 설명 문구는 앞면에
-  txt('ⓘ를 누르면 자세히 볼 수 있어요',cx,py+ph-28,12,C.sub,'center','','normal');
+  wrapText(tab===0?d.flavor:d.desc,px+24,py+306,pw-48,18,14,C.ink,'left');   // 설명 문구: 왼쪽 정렬
+  txt('카드를 누르면 뒤집어서 자세히 볼 수 있어요',cx,py+ph-22,12,C.sub,'center','','normal');
 }
 
 /* ---------- 상세 정보 (업그레이드 · 도감 공용) ---------- */
