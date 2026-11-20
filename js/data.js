@@ -194,7 +194,7 @@ const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman',4:'dancer',5:'hook'};
 const ROUND_POOLS={
   1:[
     [{id:'dog',w:5,group:3},{id:'slime',w:3},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                  // 1-1 멍덩이 첫 등장
-    [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                // 1-2 구불뱀 첫 등장
+    [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-2 구불뱀 첫 등장
     [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-3 악몽의 가호 (빠른 적 위주)
     [{id:'dog',w:3,group:3},{id:'snake',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-4 정예 첫 등장 (얼음 50%)
     [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-5 총정리 + 악몽의 가호 (전 종류, 촘촘하게)
@@ -202,7 +202,7 @@ const ROUND_POOLS={
   ],
   2:[
     [{id:'scorp',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 2-1 모래 전갈 첫 등장
-    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                    // 2-2 모래 비둘기 첫 등장
+    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-2 모래 비둘기 첫 등장
     [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-3 악몽의 가호 (신기루 방벽)
     [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-4 정예 첫 등장 (얼음 50%)
     [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-5 총정리 + 악몽의 가호
@@ -210,7 +210,7 @@ const ROUND_POOLS={
   ],
   3:[
     [{id:'snowy',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 3-1 눈뭉이 첫 등장
-    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                          // 3-2 외눈 눈알이 첫 등장
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-2 외눈 눈알이 첫 등장
     [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-3 악몽의 가호 (눈보라)
     [{id:'snowy',w:3},{id:'eye',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-4 정예 첫 등장 (얼음 50%)
     [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-5 총정리 + 악몽의 가호
@@ -218,7 +218,7 @@ const ROUND_POOLS={
   ],
   4:[
     [{id:'hatbox',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 4-1 모자 상자 첫 등장
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                      // 4-2 솜귀 권사 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-2 솜귀 권사 첫 등장
     [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-3 악몽의 가호 (꽃가루 마술)
     [{id:'hatbox',w:3},{id:'rabbit',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-4 정예 첫 등장
     [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-5 총정리 + 악몽의 가호
@@ -226,7 +226,7 @@ const ROUND_POOLS={
   ],
   5:[
     [{id:'tire',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                          // 5-1 고철 톱날병 첫 등장
-    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                         // 5-2 용암 골렘 첫 등장
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-2 용암 골렘 첫 등장
     [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-3 악몽의 가호 (폐품장 과열)
     [{id:'tire',w:3},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-4 정예 첫 등장
     [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-5 총정리 + 악몽의 가호
