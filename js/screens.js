@@ -177,10 +177,12 @@ function shopCardSmall(x,y,w,h,it,onClick){
 }
 /* 왼쪽 위 현황표: 베리 현재 스탯 + 꿈 친구들 레벨 */
 const UNIT_SHORT=['인형','방패','양말','아이스팩','다람쥐','핫팩','야광별'];
+const SHOP_BUY_BTN={x:395,y:504,w:170,h:28};   // 강화 버튼 위치 (drawShop 과 동일)
+function shopBuyHover(){const m=UI.mouse,b=SHOP_BUY_BTN;return !UI.settingsOpen&&!UI.confirm&&m.x>=b.x&&m.x<=b.x+b.w&&m.y>=b.y&&m.y<=b.y+b.h}
 function drawShopStatus(){
   const tab=G.shopTab,items=shopItems(tab),it=items[clamp(G.shopSel[tab],0,items.length-1)];
   const isUnit=tab===1,x=16,w=232,y=58;
-  const rows=isUnit?infoRowsUnit(it.unit,!it.locked,true):infoRowsBerry();
+  const rows=isUnit?infoRowsUnit(it.unit,!it.locked,shopBuyHover()):infoRowsBerry();   // 다음 레벨 미리보기는 강화 버튼에 마우스를 올렸을 때만
   const iw=w-24,h=46+sheetHeight(rows,iw,12,19)+8;
   glass(x,y,w,h);
   txt(isUnit?(it.locked?'???':UNITS[it.unit].name):'베리',x+12,y+18,15,C.amber,'left','','normal');
@@ -218,7 +220,7 @@ function drawShop(){
   panel(px,cy,pw,ph,C.cream,BW.small+1);
   txt(it.name,px+pw/2,cy+18,17,C.ink,'center','');
   const words=it.locked?it.lockTxt:it.desc;
-  if(it.pv)txt(it.pv,px+pw/2,cy+ph-36,11,C.teal,'center','','normal');
+  if(it.pv&&shopBuyHover())txt(it.pv,px+pw/2,cy+ph-36,11,C.teal,'center','','normal');
   const maxW=pw-24;mg.font=fnt(12,'normal');let line='',ly=cy+40;
   for(const ch of words){if(mg.measureText(line+ch).width>maxW){txt(line,px+pw/2,ly,12,C.ink,'center','','normal');line=ch;ly+=15}else line+=ch}
   if(line)txt(line,px+pw/2,ly,12,C.ink,'center','','normal');
@@ -228,7 +230,7 @@ function drawShop(){
     txt(lvText(it.lv),x0+np*18+8,cy+ph-16,13,C.sub,'left','','normal');
   }
   const maxed=it.lv>=it.max,can=!it.locked&&!maxed&&G.coins>=it.price;
-  button(px+20,cy+ph+8,pw-40,28,'',shopBuy,{style:can?'primary':'soft',disabled:!!it.locked,
+  button(SHOP_BUY_BTN.x,SHOP_BUY_BTN.y,SHOP_BUY_BTN.w,SHOP_BUY_BTN.h,'',shopBuy,{style:can?'primary':'soft',disabled:!!it.locked,
     draw:(x,y,w,h)=>{
       if(it.locked)txt('잠김',x+w/2,y+h/2+1,15,C.sub,'center','');
       else if(maxed)txt('MAX',x+w/2,y+h/2+1,16,C.teal,'center','');
