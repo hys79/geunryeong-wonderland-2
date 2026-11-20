@@ -253,10 +253,11 @@ function drawResult(){
     txt(['클리어','베리 체력 50% 이상','근령이 체력 70% 이상'][Math.min(2,r.stars-1)]||'',480,230,14,SUBTXT,'center',SUBSTROKE,'normal');
   }
   // 꿈조각 획득 내역 (처치 / 클리어 / 보스 / 첫 클리어 따로)
-  const rows=r.rewards.filter(x=>x.val>0||x.always),rh=24,ph=rows.length*rh+66,py=win?252:170,px=310,pw=340;
+  const rows=r.rewards.filter(x=>x.val>0||x.always),rh=24,ph=rows.length*rh+66+(win&&r.timeTip?16:0),py=win?252:170,px=310,pw=340;
   glass(px,py,pw,ph);
   txt('획득한 꿈조각',px+16,py+17,13,C.amber,'left','','normal');
   rows.forEach((x,i)=>{const y=py+40+i*rh;txt(x.label,px+16,y,15,'#cfe3df','left','','normal');coinIcon(px+pw-70,y,6);txt(`+ ${x.val}`,px+pw-16,y,15,x.val>0?C.cream:C.sub,'right','','normal')});
+  if(win&&r.timeTip)txt(r.timeTip,px+pw/2,py+40+rows.length*rh,11,C.sub,'center','','normal');
   const ty=py+ph-16;R(mg,C.glassLine,px+12,ty-17,pw-24,1);
   txt('합계',px+16,ty+2,16,C.cream,'left','');coinIcon(px+pw-82,ty+2,8);txt(`+ ${r.coins}`,px+pw-16,ty+2,19,C.amber,'right','');
   const hasNext=win&&(r.info.r<W.rounds-1||r.info.w<WORLDS.length-1);
@@ -405,7 +406,7 @@ function infoRowsUnit(i,known=true,withNext=false){
     ['사거리',`${KIND_NAME[u.kind]} · ${bomb?'접촉':u.range}`],
     ['이동 속도',u.spd],
     ['비용',u.cost],
-    ['쿨다운',`${u.cd}초`],
+    ['쿨다운',`${f1(stat.unitCd(i))}초`],
   ];
   rows.push(['특수 능력',lv>=4?u.lv4:'??? (Lv4 해금)',lv>=4]);
   return rows;

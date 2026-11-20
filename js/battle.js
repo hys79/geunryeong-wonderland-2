@@ -17,7 +17,7 @@ function startRound(w,r){
     berry:{side:'a',x:90,hp:stat.berryHp(),max:stat.berryHp(),face:'r',moving:false,ph:0,cdT:0,atk:null,hurt:0},
     bed:{hp:stat.bedHp(),max:stat.bedHp(),hurt:0,pain:0},
     ice:{hp:ice,max:ice,idle:0,hurt:0},
-    energy:5,cd:UNITS.map(()=>0),units:[],enemies:[],shots:[],parts:[],zones:[],
+    energy:5,cd:UNITS.map(()=>0),cdMax:UNITS.map((u,i)=>stat.unitCd(i)),units:[],enemies:[],shots:[],parts:[],zones:[],
     spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW/2,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
     lava:[],marks:[],lines:[],spawned:{},lastSp:{},nm:nmInit(info),boss:null,bossDead:false,banner:null,eliteDone:false};
   const nm=G.B.nm;if(nm)G.B.banner={text:'악몽의 가호',sub:nm.rule.type==='random'?`${nm.rule.every}초마다 월드 1~5의 가호가 무작위로 발동!`:`${nm.rule.every}초마다 ${nm.rule.name}! (${nm.rule.desc})`,t:3.2};
@@ -35,7 +35,7 @@ function summon(i){
   const B=G.B;if(!B||B.over||!unitUnlocked(i))return;
   const u=UNITS[i];
   if(B.cd[i]>0||B.energy<u.cost){sfx.no();return}
-  B.energy-=u.cost;B.cd[i]=u.cd;
+  B.energy-=u.cost;B.cd[i]=B.cdMax[i]=stat.unitCd(i);
   const k=stat.unitScale(i);
   B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0});
   sfx.summon();
@@ -132,6 +132,11 @@ function explode(side,x,r,d,o={}){
   const B=G.B,foes=side==='a'?B.enemies:allies();
   puff(x,-6,side==='a'?(o.zone?'#fff1a8':'#ffe48a'):'#b9a2e8',o.soft?6:10);
   if(!o.soft)boomFx(x,r,o.vfx==='bomb'?'bomb':'star');
+  else if(o.fx&&o.fx[0]==='slow'){   // 아이스팩 마법사: 작은 얼음 폭발
+    B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.28,max:0.28,ring:true,r:r*1.5,col:'rgba(150,215,255,.7)',core:'#eaf6ff'});
+    B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.2,max:0.2,glow:true,r:r*1.7,col:'rgba(190,235,255,.5)'});
+    for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*50;B.parts.push({x,y:-7,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7-15,g:80,life:0.3+Math.random()*0.2,max:0.5,col:i%2?'#eaf6ff':'#9fd8ff',sz:1+(i%3===0?1:0)})}
+  }
   for(const e of foes)if(Math.abs(e.x-x)<=r){
     const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
     dmg(e,d*mul,e.x>=x?1:-1,{kb:o.soft?35:90,big:!o.soft});
@@ -278,7 +283,7 @@ function doUnitAttack(u){
   if(u.kind==='bomb'){explode('a',u.x+8,24,u.atk,{fx:lv4?['burn',4,u.atk*0.06]:null,vfx:'bomb'});u.hp=0;return}   // 핫팩 Lv4: 폭발에 맞은 적은 화상
   if(u.kind==='melee'){foe?dmg(foe,u.atk,1,{kb:50}):hurtIce(u.atk);return}
   if(u.kind==='aoe'){shoot('a',u.x+6,1,u.atk,'star',{speed:55,aoe:16,life:3,zone:lv4});return}                 // 야광별 Lv4: 빛 영역
-  if(id==='icepack')shoot('a',u.x+6,1,u.atk,'snow',{speed:100,aoe:10,soft:true,fx:['slow',2.5],bonus:lv4});   // 작은 범위 + 둔화, Lv4: 둔화 중인 적에게 +40%
+  if(id==='icepack')shoot('a',u.x+6,1,u.atk,'snow',{speed:100,aoe:13,soft:true,fx:['slow',2.5],bonus:lv4});   // 작은 범위 + 둔화, Lv4: 둔화 중인 적에게 +40%
   else if(id==='slipper')shoot('a',u.x+6,1,u.atk,'arrow',{speed:120,pierce:lv4?1:0});                           // 양말 궁수 Lv4: 관통 1회
   else shoot('a',u.x+6,1,u.atk,'note',{speed:100});
 }
@@ -460,6 +465,7 @@ function startFinale(){
   const B=G.B;
   for(const e of B.enemies){puff(e.x,-8,'#8e84d8',12);puff(e.x,-8,'#fff6d8',4)}
   B.enemies=[];B.shots=[];
+  B.tClear=B.t;   // 보스를 쓰러뜨린 순간이 클리어 시간
   B.finale={t:0,stage:iceStage(B.ice.hp/B.ice.max),shardT:0};
   B.camFree=true;B.camTarget=clamp(bulbFront()+16-VW/2,0,CFG.LANE_LEN-VW);
   B.berry.atk=null;B.berry.moving=false;
@@ -528,7 +534,7 @@ function updateBerry(dt){
 /* ---------- 메인 업데이트 ---------- */
 function finishRound(win){
   const B=G.B;if(B.over)return;
-  B.over=win?'win':'lose';B.overT=0;
+  B.over=win?'win':'lose';B.overT=0;if(win&&B.tClear==null)B.tClear=B.t;   // 클리어 시간 기록
   if(win){sfx.win();B.lit=0.01;for(let i=0;i<44;i++)B.parts.push({x:bulbFront()+16,y:-38,vx:(Math.random()-.5)*190,vy:-30-Math.random()*100,g:170,life:1.3,max:1.3,col:['#e8f9ff','#bfe9ff','#8fc9e8','#ffe48a'][i%4],sz:2+(i%3===0?1:0)});B.shake=3}
   else sfx.lose();
 }
@@ -564,14 +570,15 @@ function openResult(){
   let stars=0;const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
   if(win){
     stars=1+(B.berry.hp/B.berry.max>=0.5?1:0)+(B.bed.hp/B.bed.max>=0.7?1:0);
-    rewards.push({label:'클리어 보상',val:15+info.w*15,always:true});
+    const tc=B.tClear==null?B.t:B.tClear,tr=timeReward(info,tc),mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+    rewards.push({label:tr.val>0?`클리어 보상 (${mmss(tc)})`:`클리어 보상 (${mmss(tc)} · 시간 초과)`,val:tr.val,always:true});   // 빨리 클리어할수록 많이, 한계 시간 이후엔 0
     const old=G.prog[info.w][info.r];
     G.prog[info.w][info.r]=Math.max(old,stars);
     if(old===0)rewards.push({label:'첫 클리어 보너스',val:70});
   }
   const coins=rewards.reduce((a,r)=>a+r.val,0);
   G.coins+=coins;save();
-  G.result={win,stars,coins,rewards,info,kills:B.kills};G.B=null;G.state='result';G.time=0;
+  G.result={win,stars,coins,rewards,info,kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
 }
 function nextRound(){   // 결과 → 다음 라운드(있으면) 또는 레벨 선택
   const {w,r}=G.result.info,W=WORLDS[w];

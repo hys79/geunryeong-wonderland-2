@@ -336,6 +336,10 @@ function drawBattleHUD(){
   thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
   drawMinimap(340,46,280,6);
   if(B.camFree)button(395,68,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
+  {const tr=timeReward(B.info,B.t),mm=Math.floor(B.t/60),ss=Math.floor(B.t%60);   // 경과 시간 + 시간 보상 남은 비율
+    glass(652,12,136,34);txt('⏱',664,27,13,C.sub,'left','','normal');txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,686,26,16,C.cream,'left','');
+    mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(664,35,112,5);mg.fillStyle=tr.pct>0.66?C.mint:tr.pct>0.33?C.amber:'#e8504a';mg.fillRect(664,35,Math.round(112*tr.pct),5);
+    txt(`보상 ${Math.round(tr.pct*100)}%`,776,26,11,C.sub,'right','','normal')}
   glass(796,12,100,34);coinIcon(814,29,7);txt(String(B.earned),832,30,16,C.cream,'left','');   // 이번 라운드 처치 보상
   glass(16,430,330,34);  // 꿈 에너지
   txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
@@ -351,7 +355,7 @@ function drawBattleHUD(){
         drawUnitIcon(i,bx+w/2-18,by+5);
         txt(u.name,bx+w/2,by+46,12,C.ink,'center','','normal');
         energyIcon(bx+w/2-14,by+68);txt(String(u.cost),bx+w/2-6,by+69,15,ok?C.ink:C.sub,'left','');
-        if(cd>0){mg.fillStyle='rgba(20,38,44,.6)';mg.fillRect(bx+2,by+2,w-4,Math.round((h-4)*cd/u.cd));txt(cd.toFixed(1),bx+w/2,by+h/2,16,C.cream,'center','')}
+        if(cd>0){mg.fillStyle='rgba(20,38,44,.6)';mg.fillRect(bx+2,by+2,w-4,Math.round((h-4)*cd/(B.cdMax[i]||u.cd)));txt(String(Math.ceil(cd)),bx+w/2,by+h/2,18,C.cream,'center','')}   // 쿨다운은 정수 초로 표기
       }});
   });
 }

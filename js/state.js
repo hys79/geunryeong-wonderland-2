@@ -28,7 +28,8 @@ const stat={
   berryHp:()=>CFG.BERRY_HP+20*G.up.hp,
   bedHp:()=>CFG.BED_HP+60*G.up.bed,
   energyRate:()=>CFG.ENERGY_RATE+0.25*G.up.energy,
-  unitScale:i=>1+0.12*(G.unitLv[i]-1),
+  unitScale:i=>1+0.12*(G.unitLv[i]-1),                       // 유닛 레벨당 체력·공격력 +12%
+  unitCd:i=>UNITS[i].cd*(1-0.04*(G.unitLv[i]-1)),            // 유닛 레벨당 소환 쿨다운 -4% (Lv6 = -20%)
   meleeRange:()=>CFG.BERRY_MELEE_RANGE,
   meleeDmg:()=>Math.round(14*(1+0.18*G.up.melee)),
   rangedRange:()=>84,

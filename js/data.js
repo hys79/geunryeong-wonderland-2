@@ -19,6 +19,14 @@ function roundInfo(w,r){
   return {w,r,boss,name:W.id===0?'꿈의 입구':`${w}-${r+1}`,label:boss?'보스':String(r+1)};
 }
 
+/* 시간 보상: 목표 시간(par) 안에 클리어하면 최대, 목표의 3배(한계)를 넘기면 0. 사이는 직선으로 감소. 첫 클리어 보너스와 별개 */
+const parTime=info=>Math.round((info.w===0?45:70+8*info.r+6*info.w)*(info.boss?1.6:1));
+const timeRewardMax=info=>30+30*info.w;
+function timeReward(info,t){
+  const par=parTime(info),lim=par*3,pct=Math.max(0,Math.min(1,(lim-t)/(lim-par)));
+  return {pct,val:Math.round(timeRewardMax(info)*pct),par,lim,max:timeRewardMax(info)};
+}
+
 /* 아군 유닛 7종: 인형 병정은 처음부터, 나머지는 해당 월드(unlock)의 1번째 라운드를 클리어하면 합류 */
 const UNITS=[
   {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:50, atk:12, cost:5, cd:2,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
