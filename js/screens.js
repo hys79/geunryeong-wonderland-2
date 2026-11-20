@@ -144,7 +144,7 @@ function shopItems(tab){
     return BERRY_UPS.map(u=>mk(u,poses[u.id]));
   }
   return UNITS.map((u,i)=>{const lv=G.unitLv[i];return {name:unitUnlocked(i)?u.name:'???',sub:u.role,desc:lv>=4?`특수 능력: ${u.lv4}`:'특수 능력: ??? (Lv4 해금)',
-    lv,max:CFG.UP_MAX,base:1,price:unitPrice(i,lv),buy:()=>buyUnit(i),unit:i,color:u.color,locked:!unitUnlocked(i),lockTxt:'아직 만나지 못했어요'}});
+    pv:lv>=CFG.UP_MAX||!unitUnlocked(i)?'':`체력·공격 +${Math.round(CFG.UNIT_LV_STAT*100)}% 쿨다운 −${f1(CFG.UNIT_LV_CD*100)}% /Lv`,lv,max:CFG.UP_MAX,base:1,price:unitPrice(i,lv),buy:()=>buyUnit(i),unit:i,color:u.color,locked:!unitUnlocked(i),lockTxt:'아직 만나지 못했어요'}});
 }
 function shopMove(d){const n=shopItems(G.shopTab).length;G.shopSel[G.shopTab]=(G.shopSel[G.shopTab]+d+n)%n;G.shopMsg='';sfx.click()}
 function shopBuy(){const it=shopItems(G.shopTab)[G.shopSel[G.shopTab]];if(it&&!it.locked)it.buy();else sfx.no()}
@@ -180,7 +180,7 @@ const UNIT_SHORT=['인형','방패','양말','아이스팩','다람쥐','핫팩'
 function drawShopStatus(){
   const tab=G.shopTab,items=shopItems(tab),it=items[clamp(G.shopSel[tab],0,items.length-1)];
   const isUnit=tab===1,x=16,w=232,y=58;
-  const rows=isUnit?infoRowsUnit(it.unit,!it.locked):infoRowsBerry();
+  const rows=isUnit?infoRowsUnit(it.unit,!it.locked,true):infoRowsBerry();
   const iw=w-24,h=46+sheetHeight(rows,iw,12,19)+8;
   glass(x,y,w,h);
   txt(isUnit?(it.locked?'???':UNITS[it.unit].name):'베리',x+12,y+18,15,C.amber,'left','','normal');
@@ -396,16 +396,17 @@ function infoRowsUnit(i,known=true,withNext=false){
   if(!known)return [...LABELS,'특수 능력'].map(l=>[l,'???']);
   const u=UNITS[i],k=stat.unitScale(i),lv=G.unitLv[i],bomb=u.kind==='bomb';
   const hp=Math.round(u.hp*k),atk=Math.round(u.atk*k);
+  const nx=withNext&&lv<CFG.UP_MAX,k2=1+CFG.UNIT_LV_STAT*lv,hpN=Math.round(u.hp*k2),atkN=Math.round(u.atk*k2),cdN=u.cd*(1-CFG.UNIT_LV_CD*lv);   // 업그레이드 상점: 다음 레벨 수치 미리보기
   const rows=[
     ['역할',u.role],
     ['레벨',lv>=CFG.UP_MAX?'Lv MAX':`Lv ${lv} / ${CFG.UP_MAX}`],
-    ['체력',hp],
-    ['공격력',bomb?`${atk} (폭발, 1회)`:atk],
+    ['체력',nx?`${hp} → ${hpN}`:hp,nx],
+    ['공격력',bomb?`${atk}${nx?` → ${atkN}`:''} (폭발)`:(nx?`${atk} → ${atkN}`:atk),nx],
     ['공격 속도',bomb?'-':`${u.int}초 (초당 ${f1(atk/u.int)})`],
     ['사거리',`${KIND_NAME[u.kind]} · ${bomb?'접촉':u.range}`],
     ['이동 속도',u.spd],
     ['비용',u.cost],
-    ['쿨다운',`${f1(stat.unitCd(i))}초`],
+    ['쿨다운',nx?`${f1(stat.unitCd(i))} → ${f1(cdN)}초`:`${f1(stat.unitCd(i))}초`,nx],
   ];
   rows.push(['특수 능력',lv>=4?u.lv4:'??? (Lv4 해금)',lv>=4]);
   return rows;
