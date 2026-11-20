@@ -385,7 +385,7 @@ function floatHp(sx,top,v,col,w=64,label,inside=false){
   borderRect(x-2,top-2,w+4,h+4,2,C.deep);
   if(inside)txt(Math.max(0,Math.ceil(v*100))+'%',x+w+8,top+h/2+1,13,C.cream,'left',C.deep);   // 체력바 바로 오른쪽에 %
   else txt(Math.max(0,Math.ceil(v*100))+'%',sx,top-12,13,C.cream,'center',C.deep);
-  if(label)txt(label,sx,top-28,15,C.cream,'center',C.deep);
+  if(label)txt(label,sx,top-(inside?14:28),15,C.cream,'center',C.deep);   // % 가 바 오른쪽에 있으면 이름을 바로 위에 붙임
 }
 function drawBerryHp(ox,oy){
   const B=G.B,b=B.berry,v=clamp(b.hp/b.max,0,1),cx=camX();
