@@ -130,9 +130,9 @@ const ENEMIES=[
   {id:'dancer',name:'몽환 무희',   kind:'elite',world:4,impl:true,hp:560,atk:10,range:72,spd:9,int:2.0,rtype:'원거리',kbResist:0.3,shot:'psy',shotSpeed:90,shotH:14,shotX:6,
    aegis:{every:10,range:64,pct:0.15,bossPct:0.05,one:true},
    desc:'보라색 베일과 달 장식의 요정. 뒤에서 사이킥 구슬을 쏘고, 10초마다 가까운 적 하나에게 보호막을 씌워 준다.',callout:'저 보라색 요정... 이것도 근령이가 좋아하던 포켓몬이랑 비슷하잖아!'},
-  {id:'tire',  name:'굴러 폭탄 타이어',kind:'world',world:5,impl:true,hp:30,atk:14,range:12,spd:12,int:1.0,rtype:'근접',
-   charge:{sight:95,wind:0.9,spd:110,r:22,mul:2.4},
-   desc:'아군을 발견하면 잠깐 몸을 떨며 경고한 뒤 전속력으로 굴러와 폭발하는 바퀴 폭탄. 폭발하면 사라진다.',callout:'타이어가 부르르 떨고 있어... 굴러와서 터지려는 거야! 조심해!'},
+  {id:'tire',  name:'고철 톱날병',kind:'world',world:5,impl:true,hp:40,atk:12,range:12,spd:20,int:1.0,rtype:'근접',
+   frenzy:{step:0.08,max:0.5},
+   desc:'팔에 둥근 톱날을 단 폐품 병정. 한 번 달라붙으면 톱날이 점점 빨라져, 오래 내버려 둘수록 공격 간격이 절반까지 줄어든다.',callout:'톱날이 점점 빨라지고 있어... 빨리 쓰러뜨려야 해!'},
   {id:'golem', name:'용암 골렘',   kind:'world',world:5,impl:true,hp:190,atk:12,range:14,spd:8,int:2.0,rtype:'근접',kbResist:0.5,
    deathBoom:{r:26,mul:0.7,burn:3,dps:0.15},
    desc:'폐품과 용암으로 만든 느리고 단단한 골렘. 쓰러질 때 폭발해서 주변 아군에게 약한 피해와 화상을 입힌다.',callout:'저 골렘, 쓰러질 때 폭발하려는 것 같아... 가까이 있으면 뜨거울 거야!'},
@@ -155,7 +155,7 @@ const ENEMIES=[
    desc:'몽환의 정글의 보스. 가면을 쓴 덩굴 표범 마술사. 덩굴로 앞쪽을 내려쳐 기절시키고, 모자 상자를 꺼내 불러온다.',callout:'저 모자 쓴 마술사 표범... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
   {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:true,hp:1691,atk:15,range:28,spd:8,int:2.0,rtype:'근접',kbResist:0.85,scale:2,barY:46,
    slam:{every:18,range:50,stun:0.8,mul:1.6},bombs:{every:14.1,n:3,r:20,mul:0.9,wind:1.0},summon:{every:26.1,id:'tire',n:2,nr:true},
-   desc:'잿불 폐품장의 보스. 폭탄을 마구 던지는 광대 두더지. 아군 머리 위로 폭탄을 떨어뜨리고, 굴러 폭탄 타이어를 풀어놓는다.',callout:'폭탄 던지는 광대? 근령이가 총 게임에서 자주 보던 얘잖아!'},
+   desc:'잿불 폐품장의 보스. 폭탄을 마구 던지는 광대 두더지. 아군 머리 위로 폭탄을 떨어뜨리고, 고철 톱날병를 풀어놓는다.',callout:'폭탄 던지는 광대? 근령이가 총 게임에서 자주 보던 얘잖아!'},
   {id:'s1',    name:'그림자 냥코 대장',   kind:'boss',world:6,impl:true,hp:1349,atk:33,range:22,spd:9,int:1.8,rtype:'근접',kbResist:0.9,scale:2,barY:44,
    slam:{every:6,range:50,stun:1.6,mul:1.7},summon:{every:6.7,id:'dog',n:3},
    desc:'어두운 골목에서 힘을 되찾은 냥코 대장의 그림자. 원본보다 더 단단하고 더 빠르게 내려찍으며, 멍덩이 부하도 더 많이 불러온다.',callout:'저건... 냥코 대장의 그림자? 어두운 골목에서 훨씬 강해져서 돌아왔잖아!'},
@@ -225,12 +225,12 @@ const ROUND_POOLS={
     [{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                                                      // 4-6 보스전 (덩굴 가면술사 + 모자 상자)
   ],
   5:[
-    [{id:'tire',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                          // 5-1 굴러 폭탄 타이어 첫 등장
+    [{id:'tire',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                          // 5-1 고철 톱날병 첫 등장
     [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                         // 5-2 용암 골렘 첫 등장
     [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-3 악몽의 가호 (폐품장 과열)
     [{id:'tire',w:3},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-4 정예 첫 등장
     [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-5 총정리 + 악몽의 가호
-    [{id:'tire',w:2},{id:'golem',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                                                         // 5-6 보스전 (폐품 폭탄 두더지 + 타이어)
+    [{id:'tire',w:2},{id:'golem',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                                                         // 5-6 보스전 (폐품 폭탄 두더지 + 고철 톱날병)
   ],
   6:[   // 월드 6: 모두 보스전. 해당 월드의 졸개들이 어둠 색으로 섞여 나옴
     [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:2}],                // 6-1 그림자 냥코 대장

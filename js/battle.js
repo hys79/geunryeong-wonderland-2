@@ -401,13 +401,6 @@ function leapLand(e,D){
   for(const a of allies())if(a.hp>0&&Math.abs(a.x-e.x)<=s.area){dmg(a,e.atk*s.mul,-1,{kb:70,big:true,shake:2});applyFx(a,'stun',s.stun)}
   puff(e.x,-3,'#f0e4c8',10);B.shake=Math.max(B.shake,1.8);sfx.smack();
 }
-/* 굴러 폭탄 타이어 폭발 */
-function tireBoom(e,D){
-  const B=G.B,c=D.charge,d=e.atk*c.mul;
-  explode('e',e.x,c.r,d,{vfx:'bomb'});
-  if(e.x<=BED_X+c.r)hurtBed(d);
-  e.hp=0;e.noReward=true;
-}
 /* 갈고리 정비공: 가장 가까운 아군을 앞으로 끌어당김 */
 function hookPull(e,D){
   const B=G.B,al=allies().filter(a=>a.hp>0&&a.x<e.x&&e.x-a.x>=24&&e.x-a.x<=D.hook.range);
@@ -453,11 +446,6 @@ function updateEnemies(dt){
     if(e.shockT>0){e.shockT-=dt;e.atkT=Math.max(e.atkT,0.25);if(e.shockT<=0){e.shockT=0;doShockwave(e.x)}continue}   // 보스 충격파: 제자리에서 힘을 모은 뒤 발동
     if(e.hidden&&nearest(allies(),e.x,D.ambush.range)){e.hidden=false;e.first=true;puff(e.x,-8,'#d8b8ff',8);sfx.crack()}   // 모자 상자: 뚜껑이 열리며 기습
     if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜귀 권사: 도약 중
-    if(D.charge){   // 굴러 폭탄 타이어: 경고 → 돌진 → 폭발
-      if(e.windT>0){e.windT-=dt;if(e.windT<=0)e.dashing=true;continue}
-      if(e.dashing){e.x-=D.charge.spd*dt;if(nearest(allies(),e.x,9)||e.x<=BED_X+8)tireBoom(e,D);continue}
-      if(nearest(allies(),e.x,D.charge.sight)){e.windT=D.charge.wind;sfx.crack();continue}
-    }
     if(D.bombs){e.bombCd-=dt;if(e.bombCd<=0){e.bombCd=D.bombs.every;dropBombs(e,D)}}
     if(D.hook){e.hkCd-=dt;if(e.hkCd<=0){if(hookPull(e,D))e.hkCd=D.hook.every;else e.hkCd=1}}
     if(D.leap){e.leapCd-=dt;if(e.leapCd<=0){const t=nearest(allies(),e.x,D.leap.range);if(t&&Math.abs(t.x-e.x)>18){e.leapCd=D.leap.every;e.leapT=0.45;e.leapDur=0.45;e.leapV=-(e.x-t.x-8)/0.45}else e.leapCd=1}}
@@ -481,14 +469,14 @@ function updateEnemies(dt){
     if(tgt||atBed){
       e.hit=true;
       if(e.cdT<=0){
-        e.cdT=e.int;e.atkT=0.2;
+        e.cdT=e.int*(D.frenzy?Math.max(1-D.frenzy.max,1-D.frenzy.step*(e.combo||0)):1);e.combo=(e.combo||0)+1;e.atkT=0.2;   // 고철 톱날병: 연속 공격할수록 간격이 줄어듦
         const A=e.first?(e.first=false,atk*(D.ambush?D.ambush.mul:1)):atk;
         if(e.range>20&&!(D.melee&&tgt&&Math.abs(tgt.x-e.x)<=D.melee.range))shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,A,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:(D.aoe?2.2:1.4),aoe:D.aoe?D.aoe.r:0,col:D.aoe&&D.aoe.col,vfx:D.aoe&&D.aoe.vfx});   // 구불뱀은 입에서 발사
         else tgt?dmg(tgt,A,-1,{kb:40,big:e.first===false&&!!D.ambush}):hurtBed(A);
         if(D.double)e.dblT=0.25;
       }
     }else{
-      e.hit=false;
+      e.hit=false;e.combo=0;
       e.x-=e.spd*moveMul(e)*nmMul*dt;
     }
   }

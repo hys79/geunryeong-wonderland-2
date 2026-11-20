@@ -454,16 +454,19 @@ ENEMY_SPRITE.dancer=function(g,x,gy,t,atk){   // 몽환 무희 (가디안풍 실
   R(g,'#6a3fa0',x-10,gy-17+hv+arm,3,6);R(g,'#8a5ac8',x-10,gy-17+hv+arm,1,6);R(g,'#6a3fa0',x+7,gy-17+hv,3,6);
   if(atk){g.fillStyle='rgba(216,130,255,.5)';g.beginPath();g.arc(x-12,gy-16+hv,4,0,Math.PI*2);g.fill()}
 };
-ENEMY_SPRITE.tire=function(g,x,gy,t,atk){   // 굴러 폭탄 타이어: 바퀴 + 심지 붙은 폭탄, 경고 때는 붉게 떨며 깜빡
-  const e=CUR_E,wind=!!(e&&e.windT>0),dash=!!(e&&e.dashing),sh=wind?(Math.floor(t*40)%2?1:-1):0,fl=wind&&Math.floor(t*14)%2;
-  R(g,'rgba(20,38,44,.22)',x-7,gy-1,14,2);
-  const cx=Math.round(x+sh),cy=gy-8,ang=dash?t*18:t*2;
-  g.fillStyle=fl?'#c8382c':'#2b2a30';g.beginPath();g.arc(cx,cy,8,0,Math.PI*2);g.fill();
-  g.fillStyle=fl?'#ff8a70':'#4a4a54';g.beginPath();g.arc(cx,cy,5.5,0,Math.PI*2);g.fill();
-  g.fillStyle=fl?'#c8382c':'#2b2a30';g.beginPath();g.arc(cx,cy,3,0,Math.PI*2);g.fill();
-  for(let i=0;i<4;i++){const a=ang+i*Math.PI/2;R(g,'#6a6a78',Math.round(cx+Math.cos(a)*6),Math.round(cy+Math.sin(a)*6),1,1)}   // 트레드 (돌 때 굴러가는 모양)
-  R(g,'#e0584a',cx-4,cy-3,3,2);R(g,'#e0584a',cx+1,cy-3,3,2);R(g,'#fbf8f3',cx-4,cy-3,1,1);R(g,'#fbf8f3',cx+1,cy-3,1,1);R(g,'#2b2420',cx-3,cy,6,1);   // 성난 눈 + 입
-  R(g,'#8a6a4a',cx-1,gy-19,2,3);R(g,wind?'#ffe27a':'#f2c14e',cx-1,gy-21+(Math.floor(t*10)%2),2,2);                                     // 심지 + 불꽃
+ENEMY_SPRITE.tire=function(g,x,gy,t,atk){   // 고철 톱날병: 팔에 둥근 톱날을 단 폐품 병정 (연속 공격할수록 톱날이 빨라지고 눈이 밝아짐)
+  const e=CUR_E,cb=e?Math.min(6,e.combo||0):0,f=Math.floor(t*8)%2,l=atk?-2:0,sp=t*(8+cb*4);
+  R(g,'rgba(20,38,44,.25)',x-7,gy-1,14,2);
+  R(g,'#3a3f48',x-3,gy-3,2,3-f);R(g,'#3a3f48',x+2,gy-3,2,2+f);                                      // 다리
+  R(g,'#6a7080',x-4,gy-12,9,9);R(g,'#8a909c',x-3,gy-12,7,1);R(g,'#4a505c',x-4,gy-5,9,1);R(g,'#b8893a',x+2,gy-9,1,1);R(g,'#b8893a',x-3,gy-7,1,1);   // 몸통 + 녹슨 리벳
+  R(g,'#8a909c',x-4,gy-17,8,5);R(g,'#6a7080',x-4,gy-12,8,1);R(g,cb>=3?'#ffd24a':'#ff5a4a',x-5,gy-15,5,2);R(g,'#2b2f38',x-5,gy-16,5,1);   // 머리 + 눈
+  R(g,'#4a505c',x+1,gy-20,1,3);R(g,'#f7d85a',x+1,gy-21,1,1);                                            // 안테나
+  R(g,'#4a505c',x-8+l,gy-10,5,2);                                                                       // 팔
+  const cx=Math.round(x-11+l),cy=gy-9;
+  g.fillStyle='#c9d0da';g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();
+  g.fillStyle='#8a909c';g.beginPath();g.arc(cx,cy,2,0,Math.PI*2);g.fill();
+  for(let i=0;i<6;i++){const an=sp+i*Math.PI/3;R(g,'#e8eef5',Math.round(cx+Math.cos(an)*5),Math.round(cy+Math.sin(an)*5),1,1)}   // 돌아가는 톱니
+  if(atk||cb>=2){R(g,'#ffd24a',cx-5,cy-1+(Math.floor(t*20)%3),1,1);R(g,'#fff1b8',cx-6,cy+1,1,1)}      // 불꽃
 };
 ENEMY_SPRITE.golem=function(g,x,gy,t,atk){   // 용암 골렘: 폐품으로 짠 덩어리 몸에 용암이 흐르는 틈
   const w=Math.floor(t*2)%2,up=atk?-2:0,gl=Math.floor(t*5)%2;
