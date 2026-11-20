@@ -154,8 +154,8 @@ function shopBuy(){const it=shopItems(G.shopTab)[G.shopSel[G.shopTab]];if(it&&!i
 /* 가운데 큰 그림: 베리(강화 항목에 따라 포즈) / 꿈 친구 */
 function drawShopFigure(it,t){
   const S=10,bx=480,by=338;
-  mg.fillStyle='rgba(247,200,96,.16)';mg.beginPath();mg.ellipse(bx,by+4,170,22,0,0,Math.PI*2);mg.fill();
-  mg.fillStyle='rgba(0,0,0,.25)';mg.beginPath();mg.ellipse(bx,by+4,110,12,0,0,Math.PI*2);mg.fill();
+  mg.fillStyle='rgba(247,200,96,.16)';mg.beginPath();mg.ellipse(bx,by+22,170,22,0,0,Math.PI*2);mg.fill();
+  mg.fillStyle='rgba(0,0,0,.25)';mg.beginPath();mg.ellipse(bx,by+22,110,12,0,0,Math.PI*2);mg.fill();
   sg.clearRect(0,0,48,24);
   if(it.pose==='bed')drawBed(sg,7,22);
   else if(it.unit!==undefined){if(!it.locked)drawPlush(sg,{i:it.unit,x:24,ph:t,hit:false},0,22)}
