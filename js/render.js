@@ -393,6 +393,19 @@ function floatHp(sx,top,v,col,w=64,label,inside=false,slim=false){
   if(label)txt(label,sx,top-(inside?14:28),15,C.cream,'center',C.deep);   // % 가 바 오른쪽에 있으면 이름을 바로 위에 붙임
   mg.globalAlpha=ga;
 }
+/* 적 스프라이트의 머리 높이(바닥 기준 px). 체력바를 머리 위에 붙이려고 몇 프레임을 그려 보고 한 번만 계산 */
+const ENEMY_TOP={};const etc=document.createElement('canvas');etc.width=112;etc.height=120;const etg=etc.getContext('2d',{willReadFrequently:true});
+function enemyTop(id,sc){
+  if(ENEMY_TOP[id]!==undefined)return ENEMY_TOP[id];
+  let top=0;
+  for(let i=0;i<6;i++){
+    etg.clearRect(0,0,112,120);drawEnemy(etg,id,56,100,i*0.37,false,sc,false);
+    const d=etg.getImageData(0,0,112,120).data;let y0=120;
+    for(let y=0;y<120&&y0===120;y++)for(let x=0;x<112;x++)if(d[(y*112+x)*4+3]>40){y0=y;break}
+    top=Math.max(top,100-y0);
+  }
+  return ENEMY_TOP[id]=top;
+}
 function drawBerryHp(ox,oy){
   const B=G.B,b=B.berry,v=clamp(b.hp/b.max,0,1),cx=camX();
   floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-9,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true,true);   // 베리: 약간 얇고 반투명
@@ -403,8 +416,8 @@ function drawBerryHp(ox,oy){
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];if(!D||(D.kind!=='boss'&&D.kind!=='elite'))continue;
-    if(D.kind==='elite'){floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY+(e.yo||0)-(D.barY||(e.id==='hippo'?30:e.id==='jackal'?33:28)))*ZOOM+oy)-9,e.hp/e.max,'#ffc83c',56,D.name,true,true);continue}   // 정예: 금색, 보스보다 짧은 바
-    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-(D.barY||30))*ZOOM+oy)-9,e.hp/e.max,'#e0715a',96,D.name,true,true);   // % 는 바 오른쪽, 베리와 같은 얇고 반투명한 양식
+    const el=D.kind==='elite',top=enemyTop(e.id,D.scale||1);   // 스프라이트 머리 바로 위에 붙임
+    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY+(e.yo||0)-top)*ZOOM+oy)-20,e.hp/e.max,el?'#ffc83c':'#e0715a',el?56:96,D.name,true,true);   // 정예: 금색·짧은 바 / 보스: 빨간색·긴 바
   }
 }
 /* 떠오르는 데미지 숫자 */

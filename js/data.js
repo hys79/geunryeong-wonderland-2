@@ -177,13 +177,13 @@ const ENEMIES=[
 ];
 /* 월드 규칙: 악몽의 가호 (월드의 3·5번째 라운드. 15초마다 적 전체에 펄스 효과) */
 const WORLD_RULES={
-  2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 30% 보호막 (10초)',every:15,dur:10,pct:0.3,bossPct:0.1}},
+  2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'10초간 적 체력 30% 보호막',every:15,dur:10,pct:0.3,bossPct:0.1}},
   4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 15% 회복',every:15,dur:3,pct:0.15,bossPct:0.05}},
-  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +60% (8초)',every:15,dur:8,rate:1.6}},
-  7:{nm:{rounds:[0,1,2],type:'random',name:'악몽의 가호',desc:'모든 가호가 무작위로 발동',every:CFG.CHALLENGE.nmEvery,dur:6}},   // 악몽 챌린지: 월드 1~5의 가호가 빠른 주기로 무작위 발동
-  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:15,dur:8}},
-  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (6초)',every:15,dur:6}},
-  1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +60% (8초)',every:15,dur:8,mul:1.6}},
+  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'8초간 적 공격속도 +60%',every:15,dur:8,rate:1.6}},
+  7:{nm:{rounds:[0,1,2],type:'random',name:'악몽의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:CFG.CHALLENGE.nmEvery}},   // 악몽 챌린지: 월드 1~5의 가호가 빠른 주기로 무작위 발동
+  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:15}},
+  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'6초간 아군 전체 둔화',every:15,dur:6}},
+  1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'8초간 적 이동속도 +60%',every:15,dur:8,mul:1.6}},
 };
 /* 악몽 챌린지: 정예 5종 / 보스 6종 등장 순서 */
 const CH_ELITES=['hippo','jackal','snowman','dancer','hook'],CH_BOSSES=['b1','b2','b3','b4','b5','b6'];
