@@ -85,10 +85,14 @@ const ENEMIES=[
    desc:'커다랗게 하품하며 졸음 파동을 쏘는 원거리 적. 월드가 깊어질수록 더 강해진다.',callout:'하암... 보기만 해도 하품이 나와!'},
   {id:'quilt', name:'이불 돌격병', kind:'generic',world:1,impl:true,hp:40,atk:8,range:12,spd:36,int:1.0,rtype:'근접',rush:true,
    desc:'이불을 둘둘 만 돌격병. 아군을 무시하고 곧장 베리와 근령이를 노려 달려든다. 월드가 깊어질수록 더 강해진다.',callout:'저 이불 돌격병... 우리를 지나쳐서 근령이한테 달려가잖아!'},
+  {id:'spark', name:'폭죽 요정', kind:'generic',world:1,impl:true,hp:28,atk:7,range:70,spd:12,int:2.6,rtype:'원거리',shot:'orb',shotSpeed:62,aoe:{r:16,col:'#ff8ad8',vfx:'star'},
+   desc:'폭죽을 던지는 작은 요정. 맞은 자리 주변을 한꺼번에 터뜨리는 광역 공격을 한다. 아군이 뭉쳐 있을수록 위험하다. 월드가 깊어질수록 더 강해진다.',callout:'폭죽 요정이다! 뭉쳐 있으면 한꺼번에 터진다고!'},
   {id:'dog',   name:'멍덩이',      kind:'world',world:1,impl:true,hp:22,atk:5,range:12,spd:30,int:0.9,rtype:'근접',
    desc:'둥근 기본 강아지 적. 3마리씩 몰려오고 저체력이지만 아주 빠르다.',callout:'어? 저건 근령이가 자주 하던 그 게임에 나오던 애랑 비슷하게 생겼잖아?'},
   {id:'snake', name:'구불뱀',      kind:'world',world:1,impl:true,hp:46,atk:9,range:70,spd:12,int:2.2,rtype:'원거리',shot:'spit',
    desc:'목이 길어서 멀리서 독침을 뱉는 뱀. 사거리는 길지만 공격이 느리다.',callout:'저 뱀... 목이 엄청 길어! 멀리서도 물겠는데?'},
+  {id:'hedge', name:'고슴도치 포수',kind:'world',world:1,impl:true,hp:40,atk:9,range:66,spd:11,int:2.8,rtype:'원거리',shot:'orb',shotSpeed:60,aoe:{r:20,col:'#c98a52',vfx:'bomb'},
+   desc:'등에 도토리 대포를 짊어진 고슴도치. 느리지만 한 발이 주변까지 함께 터뜨린다.',callout:'등에 도토리 대포를 멨어! 아군이 뭉쳐 있으면 위험해!'},
   {id:'hippo', name:'뚱하마',      kind:'elite',world:1,impl:true,hp:600,atk:14,range:14,spd:8,int:1.7,rtype:'근접',kbResist:0.5,
    slam:{every:12,range:30,stun:1.2,mul:1.4},
    desc:'체력이 높고 넉백에 강하다. 12초마다 앞쪽을 쿵 내려찍어 짧게 기절시킨다.',callout:'저 커다란 하마... 쿵 내려찍기를 조심해!'},
@@ -99,6 +103,8 @@ const ENEMIES=[
    desc:'모래 원반 위에 둥실 떠서 모래 구슬을 쏘는 황금 관의 비둘기. 12초마다 모래 병사 3기를 불러낸다.',callout:'저 비둘기가 모래 병사를 마구 불러내네... 근령이가 좋아하던 그 새 머리 황제랑 닮았는데?'},
   {id:'sandsoldier',name:'모래 병사',kind:'world',world:2,impl:true,noReward:true,hp:24,atk:5,range:10,spd:22,int:1.0,rtype:'근접',
    desc:'모래 비둘기와 모래칼날 장군이 불러내는 모래 창병. 체력도 공격력도 낮은 근접 딜러지만 계속 늘어난다.',callout:'모래 병사들이다! 하나하나는 약한데 자꾸 늘어나!'},
+  {id:'sandmage', name:'모래폭풍 마법사',kind:'world',world:2,impl:true,hp:45,atk:9,range:64,spd:10,int:3.0,rtype:'원거리',shot:'orb',shotSpeed:60,aoe:{r:22,col:'#e8c878',vfx:'bomb'},
+   desc:'모래 폭풍을 뭉쳐 던지는 마법사. 떨어진 자리에서 모래 폭풍이 넓게 터진다.',callout:'모래 폭풍을 던지는 마법사야! 한 방에 여럿이 맞겠어!'},
   {id:'jackal',name:'자칼 수호자', kind:'elite',world:2,impl:true,hp:680,atk:18,range:16,spd:10,int:1.8,rtype:'근접',kbResist:0.4,
    rage:{hp:0.5,dur:10,mul:1.5},
    desc:'황금 투구를 쓴 거대한 자칼 수호자. 체력이 절반 이하가 되면 한 번 분노해서 10초 동안 공격력이 50% 오른다.',callout:'저 자칼 머리... 근령이가 칼바람에서 자주 보던 개 아저씨 같은데?'},
@@ -106,6 +112,8 @@ const ENEMIES=[
    desc:'고드름 창을 던지는 동글동글한 눈덩이 병사. 중간 거리에서 꾸준히 창을 날린다.',callout:'저 동글동글한 창 든 친구... 근령이가 좋아하던 게임에 나오던 애랑 닮았어!'},
   {id:'eye',   name:'외눈 눈알이', kind:'world',world:3,impl:true,hp:26,atk:11,range:92,spd:12,int:3.1,rtype:'원거리',shot:'beam',shotSpeed:300,shotH:13,shotX:8,
    desc:'눈덩이 속에서 번쩍 뜬 외눈박이. 체력은 낮지만 한참 모은 뒤 빠른 직선 빔을 쏜다.',callout:'눈이 하나뿐인 친구가 빔을 쏘잖아! 눈이 번쩍했어!'},
+  {id:'catapult', name:'눈덩이 투석기',kind:'world',world:3,impl:true,hp:50,atk:10,range:72,spd:8,int:3.2,rtype:'원거리',shot:'orb',shotSpeed:58,aoe:{r:22,col:'#eaf6ff',vfx:'star'},
+   desc:'거대한 눈덩이를 던지는 투석기. 아주 느리지만 눈덩이가 터지면 주변이 모두 휩쓸린다.',callout:'눈덩이 투석기다! 터지면 주변까지 날아가!'},
   {id:'snowman',name:'눈사람 파수병',kind:'elite',world:3,impl:true,hp:660,atk:13,range:16,spd:9,int:1.8,rtype:'근접',kbResist:0.4,
    breath:{every:6,range:52,slow:3},
    desc:'체력이 높은 눈사람 파수병. 6초마다 앞쪽에 차가운 얼음 숨결을 내뿜어 아군을 둔화시킨다.',callout:'저 눈사람... 숨결이 엄청 차가워 보여! 한번 맞으면 몸이 굳겠는걸?'},
@@ -117,6 +125,8 @@ const ENEMIES=[
   {id:'rabbit',name:'솜귀 권사',   kind:'world',world:4,impl:true,hp:36,atk:9,range:12,spd:34,int:0.9,rtype:'근접',
    leap:{every:8,range:72,area:20,stun:0.6,mul:1.3},
    desc:'귀가 길고 솜털 소매를 두른 빠른 격투 토끼. 8초마다 도약 킥으로 날아와 착지 지점의 아군을 잠깐 기절시킨다.',callout:'저 토끼, 발차기가 장난 아니잖아... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
+  {id:'clown', name:'폭죽 광대',kind:'world',world:4,impl:true,hp:40,atk:10,range:66,spd:10,int:2.8,rtype:'원거리',shot:'orb',shotSpeed:62,aoe:{r:20,col:'#ff6ad0',vfx:'star'},
+   desc:'폭죽 다발을 들고 다니는 광대. 형형색색 폭죽이 터지면서 주변 모두를 날려 버린다.',callout:'폭죽 광대야! 화려하게 한꺼번에 터뜨린대!'},
   {id:'dancer',name:'몽환 무희',   kind:'elite',world:4,impl:true,hp:560,atk:10,range:72,spd:9,int:2.0,rtype:'원거리',kbResist:0.3,shot:'psy',shotSpeed:90,shotH:14,shotX:6,
    aegis:{every:10,range:64,pct:0.15,bossPct:0.05,one:true},
    desc:'보라색 베일과 달 장식의 요정. 뒤에서 사이킥 구슬을 쏘고, 10초마다 가까운 적 하나에게 보호막을 씌워 준다.',callout:'저 보라색 요정... 이것도 근령이가 좋아하던 포켓몬이랑 비슷하잖아!'},
@@ -126,6 +136,8 @@ const ENEMIES=[
   {id:'golem', name:'용암 골렘',   kind:'world',world:5,impl:true,hp:190,atk:12,range:14,spd:8,int:2.0,rtype:'근접',kbResist:0.5,
    deathBoom:{r:26,mul:0.7,burn:3,dps:0.15},
    desc:'폐품과 용암으로 만든 느리고 단단한 골렘. 쓰러질 때 폭발해서 주변 아군에게 약한 피해와 화상을 입힌다.',callout:'저 골렘, 쓰러질 때 폭발하려는 것 같아... 가까이 있으면 뜨거울 거야!'},
+  {id:'mortar', name:'고철 박격포',kind:'world',world:5,impl:true,hp:60,atk:12,range:76,spd:7,int:3.4,rtype:'원거리',shot:'orb',shotSpeed:58,aoe:{r:24,col:'#ff9a3a',vfx:'bomb'},
+   desc:'폐품으로 만든 박격포. 발사는 아주 느리지만 포탄이 터지는 범위가 넓다.',callout:'고철 박격포다! 포탄이 터지면 넓게 퍼져!'},
   {id:'hook',  name:'갈고리 정비공',kind:'elite',world:5,impl:true,hp:600,atk:16,range:16,spd:10,int:1.7,rtype:'근접',kbResist:0.4,
    hook:{every:10,range:100},
    desc:'커다란 갈고리를 든 정비공. 10초마다 가장 가까운 아군(베리 포함)을 앞으로 끌어당겨 집중 공격한다.',callout:'폭탄 던지는 광대? 이 아저씨는 정비공이잖아! 근령이가 총 게임에서 자주 보던 얘 같은데!'},
@@ -163,15 +175,15 @@ const ENEMIES=[
    shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:12.1,range:44,stun:1.0,mul:1.6},
    desc:'어둠에 잠식된 베리의 그림자. 근령이가 영영 일어나지 않을까 봐 두려워하는 베리의 마음이 만든 모습. 베리처럼 가까우면 휘두르고 멀면 뼈다귀를 던진다.',callout:'저건... 나?! ...근령이, 무서워서 이런 모습까지 꿈에 넣어둔 거야?'},
 ];
-/* 월드 규칙: 악몽의 가호 (월드의 3·6번째 라운드. 12초마다 적 전체에 펄스 효과) */
+/* 월드 규칙: 악몽의 가호 (월드의 3·5번째 라운드. 15초마다 적 전체에 펄스 효과) */
 const WORLD_RULES={
-  2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 15% 보호막 (8초)',every:20,dur:8,pct:0.15,bossPct:0.05}},
-  4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 5% 회복',every:20,dur:3,pct:0.05,bossPct:0.02}},
-  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +25% (6초)',every:20,dur:6,rate:1.25}},
+  2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 30% 보호막 (10초)',every:15,dur:10,pct:0.3,bossPct:0.1}},
+  4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 15% 회복',every:15,dur:3,pct:0.15,bossPct:0.05}},
+  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +60% (8초)',every:15,dur:8,rate:1.6}},
   7:{nm:{rounds:[0,1,2],type:'random',name:'악몽의 가호',desc:'모든 가호가 무작위로 발동',every:CFG.CHALLENGE.nmEvery,dur:6}},   // 악몽 챌린지: 월드 1~5의 가호가 빠른 주기로 무작위 발동
-  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:20,dur:6}},
-  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (4초)',every:20,dur:4}},
-  1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +25%',every:20,dur:5,mul:1.25}},
+  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:15,dur:8}},
+  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (6초)',every:15,dur:6}},
+  1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +60% (8초)',every:15,dur:8,mul:1.6}},
 };
 /* 악몽 챌린지: 정예 5종 / 보스 6종 등장 순서 */
 const CH_ELITES=['hippo','jackal','snowman','dancer','hook'],CH_BOSSES=['b1','b2','b3','b4','b5','b6'];
@@ -182,56 +194,56 @@ const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman',4:'dancer',5:'hook'};
 const ROUND_POOLS={
   1:[
     [{id:'dog',w:5,group:3},{id:'slime',w:3},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                  // 1-1 멍덩이 첫 등장
-    [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                // 1-2 구불뱀 첫 등장
-    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                // 1-3 악몽의 가호 (빠른 적 위주)
-    [{id:'dog',w:3,group:3},{id:'snake',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                // 1-4 정예 첫 등장 (얼음 50%)
-    [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                // 1-5 총정리 + 악몽의 가호 (전 종류, 촘촘하게)
-    [{id:'dog',w:3,group:3},{id:'snake',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                                                // 1-6 보스전 (냥코 대장 + 부하)
+    [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                // 1-2 구불뱀 첫 등장
+    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-3 악몽의 가호 (빠른 적 위주)
+    [{id:'dog',w:3,group:3},{id:'snake',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-4 정예 첫 등장 (얼음 50%)
+    [{id:'dog',w:3,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'hedge',w:2}],                // 1-5 총정리 + 악몽의 가호 (전 종류, 촘촘하게)
+    [{id:'dog',w:3,group:3},{id:'snake',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:2}],                                                // 1-6 보스전 (냥코 대장 + 부하)
   ],
   2:[
     [{id:'scorp',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 2-1 모래 전갈 첫 등장
-    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                    // 2-2 모래 비둘기 첫 등장
-    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                    // 2-3 악몽의 가호 (신기루 방벽)
-    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                    // 2-4 정예 첫 등장 (얼음 50%)
-    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                    // 2-5 총정리 + 악몽의 가호
-    [{id:'scorp',w:2},{id:'emperor',w:1},{id:'pillow',w:1},{id:'quilt',w:1}],                                                    // 2-6 보스전 (모래칼날 장군 + 모래 병사)
+    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                    // 2-2 모래 비둘기 첫 등장
+    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-3 악몽의 가호 (신기루 방벽)
+    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-4 정예 첫 등장 (얼음 50%)
+    [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'sandmage',w:2}],                    // 2-5 총정리 + 악몽의 가호
+    [{id:'scorp',w:2},{id:'emperor',w:1},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'sandmage',w:2}],                                                    // 2-6 보스전 (모래칼날 장군 + 모래 병사)
   ],
   3:[
     [{id:'snowy',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 3-1 눈뭉이 첫 등장
-    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                          // 3-2 외눈 눈알이 첫 등장
-    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                          // 3-3 악몽의 가호 (눈보라)
-    [{id:'snowy',w:3},{id:'eye',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                          // 3-4 정예 첫 등장 (얼음 50%)
-    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                          // 3-5 총정리 + 악몽의 가호
-    [{id:'snowy',w:2},{id:'eye',w:1},{id:'pillow',w:1},{id:'quilt',w:1}],                                                         // 3-6 보스전 (얼음망치 대왕 + 펭귄 친위병)
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                          // 3-2 외눈 눈알이 첫 등장
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-3 악몽의 가호 (눈보라)
+    [{id:'snowy',w:3},{id:'eye',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-4 정예 첫 등장 (얼음 50%)
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'catapult',w:2}],                          // 3-5 총정리 + 악몽의 가호
+    [{id:'snowy',w:2},{id:'eye',w:1},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'catapult',w:2}],                                                         // 3-6 보스전 (얼음망치 대왕 + 펭귄 친위병)
   ],
   4:[
     [{id:'hatbox',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 4-1 모자 상자 첫 등장
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                      // 4-2 솜귀 권사 첫 등장
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                      // 4-3 악몽의 가호 (꽃가루 마술)
-    [{id:'hatbox',w:3},{id:'rabbit',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                      // 4-4 정예 첫 등장
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                      // 4-5 총정리 + 악몽의 가호
-    [{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                                                      // 4-6 보스전 (덩굴 가면술사 + 모자 상자)
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                      // 4-2 솜귀 권사 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-3 악몽의 가호 (꽃가루 마술)
+    [{id:'hatbox',w:3},{id:'rabbit',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-4 정예 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-5 총정리 + 악몽의 가호
+    [{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                                                      // 4-6 보스전 (덩굴 가면술사 + 모자 상자)
   ],
   5:[
     [{id:'tire',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                          // 5-1 굴러 폭탄 타이어 첫 등장
-    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                         // 5-2 용암 골렘 첫 등장
-    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                         // 5-3 악몽의 가호 (폐품장 과열)
-    [{id:'tire',w:3},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                         // 5-4 정예 첫 등장
-    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                         // 5-5 총정리 + 악몽의 가호
-    [{id:'tire',w:2},{id:'golem',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                                                         // 5-6 보스전 (폐품 폭탄 두더지 + 타이어)
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1}],                         // 5-2 용암 골렘 첫 등장
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-3 악몽의 가호 (폐품장 과열)
+    [{id:'tire',w:3},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-4 정예 첫 등장
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'mortar',w:2}],                         // 5-5 총정리 + 악몽의 가호
+    [{id:'tire',w:2},{id:'golem',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                                                         // 5-6 보스전 (폐품 폭탄 두더지 + 타이어)
   ],
   6:[   // 월드 6: 모두 보스전. 해당 월드의 졸개들이 어둠 색으로 섞여 나옴
-    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                // 6-1 그림자 냥코 대장
-    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                  // 6-2 그림자 모래칼날 장군
-    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                       // 6-3 그림자 얼음망치 대왕
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                    // 6-4 그림자 덩굴 가면술사
-    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                       // 6-5 그림자 폐품 폭탄 두더지
-    [{id:'rabbit',w:3},{id:'tire',w:3},{id:'scorp',w:2},{id:'snowy',w:2},{id:'dog',w:2,group:3},{id:'slime',w:1},{id:'quilt',w:1}],     // 6-6 그림자 베리 (총집합)
+    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:2}],                // 6-1 그림자 냥코 대장
+    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'sandmage',w:2}],                  // 6-2 그림자 모래칼날 장군
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'spark',w:1},{id:'catapult',w:2}],                       // 6-3 그림자 얼음망치 대왕
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'spark',w:1},{id:'clown',w:2}],                    // 6-4 그림자 덩굴 가면술사
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'spark',w:1},{id:'mortar',w:2}],                       // 6-5 그림자 폐품 폭탄 두더지
+    [{id:'rabbit',w:3},{id:'tire',w:3},{id:'scorp',w:2},{id:'snowy',w:2},{id:'dog',w:2,group:3},{id:'slime',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:1},{id:'mortar',w:1}],     // 6-6 그림자 베리 (총집합)
   ],
   7:[   // 악몽 챌린지: 모든 월드의 적이 섞여 나옴
-    [{id:'dog',w:2,group:3},{id:'snake',w:2},{id:'scorp',w:2},{id:'emperor',w:2},{id:'snowy',w:2},{id:'eye',w:2},{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'tire',w:2},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],   // 7-1 총집합
-    [{id:'dog',w:1,group:3},{id:'snake',w:1},{id:'scorp',w:1},{id:'emperor',w:1},{id:'snowy',w:1},{id:'eye',w:1},{id:'hatbox',w:1},{id:'rabbit',w:1},{id:'tire',w:1},{id:'golem',w:1},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],   // 7-2 정예 5종이 차례로 (졸개는 조금 덜)
-    [{id:'dog',w:1,group:3},{id:'snake',w:1},{id:'scorp',w:1},{id:'snowy',w:1},{id:'hatbox',w:1},{id:'tire',w:1},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],   // 7-3 보스 6종이 차례로
+    [{id:'dog',w:2,group:3},{id:'snake',w:2},{id:'scorp',w:2},{id:'emperor',w:2},{id:'snowy',w:2},{id:'eye',w:2},{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'tire',w:2},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:1},{id:'sandmage',w:1},{id:'catapult',w:1},{id:'clown',w:1},{id:'mortar',w:1}],   // 7-1 총집합
+    [{id:'dog',w:1,group:3},{id:'snake',w:1},{id:'scorp',w:1},{id:'emperor',w:1},{id:'snowy',w:1},{id:'eye',w:1},{id:'hatbox',w:1},{id:'rabbit',w:1},{id:'tire',w:1},{id:'golem',w:1},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'hedge',w:1},{id:'sandmage',w:1},{id:'catapult',w:1},{id:'clown',w:1},{id:'mortar',w:1}],   // 7-2 정예 5종이 차례로 (졸개는 조금 덜)
+    [{id:'dog',w:1,group:3},{id:'snake',w:1},{id:'scorp',w:1},{id:'snowy',w:1},{id:'hatbox',w:1},{id:'tire',w:1},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'catapult',w:1},{id:'mortar',w:1}],   // 7-3 보스 6종이 차례로
   ],
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */

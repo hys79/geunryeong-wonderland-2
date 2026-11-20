@@ -272,7 +272,7 @@ function drawBattleWorld(){
       wg.beginPath();wg.arc(Math.round(x),cy2,rr,0,Math.PI*2);wg.fill();wg.stroke();wg.restore();
     }
     if(e.rageT>0)for(let i=0;i<4;i++)R(wg,i%2?'#ff7a2a':'#ffcf4a',Math.round(x)-5+i*3,gy-12-Math.floor(((B.t*8+i*1.3)%1)*8),2,2);   // 분노: 붉은 불꽃
-    if(D.kind!=='boss')hpBar(wg,Math.round(x),gy,e.hp,e.max,D.kind==='elite'?'#ffc83c':'#b08ae8',e.id==='hippo'?24:(e.id==='snake'||e.id==='emperor'||e.id==='jackal'?27:20),D.kind==='elite',D.kind!=='elite');
+    if(D.kind!=='boss'&&D.kind!=='elite')hpBar(wg,Math.round(x),gy,e.hp,e.max,D.kind==='elite'?'#ffc83c':'#b08ae8',e.id==='hippo'?24:(e.id==='snake'||e.id==='emperor'||e.id==='jackal'?27:20),D.kind==='elite',D.kind!=='elite');
   }
   for(const u of B.units.slice().sort((a,c)=>(a.yo||0)-(c.yo||0))){
     const gy=BATTLE_GY+(u.yo||0),x=u.x-cx;if(x<-20||x>VW+20)continue;
@@ -402,8 +402,9 @@ function drawBerryHp(ox,oy){
   {const v2=clamp(B.bed.hp/B.bed.max,0,1);floatHp(Math.round((40-cx)*ZOOM+ox),Math.round((BATTLE_GY-44)*ZOOM+oy)-9,v2,v2>0.5?'#7fcfb0':v2>0.25?'#f2b84b':'#e8504a',72)}
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)
   for(const e of B.enemies){
-    const D=ENEMY_BY_ID[e.id];if(!D||D.kind!=='boss')continue;
-    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-(D.barY||30))*ZOOM+oy)-9,e.hp/e.max,'#e0715a',96,D.name,true);   // % 는 바 오른쪽
+    const D=ENEMY_BY_ID[e.id];if(!D||(D.kind!=='boss'&&D.kind!=='elite'))continue;
+    if(D.kind==='elite'){floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY+(e.yo||0)-(D.barY||(e.id==='hippo'?30:e.id==='jackal'?33:28)))*ZOOM+oy)-9,e.hp/e.max,'#ffc83c',56,D.name,true,true);continue}   // 정예: 금색, 보스보다 짧은 바
+    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-(D.barY||30))*ZOOM+oy)-9,e.hp/e.max,'#e0715a',96,D.name,true,true);   // % 는 바 오른쪽, 베리와 같은 얇고 반투명한 양식
   }
 }
 /* 떠오르는 데미지 숫자 */

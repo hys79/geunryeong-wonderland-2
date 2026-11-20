@@ -523,6 +523,70 @@ ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 그림자 베리(최종보스): �
   g.drawImage(shc,Math.round(x)-56,gy-88);
 };
 ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');ENEMY_SPRITE.s3=shadowOf('b3');ENEMY_SPRITE.s4=shadowOf('b4');ENEMY_SPRITE.s5=shadowOf('b5');
+/* ---------- 광역 딜 적 6종 (왼쪽을 보고 있음): 폭죽 요정(범용) · 고슴도치 포수(월드1) · 모래폭풍 마법사(월드2) · 눈덩이 투석기(월드3) · 폭죽 광대(월드4) · 고철 박격포(월드5) ---------- */
+ENEMY_SPRITE.spark=function(g,x,gy,t,atk){   // 폭죽 요정: 둥실 떠서 폭죽을 던지는 작은 요정
+  const b=Math.floor(t*3)%2,w=Math.floor(t*9)%2,l=atk?-2:0;
+  R(g,'rgba(20,38,44,.22)',x-5,gy-1,10,2);
+  R(g,'#bfe9ff',x+3,gy-15+b-w,4,5);R(g,'#eaf6ff',x+4,gy-15+b-w,2,2);
+  R(g,'#6a3fa8',x-4+l,gy-12+b,9,9);R(g,'#8a5fd0',x-3+l,gy-13+b,7,9);R(g,'#b894f0',x-2+l,gy-12+b,2,1);
+  R(g,'#fbf8f3',x-3+l,gy-9+b,2,2);R(g,'#fbf8f3',x+1+l,gy-9+b,2,2);R(g,'#1f1636',x-3+l,gy-9+b,1,2);R(g,'#1f1636',x+1+l,gy-9+b,1,2);
+  R(g,'#ff6ab8',x-1+l,gy-6+b,3,1);
+  R(g,'#ffd0f0',x-1+l,gy-15+b,3,2);R(g,'#ff6ab8',x+l,gy-17+b,1,2);
+  R(g,'#e8504a',x-10+l,gy-10+b,6,3);R(g,'#f7d85a',x-11+l,gy-10+b,1,3);R(g,'#fbf8f3',x-8+l,gy-10+b,1,3);
+  if(Math.floor(t*10)%2){R(g,'#fff1b8',x-12+l,gy-13+b,1,1);R(g,'#ff8ad8',x-13+l,gy-12+b,1,1);R(g,'#fff1b8',x-11+l,gy-14+b,1,1)}
+};
+ENEMY_SPRITE.hedge=function(g,x,gy,t,atk){   // 고슴도치 포수: 등에 도토리 대포를 멘 고슴도치
+  const f=Math.floor(t*6)%2,l=atk?-2:0;
+  R(g,'rgba(20,38,44,.25)',x-8,gy-1,16,2);
+  R(g,'#5a3a22',x-4,gy-2,2,2-f);R(g,'#5a3a22',x+2,gy-2,2,1+f);
+  R(g,'#6a4428',x-6+l,gy-11,13,9);R(g,'#8a5c34',x-5+l,gy-10,11,7);R(g,'#b98248',x-4+l,gy-6,7,3);
+  for(let i=0;i<6;i++)R(g,'#3a2414',x-5+i*2+l,gy-13+(i%2),1,3);
+  R(g,'#f0d9b0',x-10+l,gy-8,5,4);R(g,'#2b2420',x-11+l,gy-8,2,2);
+  R(g,'#2b2420',x-7+l,gy-10,2,2);R(g,'#2b2420',x-8+l,gy-11,3,1);
+  R(g,'#5a5f6b',x+2,gy-17,4,7);R(g,'#7a808c',x+3,gy-17,1,5);R(g,'#3a3f48',x+2,gy-18,4,1);
+  R(g,'#c98a52',x+3,gy-20+(atk?1:0),3,2);R(g,'#8a5a2c',x+4,gy-21+(atk?1:0),1,1);
+};
+ENEMY_SPRITE.sandmage=function(g,x,gy,t,atk){   // 모래폭풍 마법사: 모래빛 후드 로브 + 모래 구슬 지팡이
+  const b=Math.floor(t*2.5)%2,l=atk?-2:0;
+  R(g,'rgba(20,38,44,.25)',x-7,gy-1,14,2);
+  R(g,'#b8893a',x-5+l,gy-9,11,8);R(g,'#d9b46a',x-4+l,gy-10,9,8);R(g,'#8a5a2c',x-4+l,gy-5,9,1);
+  R(g,'#b8893a',x-4+l,gy-17+b,8,7);R(g,'#d9b46a',x-3+l,gy-18+b,6,7);R(g,'#b8893a',x-1+l,gy-20+b,3,2);
+  R(g,'#3a2a1a',x-4+l,gy-14+b,4,3);R(g,'#fff1b8',x-4+l,gy-13+b,1,1);R(g,'#fff1b8',x-2+l,gy-13+b,1,1);
+  R(g,'#8a5a2c',x-9+l,gy-15,1,14);R(g,'#f0d080',x-11+l,gy-19-b,4,4);R(g,'#fff1b8',x-10+l,gy-18-b,2,2);
+  if(Math.floor(t*8)%2)R(g,'#e8c878',x-12+l,gy-16,1,1);else R(g,'#e8c878',x-8+l,gy-21,1,1);
+};
+ENEMY_SPRITE.catapult=function(g,x,gy,t,atk){   // 눈덩이 투석기: 눈덩이를 던지는 나무 투석기
+  const l=atk?3:0,a=atk?3:0;
+  R(g,'rgba(20,38,44,.25)',x-9,gy-1,18,2);
+  R(g,'#6f4a2a',x-8,gy-6,15,3);R(g,'#8a6a4a',x-7,gy-7,13,1);
+  R(g,'#3a2a1a',x-7,gy-4,4,4);R(g,'#3a2a1a',x+3,gy-4,4,4);R(g,'#8a6a4a',x-6,gy-3,2,2);R(g,'#8a6a4a',x+4,gy-3,2,2);
+  R(g,'#8a6a4a',x-1,gy-13,3,8);R(g,'#a07a4a',x,gy-13,1,8);
+  R(g,'#a07a4a',x-9+l,gy-15+a,10,2);R(g,'#6f4a2a',x-11+l,gy-17+a,5,3);
+  R(g,'#eaf6ff',x-10+l,gy-21+a,4,4);R(g,'#bfe9ff',x-9+l,gy-20+a,2,2);
+  R(g,'#e8504a',x-2,gy-9,5,2);R(g,'#2b2420',x-1,gy-11,1,1);R(g,'#2b2420',x+1,gy-11,1,1);
+};
+ENEMY_SPRITE.clown=function(g,x,gy,t,atk){   // 폭죽 광대: 알록달록 광대 + 폭죽 다발
+  const f=Math.floor(t*5)%2,l=atk?-2:0;
+  R(g,'rgba(20,38,44,.25)',x-7,gy-1,14,2);
+  R(g,'#3a2a5a',x-4,gy-2,3,2-f);R(g,'#3a2a5a',x+1,gy-2,3,1+f);
+  for(let i=0;i<4;i++)R(g,i%2?'#fbf8f3':'#e8504a',x-4+l,gy-11+i*2,8,2);
+  R(g,'#fbf0e6',x-4+l,gy-17,8,6);R(g,'#ffd8c0',x-3+l,gy-17,6,1);
+  R(g,'#ff6ad0',x-6+l,gy-18,3,3);R(g,'#6ad0ff',x+3+l,gy-18,3,3);R(g,'#f7d85a',x-1+l,gy-19,3,2);
+  R(g,'#e8504a',x-6+l,gy-14,2,2);R(g,'#1f1636',x-3+l,gy-15,1,2);R(g,'#1f1636',x+l,gy-15,1,2);R(g,'#e8504a',x-3+l,gy-12,5,1);
+  R(g,'#6a3fa8',x-3+l,gy-21,6,3);R(g,'#f7d85a',x+l,gy-22,2,1);
+  R(g,'#e8504a',x-10+l,gy-9,4,5);R(g,'#4f9ae8',x-11+l,gy-8,2,4);R(g,'#f7d85a',x-9+l,gy-10,2,1);
+  if(Math.floor(t*9)%2)R(g,'#fff1b8',x-11+l,gy-11,1,1);
+};
+ENEMY_SPRITE.mortar=function(g,x,gy,t,atk){   // 고철 박격포: 폐품으로 만든 박격포
+  const l=atk?2:0;
+  R(g,'rgba(20,38,44,.28)',x-9,gy-1,18,2);
+  R(g,'#2b2f38',x-8,gy-4,16,4);R(g,'#4a505c',x-7,gy-3,3,2);R(g,'#4a505c',x-1,gy-3,3,2);R(g,'#4a505c',x+5,gy-3,3,2);
+  R(g,'#6a7080',x-6,gy-10,12,6);R(g,'#8a909c',x-5,gy-10,10,1);R(g,'#4a505c',x-6,gy-5,12,1);
+  R(g,'#8a909c',x-10+l,gy-16,4,9);R(g,'#4a505c',x-11+l,gy-17,6,2);R(g,'#6a7080',x-9+l,gy-15,1,6);
+  R(g,atk||Math.floor(t*6)%2?'#ff9a3a':'#c9602a',x-10+l,gy-18,4,1);
+  R(g,'#ff5a4a',x-4,gy-8,2,2);R(g,'#ff5a4a',x,gy-8,2,2);R(g,'#2b2f38',x-5,gy-9,4,1);R(g,'#2b2f38',x,gy-9,4,1);
+  R(g,'#b8893a',x+3,gy-9,1,1);R(g,'#b8893a',x-6,gy-5,1,1);
+};
 /* ---------- 깔끔한 톤 정리 ----------
    적 스프라이트를 한 번 오프스크린에 그린 뒤, 비슷한 색(음영·하이라이트로 쓴 미세한 명도 차이)을 대표색 하나로 합쳐
    면이 깔끔하게 보이게 한다. 눈·테두리·장식처럼 대비가 뚜렷한 색은 그대로 남는다. (CLEAN_THR 가 클수록 더 납작해짐) */
@@ -579,5 +643,8 @@ function drawShot(g,s,sx,gy,t){
   else if(s.kind==='beam'){R(g,'rgba(255,90,70,.4)',sx-8,y-2,18,5);R(g,'#ff5a4a',sx-7,y-1,16,3);R(g,'#ffd0c0',sx-6,y,14,1)}   // 외눈 눈알이의 빔
   else if(s.kind==='psy'){const f=Math.floor(s.spin*8)%2;g.fillStyle='rgba(216,130,255,.35)';g.beginPath();g.arc(sx,y,5,0,Math.PI*2);g.fill();R(g,'#d882ff',sx-2,y-2,5,5);R(g,'#f4d8ff',sx-1,y-1,3,3);R(g,'#ffffff',sx,y,1,1);R(g,'#a850e0',sx+3,y-1+f,2,1)}   // 몽환 무희의 사이킥 구슬
   else if(s.kind==='spit'){const f=Math.floor(s.spin*8)%2;R(g,'#7cc87c',sx-2,y-1,5,3);R(g,'#bff0a8',sx-1,y-1,2,1);R(g,'#4f9a50',sx-2,y+1+f,4,1);R(g,'#7cc87c',sx+3,y+f,1,1)}   // 구불뱀의 독침
+  else if(s.kind==='orb'){   // 광역 적의 포탄: 색깔 구슬 (s.col)
+    const f=Math.floor(s.spin*8)%2;g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(sx,y,5.5,0,Math.PI*2);g.fill();
+    R(g,s.col||'#ff8ad8',sx-3,y-3,7,7);R(g,s.col||'#ff8ad8',sx-4,y-2,9,5);R(g,'#ffffff',sx-2,y-2,2,2);R(g,'rgba(20,38,44,.45)',sx-1+f,y+2,3,1)}
   else if(s.kind==='yawn'){const f=Math.floor(s.spin*8)%2;R(g,'rgba(180,150,230,.5)',sx-3,y-3,6,6);R(g,'#c6a8e8',sx-2,y-2,4,4);R(g,'#8a63b8',sx-1+f,y-1,2,2)}
 }

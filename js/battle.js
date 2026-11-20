@@ -132,7 +132,7 @@ function healEnt(e,amount){
 const UNIT_SHOT={slipper:'arrow',icepack:'snow',squirrel:'note'};
 function shoot(side,x,dir,dmgv,kind,o={}){
   G.B.shots.push({side,x,vx:dir*(o.speed||110),dmg:dmgv,kind,aoe:o.aoe||0,pierce:o.pierce||0,hits:[],life:o.life||1.4,spin:0,
-    h:o.h||7,fx:o.fx||null,zone:!!o.zone,bonus:!!o.bonus,soft:!!o.soft,kb:o.kb||0});
+    h:o.h||7,fx:o.fx||null,zone:!!o.zone,bonus:!!o.bonus,soft:!!o.soft,kb:o.kb||0,col:o.col,vfx:o.vfx});
 }
 /* 범위 피해. o = {fx:[종류,지속,초당피해], zone:빛 영역, bonus:둔화 중인 적에게 +40%, soft:약한 폭발} */
 function explode(side,x,r,d,o={}){
@@ -191,9 +191,11 @@ function updateShots(dt){
     }else{
       for(const a of allies()){
         if(a.hp<=0||Math.abs(a.x-s.x)>6)continue;
-        dmg(a,s.dmg,-1,{kb:30});s.dead=true;break;
+        if(s.aoe)explode('e',s.x,s.aoe,s.dmg,{vfx:s.vfx||'bomb',kb:40});   // 광역 적의 포탄: 터지면서 주변 아군 모두에게 피해
+        else dmg(a,s.dmg,-1,{kb:30});
+        s.dead=true;break;
       }
-      if(!s.dead&&s.x<=BED_X){hurtBed(s.dmg);s.dead=true}
+      if(!s.dead&&s.x<=BED_X){if(s.aoe)explode('e',s.x,s.aoe,s.dmg,{vfx:s.vfx||'bomb',kb:40});hurtBed(s.dmg);s.dead=true}
     }
     if(s.life<=0)s.dead=true;
   }
@@ -206,13 +208,15 @@ const poolFor=info=>(ROUND_POOLS[info.w]&&ROUND_POOLS[info.w][info.r])||(info.w=
 function enemyTier(id){const D=ENEMY_BY_ID[id],p=Math.sqrt(D.hp*D.atk);return p<20?0:p<34?1:2}
 function progress(){const B=G.B;return clamp(B.t/(B.info.boss?150:170),0,1)+(B.wave&&B.wave.active>0?0.15:0)}
 function pickEnemy(info){
-  const B=G.B,p0=progress(),pool=poolFor(info).filter(p=>(!p.max||(B.spawned[p.id]||0)<p.max)&&(!p.gap||B.t-(B.lastSp[p.id]===undefined?-999:B.lastSp[p.id])>=p.gap));
+  const B=G.B,p0=progress();
+  let pool=poolFor(info).filter(p=>(!p.max||(B.spawned[p.id]||0)<p.max)&&(!p.gap||B.t-(B.lastSp[p.id]===undefined?-999:B.lastSp[p.id])>=p.gap));
+  if(!B.firstSpawned){const melee=pool.filter(p=>ENEMY_BY_ID[p.id].rtype==='근접');if(melee.length)pool=melee}   // 라운드에서 맨 처음 스폰되는 적은 반드시 '근접' 태그
   if(!pool.length)return null;
   const mul=[1.7-1.1*p0,0.75+0.5*p0,0.12+1.9*p0],wt=pool.map(p=>p.w*mul[enemyTier(p.id)]),tot=wt.reduce((a,c)=>a+c,0);
   let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=wt[i];if(v<=0)return pool[i]}return pool[0];
 }
 function spawnFromPool(p){
-  const B=G.B;
+  const B=G.B;B.firstSpawned=true;
   for(let i=0;i<(p.group||1);i++)spawnEnemy(p.id,i*10);   // 멍덩이처럼 무리로 나오는 적
   B.spawned[p.id]=(B.spawned[p.id]||0)+1;B.lastSp[p.id]=B.t;
 }
@@ -479,7 +483,7 @@ function updateEnemies(dt){
       if(e.cdT<=0){
         e.cdT=e.int;e.atkT=0.2;
         const A=e.first?(e.first=false,atk*(D.ambush?D.ambush.mul:1)):atk;
-        if(e.range>20&&!(D.melee&&tgt&&Math.abs(tgt.x-e.x)<=D.melee.range))shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,A,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:1.4});   // 구불뱀은 입에서 발사
+        if(e.range>20&&!(D.melee&&tgt&&Math.abs(tgt.x-e.x)<=D.melee.range))shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,A,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:(D.aoe?2.2:1.4),aoe:D.aoe?D.aoe.r:0,col:D.aoe&&D.aoe.col,vfx:D.aoe&&D.aoe.vfx});   // 구불뱀은 입에서 발사
         else tgt?dmg(tgt,A,-1,{kb:40,big:e.first===false&&!!D.ambush}):hurtBed(A);
         if(D.double)e.dblT=0.25;
       }
