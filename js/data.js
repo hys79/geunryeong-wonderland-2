@@ -259,9 +259,9 @@ const r5=v=>v<10?Math.max(1,Math.round(v)):Math.round(v/5)*5;   // 적 체력·�
 function bakeEnemies(){
   for(const e of ENEMIES){
     if(!e.impl)continue;
-    if(e.rawHp==null){e.rawHp=e.hp;e.rawAtk=e.atk}
+    if(e.rawHp==null){e.rawHp=e.hp;e.rawAtk=e.atk;e.rawSpd=e.spd}
     const w=e.kind==='generic'?1:e.world;
-    e.hp=r5(e.rawHp*CFG.WORLD_HP[w]);e.atk=r5(e.rawAtk*CFG.WORLD_ATK[w]);
+    e.hp=r5(e.rawHp*CFG.WORLD_HP[w]);e.atk=r5(e.rawAtk*CFG.WORLD_ATK[w]);e.spd=Math.round(e.rawSpd*CFG.ENEMY_SPEED*10)/10;   // 이동 속도는 맵 길이에 맞춰 줄임
   }
 }
 bakeEnemies();
