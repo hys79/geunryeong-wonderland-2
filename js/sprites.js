@@ -554,7 +554,6 @@ ENEMY_SPRITE.hedge=function(g,x,gy,t,atk){   // 고슴도치 포수: 등에 도�
   R(g,'#3a3f48',x+2,gy-15,4,3);                                                           // 등 위 포대(받침)
   R(g,'#5a5f6b',x-11+l,gy-17,15,4);R(g,'#7a808c',x-10+l,gy-17,13,1);R(g,'#3a3f48',x-6+l,gy-14,1,1);   // 포신: 앞(왼쪽)을 향함
   R(g,'#3a3f48',x-13+l,gy-18,3,6);R(g,'#1f2228',x-13+l,gy-16,1,2);                         // 포구
-  R(g,'#c98a52',x-4+l,gy-20,3,3);R(g,'#8a5a2c',x-4+l,gy-21,3,1);                           // 장전용 도토리 (포신 위)
   if(atk){R(g,'#ffd24a',x-16+l,gy-17,2,3);R(g,'#fff1b8',x-17+l,gy-16,1,1)}                  // 발사 불꽃
 };
 ENEMY_SPRITE.sandmage=function(g,x,gy,t,atk){   // 모래폭풍 마법사: 모래빛 후드 로브 + 모래 구슬 지팡이

@@ -54,7 +54,7 @@ function drawTitle(){
   const prog=totalCleared()>0;
   button(370,478,220,46,prog?'이어하기':'시작하기',()=>{G.state='levels';if(!worldUnlocked(G.selWorld))G.selWorld=0},{style:'primary',size:19});
   button(320,532,100,36,'업그레이드',openShop,{style:'secondary',size:14});
-  button(430,532,100,36,'도감',()=>{G.state='codex'},{style:'secondary',size:15});
+  button(430,532,100,36,'도감',()=>{G.state='codex';codexFront()},{style:'secondary',size:15});
   button(540,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
   coinPill(16,12,140);
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
@@ -321,15 +321,16 @@ function codexRows(tab){
   const lens=[ENEMIES.filter(e=>e.kind==='generic').length,cnt(1),cnt(2),cnt(3),cnt(4),cnt(5),cnt(6)];   // 칸 수는 적 데이터에서 계산 (월드 2는 모래 병사 포함 5칸)
   let start=0;return lens.map((len,i)=>{const r={label:names[i],sub:subs[i],start,len};start+=len;return r});
 }
+function codexFront(){G.codexInfo=false;G.cfT=null}   // 도감 카드를 앞면으로 (항목·탭을 바꾸거나 도감에 들어올 때)
 function codexMoveRow(dir){   // ↑↓: 같은 칸 번호의 윗줄/아랫줄로
   const rows=codexRows(G.codexTab),s=G.codexSel,cur=s[G.codexTab];
   const ri=rows.findIndex(r=>cur>=r.start&&cur<r.start+r.len),nr=rows[ri+dir];
   if(!nr)return;
-  s[G.codexTab]=nr.start+Math.min(cur-rows[ri].start,nr.len-1);sfx.click();
+  s[G.codexTab]=nr.start+Math.min(cur-rows[ri].start,nr.len-1);codexFront();sfx.click();
 }
 function codexMove(d){
   const n=codexEntries(G.codexTab).length,s=G.codexSel;
-  s[G.codexTab]=clamp(s[G.codexTab]+d,0,n-1);sfx.click();
+  s[G.codexTab]=clamp(s[G.codexTab]+d,0,n-1);codexFront();sfx.click();
 }
 function drawCodex(){
   menuBg(G.time);
@@ -337,7 +338,7 @@ function drawCodex(){
   R(mg,C.amber,462,66,36,4);
   coinPill(16,12,130);
   button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
-  ['꿈 친구들','적'].forEach((n,i)=>button(300+i*190,84,170,34,n,()=>{G.codexTab=i;sfx.click()},{style:G.codexTab===i?'primary':'secondary',size:16}));
+  ['꿈 친구들','적'].forEach((n,i)=>button(300+i*190,84,170,34,n,()=>{G.codexTab=i;codexFront();sfx.click()},{style:G.codexTab===i?'primary':'secondary',size:16}));
   const tab=G.codexTab,list=codexEntries(tab),sel=G.codexSel[tab]=clamp(G.codexSel[tab],0,list.length-1),cur=list[sel];
   const found=list.filter(e=>e.known).length;
   txt(`발견 ${found} / ${list.length}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
@@ -345,7 +346,7 @@ function drawCodex(){
   const enemy=tab===1,ts=enemy?52:72,pitch=enemy?57:80,gx=enemy?106:24,gy=enemy?126:130;
   const tile=(en,i,x,y)=>{
     const on=i===sel;
-    button(x,y,ts,ts,'',()=>{G.codexSel[tab]=i;sfx.click()},{style:on?'primary':(en.known?'card':'soft'),
+    button(x,y,ts,ts,'',()=>{G.codexSel[tab]=i;codexFront();sfx.click()},{style:on?'primary':(en.known?'card':'soft'),
       draw:(bx,by,bw,bh)=>{
         if(!en.known){txt('?',bx+bw/2,by+bh/2+1,enemy?24:30,C.sub,'center','','normal');return}
         const cs=codexSprite(en,G.time*0.8);

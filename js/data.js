@@ -91,7 +91,7 @@ const ENEMIES=[
    desc:'둥근 기본 강아지 적. 3마리씩 몰려오고 저체력이지만 아주 빠르다.',callout:'어? 저건 근령이가 자주 하던 그 게임에 나오던 애랑 비슷하게 생겼잖아?'},
   {id:'snake', name:'구불뱀',      kind:'world',world:1,impl:true,hp:46,atk:9,range:70,spd:12,int:2.2,rtype:'원거리',shot:'spit',
    desc:'목이 길어서 멀리서 독침을 뱉는 뱀. 사거리는 길지만 공격이 느리다.',callout:'저 뱀... 목이 엄청 길어! 멀리서도 물겠는데?'},
-  {id:'hedge', name:'고슴도치 포수',kind:'world',world:1,impl:true,hp:40,atk:9,range:66,spd:11,int:2.8,rtype:'원거리',shot:'orb',shotSpeed:60,aoe:{r:20,col:'#c98a52',vfx:'bomb'},
+  {id:'hedge', name:'고슴도치 포수',kind:'world',world:1,impl:true,hp:40,atk:9,range:66,spd:11,int:2.8,rtype:'원거리',shot:'orb',shotSpeed:60,shotX:15,shotH:16,aoe:{r:20,col:'#c98a52',vfx:'bomb'},
    desc:'등에 도토리 대포를 짊어진 고슴도치. 느리지만 한 발이 주변까지 함께 터뜨린다.',callout:'등에 도토리 대포를 멨어! 아군이 뭉쳐 있으면 위험해!'},
   {id:'hippo', name:'뚱하마',      kind:'elite',world:1,impl:true,hp:600,atk:14,range:14,spd:8,int:1.7,rtype:'근접',kbResist:0.5,
    slam:{every:12,range:30,stun:1.2,mul:1.4},
