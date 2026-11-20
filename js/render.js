@@ -298,6 +298,17 @@ function drawBattleWorld(){
       wg.globalAlpha=a*0.45;wg.fillStyle=p.col;wg.beginPath();wg.ellipse(x,gy+4,rr,Math.max(4,rr*0.16),0,0,Math.PI*2);wg.fill();
       wg.globalAlpha=Math.min(1,a*1.4);wg.strokeStyle='#ffffff';wg.lineWidth=2;wg.beginPath();wg.ellipse(x,gy+4,rr,Math.max(4,rr*0.16),0,0,Math.PI*2);wg.stroke();wg.restore();continue;
     }
+    if(p.rays){   // 폭죽: 중심에서 사방으로 뻗는 불꽃 줄기
+      const t=1-a,len=p.r*(0.3+0.9*t);wg.save();wg.globalAlpha=a;wg.strokeStyle=p.col;wg.lineWidth=1.5;
+      for(let i=0;i<p.n;i++){const an=p.a0+i*Math.PI*2/p.n,c=Math.cos(an),sn=Math.sin(an);wg.beginPath();wg.moveTo(x+c*len*0.45,y+sn*len*0.45);wg.lineTo(x+c*len,y+sn*len);wg.stroke()}
+      wg.restore();continue}
+    if(p.orbit){   // 모래 폭풍: 중심 둘레를 도는 모래알
+      const t=1-a,an=p.a0+t*p.w,rad=p.rad*(0.4+0.8*t);wg.globalAlpha=a;R(wg,p.col,Math.round(x+Math.cos(an)*rad),Math.round(y+Math.sin(an)*rad*0.45),p.sz,p.sz);wg.globalAlpha=1;continue}
+    if(p.quill){   // 가시·쇠 파편: 날아가는 방향으로 뻗은 짧은 선
+      const an=Math.atan2(p.vy,p.vx),c=Math.cos(an),sn=Math.sin(an);wg.save();wg.globalAlpha=a;wg.strokeStyle=p.col;wg.lineWidth=1.5;
+      wg.beginPath();wg.moveTo(x-c*p.len,y-sn*p.len);wg.lineTo(x,y);wg.stroke();R(wg,p.tip,Math.round(x),Math.round(y),1,1);wg.restore();continue}
+    if(p.flake){wg.globalAlpha=a;R(wg,p.col,x-1,y,3,1);R(wg,p.col,x,y-1,1,3);wg.globalAlpha=1;continue}   // 눈꽃
+    if(p.smoke){const t=1-a,sz=p.sz+Math.round(t*p.grow);wg.globalAlpha=a*0.6;R(wg,p.col,x-Math.round(sz/2),y-Math.round(sz/2),sz,sz);wg.globalAlpha=1;continue}   // 연기
     if(p.glow){wg.save();wg.globalAlpha=a;wg.fillStyle=p.col;wg.beginPath();wg.arc(x,y,p.r*(1.2-0.5*a),0,Math.PI*2);wg.fill();wg.restore();continue}
     if(p.ring){   // 폭발: 불덩이가 커지며 사라지고, 흰 충격파 고리가 퍼져 나감
       const t=1-a,rr=p.r*(0.3+0.7*t);

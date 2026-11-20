@@ -138,7 +138,7 @@ function shoot(side,x,dir,dmgv,kind,o={}){
 function explode(side,x,r,d,o={}){
   const B=G.B,foes=side==='a'?B.enemies:allies();
   puff(x,-6,side==='a'?(o.zone?'#fff1a8':'#ffe48a'):'#b9a2e8',o.soft?6:10);
-  if(!o.soft)boomFx(x,r,o.vfx==='bomb'?'bomb':'star');
+  if(!o.soft)boomFx(x,r,BOOM_KINDS.includes(o.vfx)?o.vfx:'star');   // 적마다 어울리는 폭발 연출 (없으면 별빛)
   else if(o.kind==='note_r'||o.kind==='note_p'){B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.25,max:0.25,ring:true,r:r*1.4,col:o.kind==='note_p'?'rgba(190,130,240,.7)':'rgba(240,110,100,.7)',core:'#fff'})}
   else if(o.fx&&o.fx[0]==='slow'){   // 아이스팩 마법사: 작은 얼음 폭발
     B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.28,max:0.28,ring:true,r:r*1.5,col:'rgba(150,215,255,.7)',core:'#eaf6ff'});
@@ -155,8 +155,56 @@ function explode(side,x,r,d,o={}){
   if(side==='a'&&x>=bulbFront()-r)hurtIce(d*(o.ice||0.6));   // 얼음에도 피해 (폭탄은 전부)
 }
 /* 폭발 이펙트: 충격파 고리 + 불덩이(또는 별빛) + 사방으로 튀는 불꽃. 폭탄 = 주황 불덩이, 별 = 금빛 별 */
+/* 광역 적 6종 전용 폭발 연출: 폭죽 요정(폭죽) · 고슴도치 포수(가시) · 모래폭풍 마법사(모래 폭풍) · 눈덩이 투석기(눈 파편) · 폭죽 광대(색종이) · 고철 박격포(파편·연기) */
+const BOOM_KINDS=['bomb','firework','spike','sandstorm','snow','confetti','scrap'];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const BOOM_FX={
+  firework(x,r){   // 분홍·노랑 폭죽: 사방으로 뻗는 불꽃 줄기 + 반짝이
+    const B=G.B;
+    B.parts.push({x,y:-9,vx:0,vy:0,g:0,life:0.55,max:0.55,rays:true,n:10,a0:0,r:r*1.4,col:'#ff8ad8'});
+    B.parts.push({x,y:-9,vx:0,vy:0,g:0,life:0.42,max:0.42,rays:true,n:10,a0:Math.PI/10,r:r*0.95,col:'#fff1b8'});
+    B.parts.push({x,y:-9,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.2,col:'rgba(255,138,216,.45)'});
+    for(let i=0;i<16;i++){const a=rnd(0,Math.PI*2),sp=rnd(30,90);B.parts.push({x,y:-9,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.8-10,g:70,life:rnd(0.45,0.9),max:0.9,col:pick(['#ff8ad8','#fff1b8','#ffffff','#ffb0ea']),sz:i%4===0?2:1})}
+  },
+  spike(x,r){   // 가시 도토리: 갈색 흙먼지 + 사방으로 박히는 가시
+    const B=G.B;
+    B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.1,col:'rgba(150,100,60,.5)'});
+    B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.3,max:0.3,ring:true,r:r*0.9,col:'#c98a52',core:'#f0d9b0'});
+    for(let i=0;i<12;i++){const a=rnd(-Math.PI,0)+(i%2?0.2:-0.2),sp=rnd(60,130);B.parts.push({x,y:-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:150,life:rnd(0.5,0.85),max:0.85,quill:true,len:4,col:'#3a2414',tip:'#e0b070'})}
+    for(let i=0;i<10;i++)B.parts.push({x:x+rnd(-r*0.5,r*0.5),y:-3,vx:rnd(-40,40),vy:rnd(-35,-10),g:80,life:rnd(0.4,0.8),max:0.8,col:pick(['#b98248','#8a5c34','#6a4428']),sz:2});
+  },
+  sandstorm(x,r){   // 모래 폭풍: 바닥을 훑는 모래 고리 + 빙글빙글 도는 모래알
+    const B=G.B;
+    B.parts.push({x,y:-2,vx:0,vy:0,g:0,life:0.6,max:0.6,wave:true,r:r*1.7,col:'#e8c878'});
+    B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.35,max:0.35,glow:true,r:r*1.1,col:'rgba(232,200,120,.5)'});
+    for(let i=0;i<22;i++)B.parts.push({x,y:-3-Math.random()*8,vx:0,vy:rnd(-14,-4),g:0,life:rnd(0.5,0.85),max:0.85,orbit:true,a0:rnd(0,Math.PI*2),w:(i%2?1:-1)*rnd(5,9),rad:r*rnd(0.5,1.2),col:pick(['#e8c878','#f0d080','#c9a850','#fff1b8']),sz:i%3===0?2:1});
+  },
+  snow(x,r){   // 눈덩이: 하얀 눈 파편이 튀고 눈꽃이 흩날림
+    const B=G.B;
+    B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.2,col:'rgba(190,235,255,.5)'});
+    B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.35,max:0.35,ring:true,r:r*0.95,col:'#eaf6ff',core:'#ffffff'});
+    for(let i=0;i<12;i++){const a=rnd(-Math.PI,0),sp=rnd(40,100);B.parts.push({x,y:-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-10,g:100,life:rnd(0.6,1.0),max:1.0,flake:true,col:pick(['#ffffff','#eaf6ff','#bfe9ff'])})}
+    for(let i=0;i<10;i++){const a=rnd(-Math.PI,0),sp=rnd(30,90);B.parts.push({x,y:-5,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:160,life:rnd(0.35,0.65),max:0.65,col:pick(['#9fd8ff','#ffffff']),sz:2})}
+  },
+  confetti(x,r){   // 색종이 폭죽: 알록달록 색종이가 팡 터져 흩날림
+    const B=G.B;
+    B.parts.push({x,y:-9,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.1,col:'rgba(255,106,208,.4)'});
+    B.parts.push({x,y:-9,vx:0,vy:0,g:0,life:0.5,max:0.5,starburst:true,r:r*0.8});
+    for(let i=0;i<28;i++){const a=rnd(0,Math.PI*2),sp=rnd(40,110);B.parts.push({x,y:-9,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-25,g:100,life:rnd(0.7,1.3),max:1.3,col:pick(['#ff6ad0','#6ad0ff','#f7d85a','#7cf09a','#ff7a3a','#fbf8f3']),sz:i%3?1:2})}
+  },
+  scrap(x,r){   // 고철 포탄: 주황 불덩이 + 어두운 연기 + 튀는 쇠 파편
+    const B=G.B;
+    B.parts.push({x,y:-8,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:r*1.15,col:'#ff9a3a',core:'#ffe27a'});
+    B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.5,col:'rgba(255,150,60,.55)'});
+    for(let i=0;i<7;i++)B.parts.push({x:x+rnd(-r*0.5,r*0.5),y:-8,vx:rnd(-10,10),vy:rnd(-30,-14),g:0,life:rnd(0.8,1.2),max:1.2,smoke:true,sz:3,grow:6,col:i%2?'#4a505c':'#2b2f38'});
+    for(let i=0;i<9;i++){const a=rnd(-Math.PI,0),sp=rnd(70,140);B.parts.push({x,y:-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:170,life:rnd(0.5,0.9),max:0.9,quill:true,len:3,col:'#8a909c',tip:'#e8eef5'})}
+    for(let i=0;i<14;i++){const a=rnd(0,Math.PI*2),sp=rnd(40,110);B.parts.push({x,y:-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7-20,g:120,life:rnd(0.35,0.7),max:0.7,col:pick(['#ff7a2a','#ffcf4a','#fff1b8']),sz:i%3===0?2:1})}
+  },
+};
 function boomFx(x,r,kind){
-  const B=G.B,bomb=kind==='bomb';
+  const B=G.B;
+  if(BOOM_FX[kind]){BOOM_FX[kind](x,r);B.shake=Math.max(B.shake,2.6);return}
+  const bomb=kind==='bomb';
   B.parts.push({x,y:-8,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:r*1.15,col:bomb?'#ff9a3a':'#ffe48a',core:bomb?'#ffe27a':'#fff6c8'});
   B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.5,col:bomb?'rgba(255,170,70,.55)':'rgba(255,240,170,.5)'});
   if(!bomb)B.parts.push({x,y:-8,vx:0,vy:0,g:0,life:0.5,max:0.5,starburst:true,r:r*0.95});
