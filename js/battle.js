@@ -295,10 +295,11 @@ function updateNm(dt){
 const SHOCK=CFG.SHOCK;
 function doShockwave(x){
   const B=G.B;
-  for(const u of B.units)if(u.hp>0){dmg(u,u.max*SHOCK.pct,-1,{kb:1,big:true});applyFx(u,'stun',SHOCK.stun)}
+  for(const u of B.units)if(u.hp>0){dmg(u,u.max*SHOCK.pct,-1,{kb:SHOCK.kb,big:true});applyFx(u,'stun',SHOCK.stun)}
+  if(B.berry.hp>0){B.berry.kbv=(B.berry.kbv||0)-SHOCK.kb;B.berry.hurt=0.12;B.berry.atk=null}   // 베리는 피해·기절 없이 넉백만
   B.parts.push({x,y:-2,vx:0,vy:0,g:0,life:0.9,max:0.9,wave:true,r:CFG.LANE_LEN*0.8,col:'#ffe9a8'});
   B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:26,col:'#ff9a4a',core:'#fff1b8'});
-  B.banner={text:'충격파!',sub:'베리를 뺀 아군이 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.crack();sfx.smack();
+  B.banner={text:'충격파!',sub:'아군이 밀려나고, 베리 외 아군은 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.crack();sfx.smack();
 }
 function updateShock(dt){
   const B=G.B,info=B.info;
