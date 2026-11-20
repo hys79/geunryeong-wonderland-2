@@ -336,10 +336,9 @@ function drawBattleHUD(){
   thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
   drawMinimap(340,46,280,6);
   if(B.camFree)button(395,68,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
-  {const tr=timeReward(B.info,B.t),mm=Math.floor(B.t/60),ss=Math.floor(B.t%60);   // 경과 시간 + 시간 보상 남은 비율
-    glass(652,12,136,34);txt('⏱',664,27,13,C.sub,'left','','normal');txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,686,26,16,C.cream,'left','');
-    mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(664,35,112,5);mg.fillStyle=tr.pct>0.66?C.mint:tr.pct>0.33?C.amber:'#e8504a';mg.fillRect(664,35,Math.round(112*tr.pct),5);
-    txt(`보상 ${Math.round(tr.pct*100)}%`,776,26,11,C.sub,'right','','normal')}
+  {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간
+    glass(16,12,96,34);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,29,17,C.cream,'center','');
+    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,64,58,11,B.t<=par?C.cream:C.sub,'center','','normal')}
   glass(796,12,100,34);coinIcon(814,29,7);txt(String(B.earned),832,30,16,C.cream,'left','');   // 이번 라운드 처치 보상
   glass(16,430,330,34);  // 꿈 에너지
   txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
@@ -361,7 +360,7 @@ function drawBattleHUD(){
 }
 /* 악몽의 가호 상태 표시 (왼쪽 위): 다음 발동까지 / 발동 중 남은 시간. 발동 2초 전에는 경고 */
 function drawNmHud(B){
-  const n=B.nm,x=16,y=56,w=214,h=34,act=n.active>0;
+  const n=B.nm,x=16,y=74,w=214,h=34,act=n.active>0;
   glass(x,y,w,h);
   const warn=n.warn&&Math.floor(B.t*6)%2===0;
   txt('악몽의 가호',x+10,y+11,12,warn?'#ff9a8a':'#d9c9ff','left','','normal');

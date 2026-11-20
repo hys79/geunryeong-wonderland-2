@@ -249,15 +249,13 @@ function drawResult(){
   txt(win?'전구 점등!':'다시 도전해 보자',480,86,44,win?C.amber:C.cream,'center',C.deep);
   txt(r.info.w===0?W.name:`${W.name}  ${r.info.name}`,480,130,17,SUBTXT,'center',SUBSTROKE,'normal');
   if(win){
-    const sf=r.starFlags||[true,false,false],lab=['클리어','근령이 체력 100%',`${Math.floor(parTime(r.info)/60)}:${String(parTime(r.info)%60).padStart(2,'0')} 이내`];
-    for(let i=0;i<3;i++){const x=350+i*130;txt('★',x,186,50,sf[i]?'#f2c14e':'#3b4a52','center',C.deep);mg.globalAlpha=sf[i]?1:0.55;txt(lab[i],x,224,13,SUBTXT,'center',SUBSTROKE,'normal');mg.globalAlpha=1}
+    for(let i=0;i<3;i++)txt('★',414+i*66,186,50,i<r.stars?'#f2c14e':'#3b4a52','center',C.deep);   // 조건을 달성한 개수만큼 별
   }
   // 꿈조각 획득 내역 (처치 / 클리어 / 보스 / 첫 클리어 따로)
-  const rows=r.rewards.filter(x=>x.val>0||x.always),rh=24,ph=rows.length*rh+66+(win&&r.timeTip?16:0),py=win?252:170,px=310,pw=340;
+  const rows=r.rewards.filter(x=>x.val>0||x.always),rh=24,ph=rows.length*rh+66,py=win?252:170,px=310,pw=340;
   glass(px,py,pw,ph);
   txt('획득한 꿈조각',px+16,py+17,13,C.amber,'left','','normal');
   rows.forEach((x,i)=>{const y=py+40+i*rh;txt(x.label,px+16,y,15,'#cfe3df','left','','normal');coinIcon(px+pw-70,y,6);txt(`+ ${x.val}`,px+pw-16,y,15,x.val>0?C.cream:C.sub,'right','','normal')});
-  if(win&&r.timeTip)txt(r.timeTip,px+pw/2,py+40+rows.length*rh,11,C.sub,'center','','normal');
   const ty=py+ph-16;R(mg,C.glassLine,px+12,ty-17,pw-24,1);
   txt('합계',px+16,ty+2,16,C.cream,'left','');coinIcon(px+pw-82,ty+2,8);txt(`+ ${r.coins}`,px+pw-16,ty+2,19,C.amber,'right','');
   const hasNext=win&&(r.info.r<W.rounds-1||r.info.w<WORLDS.length-1);
