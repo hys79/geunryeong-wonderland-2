@@ -49,11 +49,11 @@ function puff(x,y,col,n=6,btn=false){
 }
 function hitSfx(big){const B=G.B;if(B.t-B.sfxT>0.07){B.sfxT=B.t;big?sfx.smack():sfx.hit()}}
 /* 피격: 깜빡임 + 넉백 + 불꽃/타격 이펙트 + 데미지 숫자 + (강타) 화면 흔들림/히트스톱.  dir = 맞은 쪽이 밀려나는 방향(+1 오른쪽 / -1 왼쪽) */
-function hitFx(x,dir,d,col,big,y=-9){
+function hitFx(x,dir,d,col,big,y=-9,nonum=false){
   const B=G.B;
   B.parts.push({x,y,vx:0,vy:0,g:0,life:big?0.2:0.14,max:big?0.2:0.14,burst:true,big});
   for(let i=0;i<(big?7:4);i++)B.parts.push({x,y,vx:dir*(30+Math.random()*60)+(Math.random()-.5)*30,vy:-15-Math.random()*40,g:160,life:0.25+Math.random()*0.2,max:0.45,col:i%2?'#fff':'#ffe27a',sz:1+(big?1:0)});
-  B.parts.push({x:x+(Math.random()-.5)*6,y:y-6,vx:dir*8,vy:-30,g:50,life:0.75,max:0.75,num:Math.max(1,Math.round(d)),col,big});
+  if(!nonum)B.parts.push({x:x+(Math.random()-.5)*6,y:y-6,vx:dir*8,vy:-30,g:50,life:0.75,max:0.75,num:Math.max(1,Math.round(d)),col,big});
 }
 function dmg(ent,d,dir=0,o={}){
   const B=G.B,big=!!o.big;
@@ -68,7 +68,7 @@ function dmg(ent,d,dir=0,o={}){
   }
   ent.hp-=d;ent.hurt=0.16;ent.kbv=(ent.kbv||0)+dir*(ent.side==='a'?Math.max(o.kb||0,CFG.ALLY_KB):(o.kb||45))*(1-(ent.kbResist||0));   // 아군은 어떤 피해를 받아도 최소한 약한 넉백(CFG.ALLY_KB)을 받음
   hitSfx(big);
-  hitFx(ent.x,dir||1,d,ent.side==='e'?(big?'#ffd24a':'#fff6d0'):'#ff7a70',big);
+  hitFx(ent.x,dir||1,d,ent.side==='e'?(big?'#ffd24a':'#fff6d0'):'#ff7a70',big,-9,!!o.nonum);
   if(o.shake)B.shake=Math.max(B.shake,o.shake);
   if(o.stop)B.freeze=Math.max(B.freeze,o.stop);
   if(ent===B.berry){B.red=0.3;B.shake=Math.max(B.shake,2.2)}
@@ -601,8 +601,11 @@ function useSkill(wx){
   sfx.start();return true;
 }
 function skillHit(b){
-  const B=G.B,R=stat.skillRadius(),d=stat.skillDmg();
-  for(const e of B.enemies)if(e.hp>0&&!(e.protect>0)&&Math.abs(e.x-b.x)<=R)dmg(e,d,e.x>=b.x?1:-1,{kb:30});
+  const B=G.B,R=stat.skillRadius(),d=stat.skillHit(),acc=b.sk.acc||(b.sk.acc=new Map());
+  for(const e of B.enemies)if(e.hp>0&&!(e.protect>0)&&Math.abs(e.x-b.x)<=R){
+    dmg(e,d,e.x>=b.x?1:-1,{kb:30,nonum:true});   // 타격마다 숫자를 띄우지 않고 총 피해를 모아서 마지막에 표시
+    const a=acc.get(e)||{tot:0,x:e.x};a.tot+=d;a.x=e.x;acc.set(e,a);
+  }
   B.parts.push({x:b.x,y:-6,vx:0,vy:0,g:0,life:0.28,max:0.28,wave:true,r:R*1.1,col:'#ffffff'});   // 타격 파동
   B.shake=Math.max(B.shake,0.7);
 }
@@ -611,8 +614,12 @@ function updateSkill(dt){
   if(s.phase==='spin'){
     s.t+=dt;b.moving=false;s.tick-=dt;
     const iv=S.spinT/S.ticks;
-    while(s.tick<=0){s.tick+=iv;skillHit(b)}
-    if(s.t>=S.spinT)s.phase='back';
+    while(s.tick<=0&&(s.n||0)<S.ticks){s.tick+=iv;s.n=(s.n||0)+1;skillHit(b)}   // 정확히 ticks 번만 타격
+    if(s.t>=S.spinT){
+      s.phase='back';
+      if(s.acc)for(const [e,a] of s.acc)B.parts.push({x:a.x+(Math.random()-.5)*6,y:-18,vx:0,vy:-26,g:30,life:1.0,max:1.0,num:Math.round(a.tot),col:'#fff6d0',big:true});   // 총 피해
+      s.acc=null;
+    }
     return;
   }
   const goal=s.phase==='dash'?s.tx:s.ox,d=goal-b.x,step=S.dashSpd*dt;
