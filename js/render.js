@@ -180,7 +180,7 @@ function statusMarks(g,x,gy,e,t,top){
   }
   if(hasFx(e,'burn'))for(let i=0;i<4;i++){const ph=(t*7+i*1.7)%1;R(g,i%2?'#ffcf4a':'#ff7a2a',x-5+i*3,gy-5-Math.floor(ph*10),2,2)}
   if(hasFx(e,'stun'))for(let i=0;i<3;i++){const a=t*6+i*2.1,sx=Math.round(x+Math.cos(a)*6),sy=Math.round(top+Math.sin(a)*2);R(g,'#ffe27a',sx-1,sy,3,1);R(g,'#ffe27a',sx,sy-1,1,3)}
-  const BB=G.B;if(e.side==='e'&&BB&&BB.nm&&BB.nm.active>0&&BB.nm.rule.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
+  const BB=G.B,ar=BB&&nmRule();if(e.side==='e'&&ar&&ar.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
   if(e.haste>0){R(g,'#f7d85a',x+4,top-2,2,2);R(g,'#f7d85a',x+3,top,2,1);R(g,'#fff1b8',x+4,top+1,2,2)}
 }
 function hpBar(g,x,gy,hp,max,col,top=20){
@@ -233,6 +233,18 @@ function drawBattleWorld(){
     bfg.globalCompositeOperation='source-atop';bfg.fillStyle='rgba(255,255,255,.7)';bfg.fillRect(0,0,56,64);bfg.globalCompositeOperation='source-over';
     wg.drawImage(bfc,bulbFront()-cx-12,gy-54);
   }
+  for(const z of B.lava){   // 용암 웅덩이
+    const zx=Math.round(z.x-cx),fl=0.5+0.5*Math.sin(B.t*10+z.x),a=Math.min(1,z.t/0.8);
+    wg.fillStyle=`rgba(255,${100+Math.round(fl*70)},30,${(0.5*a).toFixed(2)})`;wg.beginPath();wg.ellipse(zx,gy+3,z.r,Math.max(4,z.r*0.28),0,0,Math.PI*2);wg.fill();
+    wg.fillStyle=`rgba(255,220,90,${(0.55*a).toFixed(2)})`;wg.beginPath();wg.ellipse(zx,gy+3,z.r*0.5,Math.max(2,z.r*0.12),0,0,Math.PI*2);wg.fill();
+    for(let i=0;i<3;i++){const ph=(B.t*0.8+i*0.33+z.x*0.1)%1;R(wg,`rgba(255,200,80,${(1-ph).toFixed(2)})`,zx-z.r*0.5+i*z.r*0.5,gy+1-Math.floor(ph*10),1,1)}
+  }
+  for(const m of B.marks){   // 폭탄 표식: 점점 선명해지는 붉은 경고 원 + 떨어지는 폭탄
+    const mx=Math.round(m.x-cx),p=1-m.t/m.max;
+    wg.fillStyle=`rgba(255,70,50,${(0.18+0.3*p).toFixed(2)})`;wg.beginPath();wg.ellipse(mx,gy+3,m.r,Math.max(4,m.r*0.3),0,0,Math.PI*2);wg.fill();
+    wg.strokeStyle=`rgba(255,120,90,${(0.5+0.4*Math.floor(B.t*10)%2*0.5).toFixed(2)})`;wg.lineWidth=1;wg.beginPath();wg.ellipse(mx,gy+3,m.r*p,Math.max(2,m.r*0.3*p),0,0,Math.PI*2);wg.stroke();
+    const by=Math.round(gy-40*(1-p)*(1-p)-4);R(wg,'#2b2a30',mx-2,by-3,5,5);R(wg,'#f2c14e',mx,by-5,1,2);
+  }
   for(const z of B.zones){   // 야광별 Lv4: 지속 피해 빛 영역
     const zx=Math.round(z.x-cx),a=clamp(z.t/2,0,1),pl=0.5+0.5*Math.sin(B.t*8);
     wg.fillStyle=`rgba(255,238,150,${(0.16+0.1*pl)*Math.min(1,a*2)})`;wg.beginPath();wg.ellipse(zx,gy+4,z.r,Math.max(5,z.r*0.24),0,0,Math.PI*2);wg.fill();
@@ -243,8 +255,12 @@ function drawBattleWorld(){
     const gy=BATTLE_GY+(e.yo||0),x=e.x-cx;if(x<-20||x>VW+20)continue;
     const D=ENEMY_BY_ID[e.id],sc=D.scale||1,atkF=e.atkT>0||e.slamT>0;
     if(e.slamT>0&&D.slam)R(wg,`rgba(255,70,50,${Math.floor(B.t*16)%2?0.4:0.22})`,Math.round(x-D.slam.range),gy-1,D.slam.range+4,5);   // 내려찍기 예고 (붉은 경고 구역)
-    if(flashing(e))drawFlash((g,fx,fy)=>drawEnemy(g,e.id,fx,fy,e.ph,atkF,sc),x,gy);
-    else{wg.globalAlpha=e.sp>0?1-e.sp/0.3:1;drawEnemy(wg,e.id,x,gy+Math.round((e.sp||0)/0.3*5),e.ph,atkF,sc);wg.globalAlpha=1}
+    const lp=e.leapT>0?Math.round(Math.sin(Math.PI*(1-e.leapT/0.45))*16):0;   // 솜귀 권사 도약: 포물선
+    CUR_E=e;
+    if(e.leapT>0)R(wg,'rgba(20,38,44,.2)',Math.round(x)-6,gy-1,12,2);
+    if(flashing(e))drawFlash((g,fx,fy)=>drawEnemy(g,e.id,fx,fy-lp,e.ph,atkF,sc,e.dark),x,gy);
+    else{wg.globalAlpha=e.sp>0?1-e.sp/0.3:1;drawEnemy(wg,e.id,x,gy+Math.round((e.sp||0)/0.3*5)-lp,e.ph,atkF,sc,e.dark);wg.globalAlpha=1}
+    CUR_E=null;
     statusMarks(wg,Math.round(x),gy,e,B.t,gy-(D.barY?D.barY-8:(e.id==='pillow'||e.id==='snake'?20:e.id==='hippo'?21:15)));
     if(e.shield>0){   // 신기루 방벽: 푸른 보호막 방울
       const rr=Math.round(10*sc),cy2=gy-Math.round(8*sc);
@@ -265,6 +281,7 @@ function drawBattleWorld(){
   const drawB=(g,x,y)=>{if(b.atk)drawBerryAtkP(g,x,y,b.atk.kind,b.atk.t/b.atk.dur,B.t,b.face,true);else drawBerry(g,x,y,b.face,b.moving,b.ph,null,B.t)};
   if(flashing(b))drawFlash((g,fx,fy)=>drawB(g,fx,fy),bx,gy,4);else drawB(wg,bx,gy+4);
   statusMarks(wg,bx,gy+4,b,B.t,gy-12);
+  for(const l of B.lines){const a=clamp(l.life/l.max,0,1),x1=Math.round(l.x1-cx),x2=Math.round(l.x2-cx);R(wg,`rgba(210,210,225,${a.toFixed(2)})`,Math.min(x1,x2),gy-9,Math.abs(x2-x1),1);R(wg,`rgba(255,255,255,${a.toFixed(2)})`,x2-1,gy-11,2,5)}   // 갈고리 줄
   for(const s of B.shots){const x=Math.round(s.x-cx);if(x>-6&&x<VW+6)drawShot(wg,s,x,gy,t)}
   for(const p of B.parts){
     if(p.num)continue;

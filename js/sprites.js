@@ -415,8 +415,126 @@ function shadowOf(base){
     g.drawImage(shc,Math.round(x)-56,gy-88);
   };
 }
-ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');ENEMY_SPRITE.s3=shadowOf('b3');
-function drawEnemy(g,id,x,gy,t,atk,sc){const f=ENEMY_SPRITE[id];if(f)f(g,Math.round(x),gy,t,atk,sc||1)}
+/* ---------- 월드 4 (몽환의 정글, 마술 극장) · 월드 5 (잿불 폐품장) ---------- */
+let CUR_E=null;   // 지금 그리는 적 (스프라이트가 상태(숨김/경고)를 읽을 때 사용)
+ENEMY_SPRITE.hatbox=function(g,x,gy,t,atk){   // 모자 상자 (마술사의 모자 미믹): 평범한 모자인 척 → 뚜껑이 열리며 이빨이 드러남
+  const e=CUR_E,hid=!!(e&&e.hidden),hop=hid?0:(Math.floor(t*8)%2),open=atk?3:0;
+  R(g,'rgba(20,38,44,.22)',x-8,gy-1,16,2);
+  R(g,'#2a2144',x-9,gy-3-hop,18,2);R(g,'#3a2f5a',x-9,gy-3-hop,18,1);                                                          // 챙
+  R(g,'#3a2f5a',x-6,gy-13-hop,12,10);R(g,'#4c3f74',x-6,gy-13-hop,12,1);R(g,'#2a2144',x+4,gy-12-hop,2,9);                        // 모자 몸통
+  R(g,'#c8382c',x-6,gy-7-hop,12,2);R(g,'#f2c14e',x-1,gy-7-hop,3,2);                                                            // 붉은 띠 + 금 버클
+  R(g,'#3a2f5a',x-5,gy-15-hop,10,2);R(g,'#4c3f74',x-5,gy-15-hop,10,1);                                                         // 윗면
+  if(!hid){
+    R(g,'#fbf8f3',x-5,gy-12-hop,3,3);R(g,'#fbf8f3',x,gy-12-hop,3,3);R(g,'#e0584a',x-4,gy-11-hop,2,2);R(g,'#e0584a',x+1,gy-11-hop,2,2);R(g,'#2b2420',x-4,gy-11-hop,1,1);R(g,'#2b2420',x+1,gy-11-hop,1,1);   // 번쩍 뜬 눈
+    R(g,'#1a1224',x-7,gy-8-hop,10,2+open);R(g,'#e0584a',x-6,gy-7-hop,8,1+open);for(let i=0;i<4;i++)R(g,'#fbf8f3',x-6+i*2,gy-8-hop,1,2);   // 이빨 가득한 입
+    R(g,'#b080e0',x-8,gy-17-hop,2,3);R(g,'#f2c14e',x-9,gy-18-hop,2,1);                                                          // 튀어나온 별 장식
+  }else{R(g,'#2a2144',x-3,gy-11,6,1)}                                                                                           // 평범한 모자 (이음새만)
+};
+ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜귀 권사 (이어롭풍 실루엣): 긴 귀, 솜털 소매, 날렵한 다리
+  const f=Math.floor(t*10)%2,ear=atk?2:0;
+  R(g,'rgba(20,38,44,.2)',x-6,gy-1,13,2);
+  R(g,'#8a6a4a',x-4,gy-6,3,6-f);R(g,'#8a6a4a',x+1,gy-6,3,5+f);R(g,'#e8d8b8',x-5,gy-2,5,2);R(g,'#e8d8b8',x+1,gy-2,5,2);                // 날렵한 다리 + 솜털 발
+  R(g,'#d8b890',x-5,gy-14,10,9);R(g,'#ecd2a8',x-5,gy-14,10,1);R(g,'#b89870',x+3,gy-13,2,7);R(g,'#f4ecd8',x-3,gy-10,5,5);           // 몸 + 배
+  R(g,'#e8d8b8',x-9,gy-13,4,4);R(g,'#f4ecd8',x-10,gy-14,3,3);R(g,'#e8d8b8',x+5,gy-12,4,4);R(g,'#f4ecd8',x+7,gy-13,3,3);           // 솜털 소매
+  R(g,'#d8b890',x-5,gy-20,10,7);R(g,'#ecd2a8',x-5,gy-20,10,1);                                                                  // 머리
+  R(g,'#d8b890',x-5,gy-31+ear,3,11);R(g,'#d8b890',x+1,gy-29-ear,3,9);R(g,'#f0a8b0',x-4,gy-30+ear,1,9);R(g,'#f0a8b0',x+2,gy-28-ear,1,7);   // 길고 쫑긋한 귀
+  R(g,'#e0584a',x-6,gy-17,12,2);R(g,'#c0382a',x+4,gy-17,3,4);                                                                    // 붉은 머리띠
+  R(g,'#2b2420',x-4,gy-18,2,2);R(g,'#2b2420',x,gy-18,2,2);R(g,'#fbf8f3',x-4,gy-18,1,1);R(g,'#f0a8b0',x-2,gy-14,2,1);
+};
+ENEMY_SPRITE.dancer=function(g,x,gy,t,atk){   // 몽환 무희 (가디안풍 실루엣): 보라색 베일과 달 장식, 드레스 같은 몸
+  const hv=Math.round(Math.sin(t*2.4)),arm=atk?-3:0;
+  R(g,'rgba(20,38,44,.18)',x-8,gy-1,16,2);
+  R(g,'#6a3fa0',x-8,gy-12+hv,16,10);R(g,'#8a5ac8',x-7,gy-12+hv,14,1);R(g,'#4a2a7a',x-8,gy-3+hv,16,1);R(g,'#4a2a7a',x+5,gy-11+hv,3,8);   // 퍼지는 드레스
+  for(let i=0;i<4;i++)R(g,'#b890f0',x-7+i*4,gy-3+hv,2,2);                                                                       // 드레스 끝자락
+  R(g,'#f4ecff',x-4,gy-17+hv,8,6);R(g,'#ffffff',x-4,gy-17+hv,8,1);R(g,'#d8c8f0',x-4,gy-12+hv,8,1);                                // 몸통 (하얀 가슴)
+  R(g,'#f4ecff',x-5,gy-24+hv,10,7);R(g,'#ffffff',x-5,gy-24+hv,10,1);R(g,'#d8c8f0',x+3,gy-23+hv,2,5);                              // 머리
+  R(g,'#e84a8a',x-3,gy-21+hv,2,2);R(g,'#e84a8a',x+1,gy-21+hv,2,2);R(g,'#2b2420',x-3,gy-21+hv,1,1);R(g,'#2b2420',x+1,gy-21+hv,1,1);   // 눈
+  R(g,'#8a5ac8',x-6,gy-20+hv,12,3);R(g,'#a878e0',x-6,gy-20+hv,12,1);                                                              // 베일
+  R(g,'#f2c14e',x-4,gy-30+hv,6,2);R(g,'#f2c14e',x-4,gy-28+hv,2,3);R(g,'#f2c14e',x,gy-28+hv,2,3);R(g,'#ffe48a',x-3,gy-31+hv,2,1);   // 초승달 머리장식
+  R(g,'#6a3fa0',x-10,gy-17+hv+arm,3,6);R(g,'#8a5ac8',x-10,gy-17+hv+arm,1,6);R(g,'#6a3fa0',x+7,gy-17+hv,3,6);
+  if(atk){g.fillStyle='rgba(216,130,255,.5)';g.beginPath();g.arc(x-12,gy-16+hv,4,0,Math.PI*2);g.fill()}
+};
+ENEMY_SPRITE.tire=function(g,x,gy,t,atk){   // 굴러 폭탄 타이어: 바퀴 + 심지 붙은 폭탄, 경고 때는 붉게 떨며 깜빡
+  const e=CUR_E,wind=!!(e&&e.windT>0),dash=!!(e&&e.dashing),sh=wind?(Math.floor(t*40)%2?1:-1):0,fl=wind&&Math.floor(t*14)%2;
+  R(g,'rgba(20,38,44,.22)',x-7,gy-1,14,2);
+  const cx=Math.round(x+sh),cy=gy-8,ang=dash?t*18:t*2;
+  g.fillStyle=fl?'#c8382c':'#2b2a30';g.beginPath();g.arc(cx,cy,8,0,Math.PI*2);g.fill();
+  g.fillStyle=fl?'#ff8a70':'#4a4a54';g.beginPath();g.arc(cx,cy,5.5,0,Math.PI*2);g.fill();
+  g.fillStyle=fl?'#c8382c':'#2b2a30';g.beginPath();g.arc(cx,cy,3,0,Math.PI*2);g.fill();
+  for(let i=0;i<4;i++){const a=ang+i*Math.PI/2;R(g,'#6a6a78',Math.round(cx+Math.cos(a)*6),Math.round(cy+Math.sin(a)*6),1,1)}   // 트레드 (돌 때 굴러가는 모양)
+  R(g,'#e0584a',cx-4,cy-3,3,2);R(g,'#e0584a',cx+1,cy-3,3,2);R(g,'#fbf8f3',cx-4,cy-3,1,1);R(g,'#fbf8f3',cx+1,cy-3,1,1);R(g,'#2b2420',cx-3,cy,6,1);   // 성난 눈 + 입
+  R(g,'#8a6a4a',cx-1,gy-19,2,3);R(g,wind?'#ffe27a':'#f2c14e',cx-1,gy-21+(Math.floor(t*10)%2),2,2);                                     // 심지 + 불꽃
+};
+ENEMY_SPRITE.golem=function(g,x,gy,t,atk){   // 용암 골렘: 폐품으로 짠 덩어리 몸에 용암이 흐르는 틈
+  const w=Math.floor(t*2)%2,up=atk?-2:0,gl=Math.floor(t*5)%2;
+  R(g,'rgba(20,38,44,.25)',x-11,gy-1,24,2);
+  R(g,'#3a3440',x-8,gy-6,6,6);R(g,'#3a3440',x+3,gy-6,6,6);R(g,'#ff7a2a',x-7,gy-2,4,1);R(g,'#ff7a2a',x+4,gy-2,4,1);                     // 다리
+  R(g,'#4a4452',x-10,gy-19+up,20,14);R(g,'#5c5668',x-10,gy-19+up,20,1);R(g,'#2f2a38',x+8,gy-18+up,2,11);R(g,'#2f2a38',x-10,gy-7+up,20,2);   // 몸통
+  R(g,gl?'#ffcf4a':'#ff7a2a',x-7,gy-16+up,2,9);R(g,'#ff7a2a',x-7,gy-13+up,6,2);R(g,gl?'#ff7a2a':'#ffcf4a',x+2,gy-17+up,2,8);R(g,'#ff7a2a',x+2,gy-12+up,5,2);   // 용암 틈
+  R(g,'#8a8494',x-9,gy-17+up,3,1);R(g,'#8a8494',x+5,gy-9+up,3,1);R(g,'#6a6474',x-2,gy-18+up,2,2);                                         // 볼트·철판 조각
+  R(g,'#4a4452',x-7,gy-25+up,13,7);R(g,'#5c5668',x-7,gy-25+up,13,1);R(g,'#2f2a38',x+4,gy-24+up,2,5);                                    // 머리
+  R(g,'#ff7a2a',x-6,gy-22+up,3,2);R(g,'#ffe27a',x-5,gy-22+up,1,1);R(g,'#ff7a2a',x-1,gy-22+up,3,2);R(g,'#ffe27a',x,gy-22+up,1,1);R(g,'#ff7a2a',x-5,gy-19+up,7,1);   // 이글거리는 눈 + 입
+  R(g,'#3a3440',x-14,gy-17+up+w,4,9);R(g,'#ff7a2a',x-14,gy-9+up+w,4,2);R(g,'#3a3440',x+10,gy-17+up,4,8);                                // 팔
+  R(g,'#6a6474',x+1,gy-28+up,2,3);R(g,'rgba(120,120,130,.4)',x+1,gy-31+up-gl,2,2);                                                      // 굴뚝 연기
+};
+ENEMY_SPRITE.hook=function(g,x,gy,t,atk){   // 갈고리 정비공 (정크랫풍 오마주): 주황 작업복, 고글, 커다란 갈고리
+  const w=Math.floor(t*3)%2,up=atk?2:0;
+  R(g,'rgba(20,38,44,.25)',x-9,gy-1,19,2);
+  R(g,'#3a3440',x-5,gy-7,4,7);R(g,'#3a3440',x+1,gy-7,4,7);R(g,'#6a6474',x-6,gy-2,5,2);R(g,'#6a6474',x+1,gy-2,5,2);                       // 다리 + 철 장화
+  R(g,'#e8782a',x-7,gy-18,14,12);R(g,'#f89a4a',x-7,gy-18,14,1);R(g,'#b85a1a',x+5,gy-17,2,10);R(g,'#4a4a54',x-7,gy-12,14,2);R(g,'#f2c14e',x-1,gy-12,3,2);   // 작업복 + 허리띠
+  R(g,'#e8782a',x-6,gy-26-up,12,8);R(g,'#f89a4a',x-6,gy-26-up,12,1);R(g,'#d8a880',x-5,gy-23-up,7,5);R(g,'#2b2420',x-4,gy-21-up,5,1);      // 머리 + 얼굴
+  R(g,'#4a4a54',x-6,gy-25-up,12,3);R(g,'#8fd0ee',x-5,gy-25-up,4,2);R(g,'#8fd0ee',x,gy-25-up,4,2);R(g,'#ffffff',x-5,gy-25-up,1,1);R(g,'#6a6474',x-7,gy-28-up,14,2);   // 고글 + 헬멧 챙
+  R(g,'#e8782a',x-12,gy-17+w,4,7);R(g,'#6a6474',x-14,gy-12+w,3,2);R(g,'#c9c9d6',x-18,gy-14+w,5,1);R(g,'#c9c9d6',x-18,gy-14+w,1,5);R(g,'#c9c9d6',x-17,gy-10+w,2,1);R(g,'#8a8a96',x-15,gy-13+w,1,3);   // 갈고리 팔
+  R(g,'#e8782a',x+7,gy-17,4,7);R(g,'#4a4a54',x+9,gy-11,3,2);
+};
+ENEMY_SPRITE.b4=function(g,x,gy,t,atk,k){   // 덩굴 가면술사: 덩굴 두른 표범 마술사, 흰 가면, 높은 모자
+  k=k||1;
+  const Q=(c,ox,oy,w,h)=>R(g,c,x+ox*k,gy+oy*k,w*k,h*k),up=atk?-2:0,arm=atk?-6:0,sw=Math.floor(t*3)%2;
+  Q('rgba(20,38,44,.25)',-12,-1,26,2);
+  Q('#c8a040',-7,-3,4,3);Q('#c8a040',3,-3,4,3);Q('#2f5a3a',-7,-1,4,1);Q('#2f5a3a',3,-1,4,1);                                           // 다리 + 덩굴 발찌
+  Q('#d8a838',-8,-14+up,16,11);Q('#e8be50',-8,-14+up,16,1);Q('#a8802a',6,-13+up,2,9);                                                 // 표범 몸
+  for(const [ox,oy] of [[-6,-11],[-2,-9],[2,-12],[4,-7],[-5,-6]])Q('#4a3010',ox,oy+up,2,2);                                          // 점무늬
+  Q('#5a2a8a',-9,-16+up,18,3);Q('#7a4ab0',-9,-16+up,18,1);Q('#f2c14e',-1,-15+up,3,2);                                                 // 보라 망토 깃
+  Q('#2f7a40',-9,-10+up,2,9+sw);Q('#3f9a50',7,-9+up,2,8);Q('#2f7a40',-9,-14+up,18,1);Q('#e0584a',-4,-13+up,2,2);Q('#f2a0c0',3,-12+up,2,2);   // 덩굴 + 꽃
+  Q('#d8a838',-8,-22+up,12,8);Q('#e8be50',-8,-22+up,12,1);Q('#d8a838',-9,-25+up,3,3);Q('#d8a838',1,-25+up,3,3);                          // 머리 + 귀
+  Q('#f4f0e8',-9,-21+up,9,7);Q('#ffffff',-9,-21+up,9,1);Q('#c8382c',-7,-19+up,2,3);Q('#c8382c',-3,-19+up,2,3);Q('#2b2420',-7,-18+up,1,1);Q('#2b2420',-3,-18+up,1,1);   // 흰 가면 + 붉은 눈 무늬
+  Q('#2b2420',-8,-15+up,6,1);                                                                                                         // 가면 입 선
+  Q('#3a2f5a',-9,-27+up,13,2);Q('#4c3f74',-7,-34+up,9,8);Q('#5a4a8a',-7,-34+up,9,1);Q('#c8382c',-7,-29+up,9,2);Q('#f2c14e',-3,-29+up,2,2);   // 높은 마술사 모자
+  Q('#f2a0c0',-5,-36+up,2,2);Q('#e0584a',-2,-36+up,2,2);                                                                              // 모자 위 꽃
+  Q('#d8a838',-14,-12+arm,4,5);Q('#2f7a40',-18,-14+arm,5,2);Q('#3f9a50',-19,-15+arm,3,5);Q('#e0584a',-19,-16+arm,2,2);                     // 앞 팔 + 덩굴 채찍
+  Q('#d8a838',10,-12,4,5);Q('#fbf8f3',12,-14,3,3);
+};
+ENEMY_SPRITE.b5=function(g,x,gy,t,atk,k){   // 폐품 폭탄 두더지: 광대 가발의 두더지, 빨간 코, 폭탄 벨트와 큰 폭탄
+  k=k||1;
+  const Q=(c,ox,oy,w,h)=>R(g,c,x+ox*k,gy+oy*k,w*k,h*k),up=atk?-2:0,arm=atk?-7:0,fl=Math.floor(t*8)%2;
+  Q('rgba(20,38,44,.25)',-12,-1,26,2);
+  Q('#6a4a3a',-7,-3,5,3);Q('#6a4a3a',2,-3,5,3);Q('#e8d8c0',-8,-2,2,1);Q('#e8d8c0',-6,-2,1,1);Q('#e8d8c0',4,-2,2,1);                         // 발 + 발톱
+  Q('#7a5a48',-8,-14+up,16,11);Q('#8f6e58',-8,-14+up,16,1);Q('#5c4030',6,-13+up,2,9);Q('#d8b898',-5,-11+up,9,7);                             // 두더지 몸 + 배
+  Q('#c8382c',-8,-9+up,16,2);for(let i=0;i<4;i++){Q('#2b2a30',-7+i*4,-8+up,3,3);Q('#f2c14e',-6+i*4,-10+up,1,2)}                              // 폭탄 벨트
+  Q('#7a5a48',-9,-21+up,13,8);Q('#8f6e58',-9,-21+up,13,1);Q('#d8b898',-11,-17+up,6,4);Q('#e8504a',-13,-18+up,4,3);Q('#ff8a70',-13,-18+up,2,1);    // 머리 + 주둥이 + 빨간 코
+  Q('#fbf8f3',-7,-20+up,3,3);Q('#2b2420',-6,-19+up,2,2);Q('#fbf8f3',-2,-20+up,3,3);Q('#2b2420',-1,-19+up,2,2);                                 // 눈
+  Q('#e8504a',-3,-14+up,3,1);Q('#2b2420',-8,-15+up,7,1);                                                                               // 큰 광대 입
+  Q('#f27a3a',-10,-27+up,5,6);Q('#3fa8e8',-6,-29+up,5,8);Q('#f2d84a',-2,-27+up,5,6);Q('#e84a8a',2,-25+up,4,5);Q('#fbf8f3',-5,-30+up,2,2);       // 알록달록 광대 가발
+  Q('#7a5a48',-14,-13+arm,4,6);Q('#2b2a30',-19,-19+arm,8,8);Q('#4a4a54',-19,-19+arm,8,1);Q('#8a6a4a',-16,-21+arm,2,2);Q(fl?'#ffe27a':'#f2c14e',-17,-24+arm,2,3);   // 앞 팔 + 큰 폭탄 + 심지
+  Q('#7a5a48',10,-12,4,6);Q('#6a6474',13,-14,4,2);
+};
+ENEMY_SPRITE.shberry=function(g,x,gy,t,atk){   // 그림자 베리: 어둠에 물든 베리 (베리 흉내)
+  shg.clearRect(0,0,112,100);drawBerry(shg,56,88,'l',true,t*4,null,t);
+  shg.globalCompositeOperation='source-atop';shg.fillStyle='rgba(28,8,56,.7)';shg.fillRect(0,0,112,100);shg.globalCompositeOperation='source-over';
+  R(shg,'#ff4a4a',51,80,2,2);R(shg,'#ffd0d0',51,80,1,1);
+  g.drawImage(shc,Math.round(x)-56,gy-88);
+};
+ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 어둠 베리(최종보스): 크게 부풀고 붉은 눈이 번뜩이는 베리의 그림자
+  k=k||1;
+  shg.clearRect(0,0,112,100);shg.save();shg.translate(56,88);shg.scale(k,k);shg.translate(-56,-88);
+  drawBerry(shg,56,88,'l',true,t*4,null,t);shg.restore();
+  shg.globalCompositeOperation='source-atop';shg.fillStyle='rgba(12,0,30,.78)';shg.fillRect(0,0,112,100);shg.globalCompositeOperation='source-over';
+  const ex=Math.round(56-4.5*k),ey=Math.round(88-7.5*k),es=Math.max(2,Math.round(1.6*k));R(shg,'rgba(255,40,40,.35)',ex-1,ey-1,es+2,es+2);R(shg,'#ff3a3a',ex,ey,es,es);R(shg,'#ffd0d0',ex,ey,1,1);
+  g.drawImage(shc,Math.round(x)-56,gy-88);
+};
+ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');ENEMY_SPRITE.s3=shadowOf('b3');ENEMY_SPRITE.s4=shadowOf('b4');ENEMY_SPRITE.s5=shadowOf('b5');
+const DARK_SPR={};
+function drawEnemy(g,id,x,gy,t,atk,sc,dark){let f=ENEMY_SPRITE[id];if(dark){f=DARK_SPR[id]||(DARK_SPR[id]=shadowOf(id))}if(f)f(g,Math.round(x),gy,t,atk,sc||1)}
 
 /* ---------- 투사체 도트 (y = 바닥 기준 높이) ---------- */
 function drawShot(g,s,sx,gy,t){
@@ -435,6 +553,7 @@ function drawShot(g,s,sx,gy,t){
   else if(s.kind==='sand'){const f=Math.floor(s.spin*8)%2;R(g,'#e8c878',sx-2,y-2,5,4);R(g,'#f0d080',sx-1,y-2,2,1);R(g,'#c9a850',sx-2,y+1,5,1);R(g,'rgba(217,180,90,.5)',sx+3,y-1+f,3,1)}   // 모래 비둘기의 모래 구슬
   else if(s.kind==='spear'){R(g,'#8a6a4a',sx-5,y,7,1);R(g,'#bfe9ff',sx+2,y-1,4,3);R(g,'#eaf6ff',sx+3,y-1,3,1);R(g,'#8fd0ee',sx+2,y+1,3,1)}   // 눈뭉이의 고드름 창
   else if(s.kind==='beam'){R(g,'rgba(255,90,70,.4)',sx-8,y-2,18,5);R(g,'#ff5a4a',sx-7,y-1,16,3);R(g,'#ffd0c0',sx-6,y,14,1)}   // 외눈 눈알이의 빔
+  else if(s.kind==='psy'){const f=Math.floor(s.spin*8)%2;g.fillStyle='rgba(216,130,255,.35)';g.beginPath();g.arc(sx,y,5,0,Math.PI*2);g.fill();R(g,'#d882ff',sx-2,y-2,5,5);R(g,'#f4d8ff',sx-1,y-1,3,3);R(g,'#ffffff',sx,y,1,1);R(g,'#a850e0',sx+3,y-1+f,2,1)}   // 몽환 무희의 사이킥 구슬
   else if(s.kind==='spit'){const f=Math.floor(s.spin*8)%2;R(g,'#7cc87c',sx-2,y-1,5,3);R(g,'#bff0a8',sx-1,y-1,2,1);R(g,'#4f9a50',sx-2,y+1+f,4,1);R(g,'#7cc87c',sx+3,y+f,1,1)}   // 구불뱀의 독침
   else if(s.kind==='yawn'){const f=Math.floor(s.spin*8)%2;R(g,'rgba(180,150,230,.5)',sx-3,y-3,6,6);R(g,'#c6a8e8',sx-2,y-2,4,4);R(g,'#8a63b8',sx-1+f,y-1,2,2)}
 }

@@ -102,12 +102,23 @@ const ENEMIES=[
   {id:'penguin',name:'펭귄 친위병', kind:'world',world:3,impl:true,noReward:true,hp:60,atk:7,range:12,spd:20,int:1.1,reward:0,rtype:'근접',
    aegis:{every:9,range:46,pct:0.1,bossPct:0.04},
    desc:'얼음망치 대왕을 지키는 펭귄 친위병. 9초마다 주변 적에게 얼음 보호막을 씌워 준다. 수명은 따로 없다.',callout:'펭귄 친위병들이 왕을 지키려고 모여들어! 보호막도 씌워 주고 있어!'},
-  {id:'hatbox',name:'모자 상자',   kind:'world',world:4,impl:false,desc:'모자인 척하다가 다가오면 기습한다.'},
-  {id:'rabbit',name:'솜귀 권사',   kind:'world',world:4,impl:false,desc:'빠른 근접. 도약 킥으로 짧게 기절시킨다.'},
-  {id:'dancer',name:'몽환 무희',   kind:'elite',world:4,impl:false,desc:'사이킥 구슬을 쏘고 아군에게 보호막을 준다.'},
-  {id:'tire',  name:'굴러 폭탄 타이어',kind:'world',world:5,impl:false,desc:'경고 뒤 돌진해서 폭발한다.'},
-  {id:'golem', name:'용암 골렘',   kind:'world',world:5,impl:false,desc:'느리고 단단하며 죽으면 용암 웅덩이를 남긴다.'},
-  {id:'hook',  name:'갈고리 정비공',kind:'elite',world:5,impl:false,desc:'가까운 아군을 끌어당겨 집중 공격한다.'},
+  {id:'hatbox',name:'모자 상자',   kind:'world',world:4,impl:true,hp:40,atk:12,range:12,spd:16,int:1.3,reward:6,rtype:'근접',ambush:{range:40,mul:2.2},
+   desc:'평범한 모자인 척 서 있다가 아군이 가까이 오면 뚜껑을 열고 기습한다. 첫 공격은 훨씬 아프다.',callout:'어? 저 모자... 방금 움직이지 않았어? 입이 달렸잖아!'},
+  {id:'rabbit',name:'솜귀 권사',   kind:'world',world:4,impl:true,hp:36,atk:9,range:12,spd:34,int:0.9,reward:6,rtype:'근접',
+   leap:{every:8,range:72,area:20,stun:0.6,mul:1.3},
+   desc:'귀가 길고 솜털 소매를 두른 빠른 격투 토끼. 8초마다 도약 킥으로 날아와 착지 지점의 아군을 잠깐 기절시킨다.',callout:'저 토끼, 발차기가 장난 아니잖아... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
+  {id:'dancer',name:'몽환 무희',   kind:'elite',world:4,impl:true,hp:280,atk:10,range:72,spd:9,int:2.0,reward:20,rtype:'원거리',kbResist:0.3,shot:'psy',shotSpeed:90,shotH:14,shotX:6,
+   aegis:{every:10,range:64,pct:0.15,bossPct:0.05,one:true},
+   desc:'보라색 베일과 달 장식의 요정. 뒤에서 사이킥 구슬을 쏘고, 10초마다 가까운 적 하나에게 보호막을 씌워 준다.',callout:'저 보라색 요정... 이것도 근령이가 좋아하던 포켓몬이랑 비슷하잖아!'},
+  {id:'tire',  name:'굴러 폭탄 타이어',kind:'world',world:5,impl:true,hp:30,atk:14,range:12,spd:12,int:1.0,reward:5,rtype:'근접',
+   charge:{sight:95,wind:0.9,spd:110,r:22,mul:2.4},
+   desc:'아군을 발견하면 잠깐 몸을 떨며 경고한 뒤 전속력으로 굴러와 폭발하는 바퀴 폭탄. 폭발하면 사라진다.',callout:'타이어가 부르르 떨고 있어... 굴러와서 터지려는 거야! 조심해!'},
+  {id:'golem', name:'용암 골렘',   kind:'world',world:5,impl:true,hp:190,atk:12,range:14,spd:8,int:2.0,reward:10,rtype:'근접',kbResist:0.5,
+   lava:{r:22,t:4,dps:0.5},
+   desc:'폐품과 용암으로 만든 느리고 단단한 골렘. 쓰러지면 4초 동안 불타는 용암 웅덩이를 남겨 닿은 아군에게 화상을 입힌다.',callout:'저 골렘, 쓰러져도 바닥에 용암이 남아... 가까이 가면 뜨거울 거야!'},
+  {id:'hook',  name:'갈고리 정비공',kind:'elite',world:5,impl:true,hp:300,atk:16,range:16,spd:10,int:1.7,reward:22,rtype:'근접',kbResist:0.4,
+   hook:{every:10,range:100},
+   desc:'커다란 갈고리를 든 정비공. 10초마다 가장 가까운 아군(베리 포함)을 앞으로 끌어당겨 집중 공격한다.',callout:'폭탄 던지는 광대? 이 아저씨는 정비공이잖아! 근령이가 총 게임에서 자주 보던 얘 같은데!'},
   {id:'b1',    name:'냥코 대장',   kind:'boss',world:1,impl:true,hp:1000,atk:20,range:20,spd:8,int:2.0,reward:60,rtype:'근접',kbResist:0.85,scale:2,barY:44,
    slam:{every:9,range:44,stun:1.5,mul:1.5},summon:{every:10,id:'dog',n:2},
    desc:'낮잠 초원의 보스. 각진 몸의 거대한 흰 고양이. 쿵 내려찍기로 기절시키고 멍덩이 부하를 불러온다.',callout:'냥코 대장이다... 근령이가 꿈속에서도 이 게임을 하고 있었구나!'},
@@ -117,27 +128,44 @@ const ENEMIES=[
   {id:'b3',    name:'얼음망치 대왕',kind:'boss',world:3,impl:true,hp:1400,atk:27,range:26,spd:8,int:2.0,reward:80,rtype:'근접',kbResist:0.85,scale:2,barY:48,
    slam:{every:8,range:54,stun:1.0,mul:1.7},summon:{every:11,id:'penguin',n:2},
    desc:'서릿발 설원의 보스. 거대한 얼음 망치를 든 펭귄 왕. 망치로 앞쪽을 내려쳐 기절시키고, 보호막을 쓰는 펭귄 친위병을 불러온다.',callout:'저 망치 든 뚱뚱한 왕... 근령이가 좋아하는 분홍 동그라미 게임의 그 대왕 같아!'},
-  {id:'b4',    name:'덩굴 가면술사',kind:'boss',world:4,impl:false,desc:'몽환의 정글의 보스. 가면 쓴 덩굴 표범 마술사.'},
-  {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:false,desc:'잿불 폐품장의 보스. 폭탄을 던지는 광대.'},
+  {id:'b4',    name:'덩굴 가면술사',kind:'boss',world:4,impl:true,hp:1500,atk:28,range:26,spd:8,int:2.0,reward:90,rtype:'근접',kbResist:0.85,scale:2,barY:48,
+   slam:{every:8,range:56,stun:0.8,mul:1.7},summon:{every:12,id:'hatbox',n:2,nr:true},
+   desc:'몽환의 정글의 보스. 가면을 쓴 덩굴 표범 마술사. 덩굴로 앞쪽을 내려쳐 기절시키고, 모자 상자를 꺼내 불러온다.',callout:'저 모자 쓴 마술사 표범... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
+  {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:true,hp:1600,atk:26,range:28,spd:8,int:2.0,reward:100,rtype:'근접',kbResist:0.85,scale:2,barY:46,
+   slam:{every:9,range:50,stun:0.8,mul:1.6},bombs:{every:7,n:3,r:20,mul:0.9,wind:1.0},summon:{every:13,id:'tire',n:2,nr:true},
+   desc:'잿불 폐품장의 보스. 폭탄을 마구 던지는 광대 두더지. 아군 머리 위로 폭탄을 떨어뜨리고, 굴러 폭탄 타이어를 풀어놓는다.',callout:'폭탄 던지는 광대? 근령이가 총 게임에서 자주 보던 얘잖아!'},
+  {id:'shberry',name:'그림자 베리', kind:'world',world:6,impl:true,hp:70,atk:9,range:56,spd:16,int:1.5,reward:5,rtype:'근·원거리',shot:'bone',shotSpeed:110,shotH:8,shotX:8,melee:{range:16},
+   desc:'어둠에 물든 베리의 그림자 졸개. 가까우면 휘두르고 멀면 뼈다귀를 던지는, 베리 흉내를 내는 적.',callout:'저건... 나를 따라 한 그림자?! 뼈다귀까지 똑같이 던지잖아!'},
   {id:'s1',    name:'그림자 냥코 대장',   kind:'boss',world:6,impl:true,hp:1200,atk:24,range:22,spd:9,int:1.8,reward:50,rtype:'근접',kbResist:0.9,scale:2,barY:44,
    slam:{every:7,range:50,stun:1.6,mul:1.7},summon:{every:8,id:'dog',n:3},
    desc:'어두운 골목에서 힘을 되찾은 냥코 대장의 그림자. 원본보다 더 단단하고 더 빠르게 내려찍으며, 멍덩이 부하도 더 많이 불러온다.',callout:'저건... 냥코 대장의 그림자? 어두운 골목에서 훨씬 강해져서 돌아왔잖아!'},
   {id:'s2',    name:'그림자 모래칼날 장군',kind:'boss',world:6,impl:true,hp:1440,atk:29,range:26,spd:10,int:1.7,reward:55,rtype:'근접',kbResist:0.9,scale:2,barY:46,
    slam:{every:6.5,range:56,stun:1.0,mul:1.9},summon:{every:10,id:'sandsoldier',n:4},
    desc:'어둠을 먹고 더 커진 모래칼날 장군의 그림자. 칼날이 더 넓게 휘둘러지고 모래 병사도 더 많이 나온다.',callout:'모래칼날 장군의 그림자다! 칼날이 훨씬 날카로워졌어...'},
-  {id:'s3',    name:'그림자 얼음망치 대왕',kind:'boss',world:6,impl:false,desc:'얼음망치 대왕의 그림자.'},
-  {id:'s4',    name:'그림자 덩굴 가면술사',kind:'boss',world:6,impl:false,desc:'덩굴 가면술사의 그림자.'},
-  {id:'s5',    name:'그림자 폐품 폭탄 두더지',kind:'boss',world:6,impl:false,desc:'폐품 폭탄 두더지의 그림자.'},
-  {id:'b6',    name:'어둠 베리',   kind:'boss',world:6,impl:false,desc:'어둠에 잠식된 베리. 근령이의 두려움이 만든 모습.'},
+  {id:'s3',    name:'그림자 얼음망치 대왕',kind:'boss',world:6,impl:true,hp:1680,atk:30,range:28,spd:9,int:1.8,reward:55,rtype:'근접',kbResist:0.9,scale:2,barY:48,
+   slam:{every:7,range:60,stun:1.2,mul:1.9},summon:{every:9,id:'penguin',n:3,nr:true},
+   desc:'어둠에 잠긴 얼음망치 대왕의 그림자. 망치가 더 빠르게 떨어지고 펭귄 친위병도 더 많이 불러온다.',callout:'얼음망치 대왕의 그림자야! 망치가 훨씬 무거워 보여...'},
+  {id:'s4',    name:'그림자 덩굴 가면술사',kind:'boss',world:6,impl:true,hp:1800,atk:33,range:28,spd:9,int:1.8,reward:58,rtype:'근접',kbResist:0.9,scale:2,barY:48,
+   slam:{every:6.5,range:58,stun:1.0,mul:1.9},summon:{every:10,id:'hatbox',n:3,nr:true},
+   desc:'어둠에 잠긴 덩굴 가면술사의 그림자. 덩굴이 더 넓게 휘둘러지고 모자 상자가 줄줄이 튀어나온다.',callout:'덩굴 가면술사의 그림자다... 모자에서 뭐가 자꾸 튀어나와!'},
+  {id:'s5',    name:'그림자 폐품 폭탄 두더지',kind:'boss',world:6,impl:true,hp:1900,atk:32,range:30,spd:9,int:1.8,reward:60,rtype:'근접',kbResist:0.9,scale:2,barY:46,
+   slam:{every:7.5,range:52,stun:0.8,mul:1.8},bombs:{every:6,n:3,r:22,mul:1.1,wind:0.9},summon:{every:11,id:'tire',n:3,nr:true},
+   desc:'어둠에 잠긴 폐품 폭탄 두더지의 그림자. 폭탄이 더 많이, 더 자주 떨어진다.',callout:'폭탄 두더지의 그림자잖아! 폭탄이 비처럼 쏟아져!'},
+  {id:'b6',    name:'어둠 베리',   kind:'boss',world:6,impl:true,hp:2400,atk:32,range:60,spd:12,int:1.6,reward:150,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
+   shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:9,range:44,stun:1.0,mul:1.6},summon:{every:10,id:'shberry',n:2,nr:true},
+   desc:'어둠에 잠식된 베리. 근령이가 영영 일어나지 않을까 봐 두려워하는 베리의 마음이 만든 모습. 베리처럼 가까우면 휘두르고 멀면 뼈다귀를 던진다.',callout:'저건... 나?! ...근령이, 무서워서 이런 모습까지 꿈에 넣어둔 거야?'},
 ];
 /* 월드 규칙: 악몽의 가호 (월드의 3·6번째 라운드. 12초마다 적 전체에 펄스 효과) */
 const WORLD_RULES={
   2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 15% 보호막 (8초)',every:12,dur:8,pct:0.15,bossPct:0.05}},
+  4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 5% 회복',every:12,dur:3,pct:0.05,bossPct:0.02}},
+  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +25% (6초)',every:12,dur:6,rate:1.25}},
+  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:12,dur:6}},
   3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (4초)',every:12,dur:4}},
   1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +25%',every:12,dur:5,mul:1.25}},
 };
 /* 정예 적: 각 월드 4라운드부터, 얼음이 50% 깨졌을 때 1회 등장 (보스전은 보스 체력 50%에서 소환) */
-const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman'};
+const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman',4:'dancer',5:'hook'};
 /* 라운드별 적 구성. 범용 적 4종(슬라임·베개 방패병·하품 궁수·이불 돌격병)은 모든 라운드에 섞여 나오고, 월드 특수 적은 라운드마다 하나씩 추가됨
    (w:가중치, group:한 번에 나오는 수). 월드 1 = 8라운드 템플릿 */
 const ROUND_POOLS={
@@ -165,9 +193,33 @@ const ROUND_POOLS={
     [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                          // 3-5 총정리 + 악몽의 가호
     [{id:'snowy',w:2},{id:'eye',w:1},{id:'pillow',w:1},{id:'quilt',w:1}],                                                         // 3-6 보스전 (얼음망치 대왕 + 펭귄 친위병)
   ],
+  4:[
+    [{id:'hatbox',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 4-1 모자 상자 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                      // 4-2 솜귀 권사 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                      // 4-3 악몽의 가호 (꽃가루 마술)
+    [{id:'hatbox',w:3},{id:'rabbit',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                      // 4-4 정예 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                      // 4-5 총정리 + 악몽의 가호
+    [{id:'hatbox',w:2},{id:'rabbit',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                                                      // 4-6 보스전 (덩굴 가면술사 + 모자 상자)
+  ],
+  5:[
+    [{id:'tire',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                          // 5-1 굴러 폭탄 타이어 첫 등장
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                         // 5-2 용암 골렘 첫 등장
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                         // 5-3 악몽의 가호 (폐품장 과열)
+    [{id:'tire',w:3},{id:'golem',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                         // 5-4 정예 첫 등장
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                         // 5-5 총정리 + 악몽의 가호
+    [{id:'tire',w:2},{id:'golem',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                                                         // 5-6 보스전 (폐품 폭탄 두더지 + 타이어)
+  ],
+  6:[   // 월드 6: 모두 보스전. 해당 월드의 졸개들이 어둠 색으로 섞여 나옴
+    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'shberry',w:1}],                // 6-1 그림자 냥코 대장
+    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'shberry',w:1}],                  // 6-2 그림자 모래칼날 장군
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'shberry',w:1}],                       // 6-3 그림자 얼음망치 대왕
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'shberry',w:1}],                    // 6-4 그림자 덩굴 가면술사
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'shberry',w:1}],                       // 6-5 그림자 폐품 폭탄 두더지
+    [{id:'shberry',w:4},{id:'rabbit',w:2},{id:'tire',w:2},{id:'scorp',w:1},{id:'snowy',w:2},{id:'slime',w:1},{id:'quilt',w:1}],     // 6-6 어둠 베리 (총집합)
+  ],
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */
-const WORLD_RATE={1:[1,1,1,1,0.8,1],2:[1,1,1,1,0.8,1],3:[1,1,1,1,0.8,1]};
+const WORLD_RATE={1:[1,1,1,1,0.8,1],2:[1,1,1,1,0.8,1],3:[1,1,1,1,0.8,1],4:[1,1,1,1,0.8,1],5:[1,1,1,1,0.8,1],6:[1,1,1,1,1,0.9]};
 /* 스케일링을 데이터에 미리 반영: 도감에 적힌 체력/공격력 = 인게임 실제 값.
    월드 특수/정예/보스 = 자기 월드 기준 (체력 ×(1.15+0.3·월드), 공격력 ×(1+0.15·월드)), 범용 적 = 월드 1 기준 (이후 월드에서는 런타임에 더 강해짐: battle.js enemyScale) */
 for(const e of ENEMIES){

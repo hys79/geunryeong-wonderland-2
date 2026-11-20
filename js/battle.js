@@ -19,8 +19,8 @@ function startRound(w,r){
     ice:{hp:ice,max:ice,idle:0,hurt:0},
     energy:5,cd:UNITS.map(()=>0),units:[],enemies:[],shots:[],parts:[],zones:[],
     spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW/2,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
-    spawned:{},lastSp:{},nm:nmInit(info),boss:null,bossDead:false,banner:null,eliteDone:false};
-  const nm=G.B.nm;if(nm)G.B.banner={text:'악몽의 가호',sub:`${nm.rule.every}초마다 ${nm.rule.name}! (${nm.rule.desc})`,t:3.2};
+    lava:[],marks:[],lines:[],spawned:{},lastSp:{},nm:nmInit(info),boss:null,bossDead:false,banner:null,eliteDone:false};
+  const nm=G.B.nm;if(nm)G.B.banner={text:'악몽의 가호',sub:nm.rule.type==='random'?`${nm.rule.every}초마다 월드 1~5의 가호가 무작위로 발동!`:`${nm.rule.every}초마다 ${nm.rule.name}! (${nm.rule.desc})`,t:3.2};
   G.state='play';G.time=0;
 }
 /* 카메라 자유 이동 (마우스 휠 / 미니맵 클릭·드래그) */
@@ -208,9 +208,9 @@ function enemyScale(D,w,k){
   return k==='hp'?(1+0.3*w+0.1)/1.45:(1+0.15*w)/1.15;
 }
 function spawnEnemy(id,dx=0){
-  const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp'),as=enemyScale(D,B.info.w,'atk');
+  const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?1.25:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?1.15:1);
   const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
-    brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
+    hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss'&&id!=='shberry',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
   puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
   if(!G.seen[id]){   // 처음 만난 적: 도감 등록 + 베리 말풍선
@@ -219,7 +219,7 @@ function spawnEnemy(id,dx=0){
   return e;
 }
 function spawnBoss(){
-  const B=G.B,sid='s'+(B.info.r+1),bid=B.info.w===6?((ENEMY_BY_ID[sid]&&ENEMY_BY_ID[sid].impl)?sid:'s1'):((ENEMY_BY_ID['b'+B.info.w]&&ENEMY_BY_ID['b'+B.info.w].impl)?'b'+B.info.w:'b1'),e=spawnEnemy(bid);B.boss=e;   // 월드 6: 6-1~6-5 그림자 보스 (미구현 보스는 임시로 그림자 냥코 대장). 구현 안 된 월드는 임시로 냥코 대장
+  const B=G.B,sid='s'+(B.info.r+1),bid=B.info.w===6?(B.info.r===5?'b6':((ENEMY_BY_ID[sid]&&ENEMY_BY_ID[sid].impl)?sid:'s1')):((ENEMY_BY_ID['b'+B.info.w]&&ENEMY_BY_ID['b'+B.info.w].impl)?'b'+B.info.w:'b1'),e=spawnEnemy(bid);B.boss=e;   // 월드 6: 6-1~6-5 그림자 보스 (미구현 보스는 임시로 그림자 냥코 대장). 구현 안 된 월드는 임시로 냥코 대장
   B.banner={text:'보스 등장!',sub:ENEMY_BY_ID[bid].name,t:3};B.shake=Math.max(B.shake,3);sfx.crack();
   puff(e.x,-12,'#fff6d8',14);
 }
@@ -251,6 +251,7 @@ function updateElite(){
   B.eliteDone=true;spawnEnemy(id);
   B.banner={text:'정예 등장!',sub:ENEMY_BY_ID[id].name,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
 }
+const nmRule=()=>{const n=G.B&&G.B.nm;return n&&n.active>0?(n.cur||n.rule):null};   // 지금 발동 중인 가호 (월드 6은 무작위로 뽑힌 월드 1~5의 가호)
 function updateNm(dt){
   const B=G.B,n=B.nm;
   if(B.banner){B.banner.t-=dt;if(B.banner.t<=0)B.banner=null}
@@ -258,10 +259,14 @@ function updateNm(dt){
   if(n.active>0)n.active-=dt;
   n.next-=dt;n.warn=n.next<=2&&n.next>0;
   if(n.next<=0){
-    n.next=n.rule.every;n.active=n.rule.dur;n.warn=false;
-    if(n.rule.type==='slow'){for(const a of allies())if(a.hp>0)applyFx(a,'slow',n.rule.dur);for(let i=0;i<26;i++)B.parts.push({x:B.camX+Math.random()*VW,y:-60+Math.random()*50,vx:-40-Math.random()*60,vy:20+Math.random()*30,g:0,life:0.9,max:0.9,col:'#eaf6ff',sz:1+(i%3===0?1:0)})}   // 눈보라: 아군 전체 둔화 (끝난 뒤 2초 면역은 기존 규칙)
-    if(n.rule.type==='shield')for(const e of B.enemies){const D=ENEMY_BY_ID[e.id];e.shield=e.max*(D.kind==='boss'?n.rule.bossPct:n.rule.pct);e.shieldT=n.rule.dur}   // 적 전체에 보호막 (남은 보호막은 새로 덮어씀)
-    B.banner={text:'악몽의 가호 발동!',sub:`${n.rule.name} · ${n.rule.desc}`,t:2.2};B.shake=Math.max(B.shake,1.6);sfx.hit();
+    n.next=n.rule.every;n.warn=false;
+    let r=n.rule;
+    if(r.type==='random'){const ids=[1,2,3,4,5].filter(w=>w!==n.last);n.last=ids[Math.floor(Math.random()*ids.length)];r=WORLD_RULES[n.last].nm}
+    n.cur=r;n.active=r.dur;
+    if(r.type==='slow'){for(const a of allies())if(a.hp>0)applyFx(a,'slow',r.dur);for(let i=0;i<26;i++)B.parts.push({x:B.camX+Math.random()*VW,y:-60+Math.random()*50,vx:-40-Math.random()*60,vy:20+Math.random()*30,g:0,life:0.9,max:0.9,col:'#eaf6ff',sz:1+(i%3===0?1:0)})}   // 눈보라: 아군 전체 둔화 (끝난 뒤 2초 면역은 기존 규칙)
+    if(r.type==='shield')for(const e of B.enemies){const D=ENEMY_BY_ID[e.id];e.shield=e.max*(D.kind==='boss'?r.bossPct:r.pct);e.shieldT=r.dur}   // 적 전체에 보호막 (남은 보호막은 새로 덮어씀)
+    if(r.type==='heal')for(const e of B.enemies){const D=ENEMY_BY_ID[e.id];healEnt(e,e.max*(D.kind==='boss'?r.bossPct:r.pct));puff(e.x,-10,'#ffb8e0',5)}   // 꽃가루 마술: 적 즉시 회복
+    B.banner={text:'악몽의 가호 발동!',sub:`${r.name} · ${r.desc}`,t:2.2};B.shake=Math.max(B.shake,1.6);sfx.hit();
   }
 }
 
@@ -338,12 +343,48 @@ function doBreath(e,D){
 /* 펭귄 친위병: 주변 적에게 얼음 보호막 */
 function doAegis(e,D){
   const B=G.B,s=D.aegis;
-  for(const o of B.enemies)if(o!==e&&o.hp>0&&Math.abs(o.x-e.x)<=s.range){
+  const list=s.one?[nearest(B.enemies.filter(o=>o!==e&&o.hp>0),e.x,s.range)].filter(Boolean):B.enemies;
+  for(const o of list)if(o!==e&&o.hp>0&&Math.abs(o.x-e.x)<=s.range){
     const pct=ENEMY_BY_ID[o.id].kind==='boss'?s.bossPct:s.pct,v=o.max*pct;
     if(!(o.shield>=v)){o.shield=v;o.shieldT=6}
     puff(o.x,-8,'#bfe9ff',4);
   }
   puff(e.x,-10,'#eaf6ff',6);
+}
+/* 솜귀 권사 도약 킥 착지: 범위 피해 + 짧은 기절 */
+function leapLand(e,D){
+  const B=G.B,s=D.leap;
+  for(const a of allies())if(a.hp>0&&Math.abs(a.x-e.x)<=s.area){dmg(a,e.atk*s.mul,-1,{kb:70,big:true,shake:2});applyFx(a,'stun',s.stun)}
+  puff(e.x,-3,'#f0e4c8',10);B.shake=Math.max(B.shake,1.8);sfx.smack();
+}
+/* 굴러 폭탄 타이어 폭발 */
+function tireBoom(e,D){
+  const B=G.B,c=D.charge,d=e.atk*c.mul;
+  explode('e',e.x,c.r,d,{vfx:'bomb'});
+  if(e.x<=BED_X+c.r)hurtBed(d);
+  e.hp=0;e.noReward=true;
+}
+/* 갈고리 정비공: 가장 가까운 아군을 앞으로 끌어당김 */
+function hookPull(e,D){
+  const B=G.B,t=nearest(allies().filter(a=>a.hp>0&&a.x<e.x),e.x,D.hook.range);
+  if(!t||e.x-t.x<24)return false;
+  t.pull={to:e.x-16};t.kbv=0;e.atkT=0.3;
+  B.lines.push({x1:e.x-6,x2:t.x,life:0.4,max:0.4,col:'#c9c9d6'});sfx.hit();return true;
+}
+/* 폭탄 두더지: 아군 머리 위에 폭탄 표식 → 잠시 뒤 폭발 */
+function dropBombs(e,D){
+  const B=G.B,s=D.bombs,al=allies().filter(a=>a.hp>0);
+  if(!al.length)return;
+  for(let i=0;i<s.n;i++){const a=al[Math.floor(Math.random()*al.length)];B.marks.push({x:clamp(a.x+(Math.random()-.5)*28,16,CFG.LANE_LEN-20),t:s.wind,max:s.wind,r:s.r,dmg:e.atk*s.mul})}
+  e.atkT=0.4;
+}
+function updateMarks(dt){
+  const B=G.B;
+  for(const m of B.marks){m.t-=dt;if(m.t<=0){m.dead=true;explode('e',m.x,m.r,m.dmg,{vfx:'bomb'});if(m.x<=BED_X+m.r)hurtBed(m.dmg)}}
+  B.marks=B.marks.filter(m=>!m.dead);
+  for(const l of B.lines)l.life-=dt;B.lines=B.lines.filter(l=>l.life>0);
+  for(const z of B.lava){z.t-=dt;z.tick-=dt;if(z.tick<=0){z.tick+=0.5;for(const a of allies())if(a.hp>0&&Math.abs(a.x-z.x)<=z.r)applyFx(a,'burn',2.5,z.dps)}}
+  B.lava=B.lava.filter(z=>z.t>0);
 }
 function doSlam(e,D){
   const B=G.B,s=D.slam,x0=e.x-s.range,x1=e.x+4;
@@ -353,7 +394,7 @@ function doSlam(e,D){
   B.shake=Math.max(B.shake,D.kind==='boss'?4.5:3);sfx.smack();
 }
 function updateEnemies(dt){
-  const B=G.B,nmMul=(B.nm&&B.nm.active>0&&B.nm.rule.mul)?B.nm.rule.mul:1;
+  const B=G.B,ar=nmRule(),nmMul=(ar&&ar.mul)?ar.mul:1,nmRate=(ar&&ar.rate)?ar.rate:1;
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];
     e.ph+=dt;e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);
@@ -362,13 +403,23 @@ function updateEnemies(dt){
     if(D.rage&&!e.rageUsed&&e.hp<=e.max*D.rage.hp){e.rageUsed=true;e.rageT=D.rage.dur;puff(e.x,-8,'#ff6a4a',12);B.shake=Math.max(B.shake,2)}   // 자칼 수호자: 체력 50% 이하에서 1회 분노
     if(e.rageT>0)e.rageT-=dt;
     const atk=e.atk*(e.rageT>0?D.rage.mul:1);
-    if(hasFx(e,'stun')){e.slamT=0;e.dblT=0;continue}
+    if(hasFx(e,'stun')){e.slamT=0;e.dblT=0;e.windT=0;e.dashing=false;e.leapT=0;continue}
+    if(e.hidden&&nearest(allies(),e.x,D.ambush.range)){e.hidden=false;e.first=true;puff(e.x,-8,'#d8b8ff',8);sfx.crack()}   // 모자 상자: 뚜껑이 열리며 기습
+    if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜귀 권사: 도약 중
+    if(D.charge){   // 굴러 폭탄 타이어: 경고 → 돌진 → 폭발
+      if(e.windT>0){e.windT-=dt;if(e.windT<=0)e.dashing=true;continue}
+      if(e.dashing){e.x-=D.charge.spd*dt;if(nearest(allies(),e.x,9)||e.x<=BED_X+8)tireBoom(e,D);continue}
+      if(nearest(allies(),e.x,D.charge.sight)){e.windT=D.charge.wind;sfx.crack();continue}
+    }
+    if(D.bombs){e.bombCd-=dt;if(e.bombCd<=0){e.bombCd=D.bombs.every;dropBombs(e,D)}}
+    if(D.hook){e.hkCd-=dt;if(e.hkCd<=0){if(hookPull(e,D))e.hkCd=D.hook.every;else e.hkCd=1}}
+    if(D.leap){e.leapCd-=dt;if(e.leapCd<=0){const t=nearest(allies(),e.x,D.leap.range);if(t&&Math.abs(t.x-e.x)>18){e.leapCd=D.leap.every;e.leapT=0.45;e.leapDur=0.45;e.leapV=-(e.x-t.x-8)/0.45}else e.leapCd=1}}
     if(e.dblT>0){   // 전갈의 두 번째 타격
       e.dblT-=dt;
       if(e.dblT<=0){const t2=nearest(allies(),e.x,e.range);e.atkT=0.2;if(t2)dmg(t2,atk,-1,{kb:40});else if(e.x<=BED_X+e.range)hurtBed(atk)}
     }
     if(e.slamT>0){e.slamT-=dt;if(e.slamT<=0){e.slamT=0;doSlam(e,D)}continue}   // 내려찍기 준비 중에는 제자리
-    e.cdT-=dt*rateMul(e);
+    e.cdT-=dt*rateMul(e)*nmRate;
     if(D.slam){
       e.skillCd-=dt;
       if(e.skillCd<=0&&nearest(allies(),e.x,D.slam.range)){e.slamT=0.6;e.skillCd=D.slam.every;e.atkT=0.6}
@@ -377,15 +428,16 @@ function updateEnemies(dt){
     if(D.aegis){e.aeCd-=dt;if(e.aeCd<=0){e.aeCd=D.aegis.every;doAegis(e,D)}}
     if(D.summon){   // 보스: 부하 소환
       e.sumCd-=dt;
-      if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9}}
+      if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9;if(D.summon.nr)m.noReward=true}}
     }
     const tgt=D.rush?(Math.abs(B.berry.x-e.x)<=e.range?B.berry:null):nearest(allies(),e.x,e.range),atBed=e.x<=BED_X+e.range;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
     if(tgt||atBed){
       e.hit=true;
       if(e.cdT<=0){
         e.cdT=e.int;e.atkT=0.2;
-        if(e.range>20)shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,atk,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:1.4});   // 구불뱀은 입에서 발사
-        else tgt?dmg(tgt,atk,-1,{kb:40}):hurtBed(atk);
+        const A=e.first?(e.first=false,atk*(D.ambush?D.ambush.mul:1)):atk;
+        if(e.range>20&&!(D.melee&&tgt&&Math.abs(tgt.x-e.x)<=D.melee.range))shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,A,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:1.4});   // 구불뱀은 입에서 발사
+        else tgt?dmg(tgt,A,-1,{kb:40,big:e.first===false&&!!D.ambush}):hurtBed(A);
         if(D.double)e.dblT=0.25;
       }
     }else{
@@ -397,6 +449,7 @@ function updateEnemies(dt){
 function applyKnock(dt){   // 맞은 쪽이 뒤로 밀렸다가 멈춤
   const B=G.B;
   for(const e of B.enemies.concat(B.units,[B.berry])){
+    if(e.pull){const d=e.pull.to-e.x;if(Math.abs(d)<=3||e.hp<=0)e.pull=null;else{e.x+=Math.sign(d)*Math.min(Math.abs(d),300*dt);e.kbv=0;continue}}   // 갈고리에 끌려오는 중
     if(!e.kbv)continue;
     e.x=clamp(e.x+e.kbv*dt,12,CFG.LANE_LEN-12);
     e.kbv*=Math.max(0,1-dt*11);if(Math.abs(e.kbv)<3)e.kbv=0;
@@ -426,6 +479,7 @@ function sweepDead(){
   for(const e of B.enemies)if(e.hp<=0&&!e.gone){
     e.gone=true;if(!e.noReward){B.earned+=e.reward;B.kills++;B.energy=Math.min(CFG.ENERGY_MAX,B.energy+0.5)}   // 시간이 다 돼서 흩어진 소환수는 보상 없음
     puff(e.x,-6,'#8e84d8',12);B.shake=Math.max(B.shake,1.2);
+    {const DD=ENEMY_BY_ID[e.id];if(DD.lava)B.lava.push({x:e.x,r:DD.lava.r,t:DD.lava.t,tick:0.3,dps:e.atk*DD.lava.dps})}   // 용암 골렘: 쓰러진 자리에 용암 웅덩이
     if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
     if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+e.reward});sfx.pop&&sfx.pop();
   }
@@ -498,7 +552,7 @@ function updateBattle(dt){
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
-  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateSpawns(dt);updateElite();updateNm(dt);sweepDead();
+  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateNm(dt);sweepDead();
   B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생
   if(B.ice.hp<=0){B.ice.hp=0;finishRound(true)}
   else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);

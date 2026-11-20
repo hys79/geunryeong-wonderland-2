@@ -282,13 +282,14 @@ function codexEntries(tab){
   if(tab===0)return UNITS.map((u,i)=>({tab:0,i,id:u.id,known:unitUnlocked(i),name:u.name,d:u}));
   const order=ENEMIES.filter(e=>e.kind==='generic');   // 범용 → 월드 1~5(일반·일반·정예·보스) → 월드 6(보스)
   for(let w=1;w<=5;w++)order.push(...ENEMIES.filter(e=>e.world===w&&(e.kind==='world'||e.kind==='elite')),...ENEMIES.filter(e=>e.world===w&&e.kind==='boss'));
-  order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
+  order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='world'),...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
   return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
 }
 const cdc=document.createElement('canvas');cdc.width=48;cdc.height=34;const cdg=cdc.getContext('2d');   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
-const CODEX_SCALE={snowman:0.75,b3:0.8,s3:0.8};   // 키가 큰 적은 도감 칸에 맞춰 줄여서 그림
+const CODEX_SCALE={snowman:0.75,b3:0.8,s3:0.8,b4:0.7,s4:0.7,rabbit:0.8,dancer:0.8,golem:0.85,b5:0.8,s5:0.8,b6:1,hook:0.85};
+const CODEX_SC={b6:1.7};   // 키가 큰 적은 도감 칸에 맞춰 줄여서 그림
 function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 위치)를 돌려줌
-  if(en.tab===1){cdg.clearRect(0,0,48,34);if(en.known){const cs=CODEX_SCALE[en.id]||1;cdg.save();cdg.translate(24,32);cdg.scale(cs,cs);cdg.translate(-24,-32);drawEnemy(cdg,en.id,24,32,t,false,1);cdg.restore()}return {cv:cdc,sy:6,sh:26}}
+  if(en.tab===1){cdg.clearRect(0,0,48,34);if(en.known){const cs=CODEX_SCALE[en.id]||1;cdg.save();cdg.translate(24,32);cdg.scale(cs,cs);cdg.translate(-24,-32);drawEnemy(cdg,en.id,24,32,t,false,CODEX_SC[en.id]||1);cdg.restore()}return {cv:cdc,sy:6,sh:26}}
   sg.clearRect(0,0,48,24);
   if(en.known)drawPlush(sg,{i:en.i,x:24,ph:t*0.6,hit:true,atkT:0,hurt:0},0,22);
   return {cv:spr,sy:0,sh:24};
