@@ -185,7 +185,7 @@ function shopBuyHover(){const m=UI.mouse,b=SHOP_BUY_BTN;return !UI.settingsOpen&
 function drawShopStatus(){
   const tab=G.shopTab,items=shopItems(tab),it=items[clamp(G.shopSel[tab],0,items.length-1)];
   const isUnit=tab===1,x=16,w=232,y=58;
-  const rows=isUnit?infoRowsUnit(it.unit,!it.locked,shopBuyHover()):infoRowsBerry();   // 다음 레벨 미리보기는 강화 버튼에 마우스를 올렸을 때만
+  const rows=isUnit?infoRowsUnit(it.unit,!it.locked,shopBuyHover()):infoRowsBerry(BERRY_UPS[clamp(G.shopSel[0],0,BERRY_UPS.length-1)].id,shopBuyHover());   // 다음 레벨 미리보기는 강화 버튼에 마우스를 올렸을 때만
   const iw=w-24,h=46+sheetHeight(rows,iw,12,19)+8;
   glass(x,y,w,h);
   txt(isUnit?(it.locked?'???':UNITS[it.unit].name):'베리',x+12,y+18,15,C.amber,'left','','normal');
@@ -437,17 +437,19 @@ function infoRowsEnemy(d){
   ];
 }
 /* 베리 정보 (현재 강화 반영) */
-function infoRowsBerry(){
+function infoRowsBerry(up=null,withNext=false){   // up = 지금 고른 강화 항목 id, withNext = 다음 레벨 미리보기 (강화 버튼에 마우스를 올렸을 때)
+  const lv=up?G.up[up]:0,nx=!!(up&&withNext&&lv<CFG.UP_MAX),n=lv+1;
+  const ch=(id,cur,next)=>nx&&up===id?`${cur} → ${next}`:cur,hl=id=>nx&&up===id;
   return [
-    ['최대 체력',stat.berryHp()],
+    ['최대 체력',ch('hp',stat.berryHp(),stat.berryHpAt(n)),hl('hp')],
     ['근령이 체력',stat.bedHp()],
-    ['근접 공격력',stat.meleeDmg()],
+    ['근접 공격력',ch('melee',stat.meleeDmg(),stat.meleeDmgAt(n)),hl('melee')],
     ['원거리 사거리',stat.rangedRange()],
-    ['원거리 공격력',stat.rangedDmg()],
-    ['원거리 관통',`${stat.pierce()}마리`],
-    ['공격 간격',`${stat.atkInt().toFixed(2)}초`],
+    ['원거리 공격력',ch('ranged',stat.rangedDmg(),stat.rangedDmgAt(n)),hl('ranged')],
+    ['원거리 관통',ch('ranged',`${stat.pierce()}마리`,`${n-1}마리`),hl('ranged')],
+    ['공격 간격',ch('aspd',`${stat.atkInt().toFixed(2)}초`,`${stat.atkIntAt(n).toFixed(2)}초`),hl('aspd')],
     ['이동 속도',CFG.BERRY_SPEED],
-    ['꿈 에너지',`초당 ${stat.energyRate().toFixed(2)}`],
+    ['꿈 에너지',ch('energy',`초당 ${stat.energyRate().toFixed(2)}`,`초당 ${stat.energyRateAt(n).toFixed(2)}`),hl('energy')],
   ];
 }
 /* 표: 왼쪽 이름, 오른쪽 값 (값이 길면 오른쪽 정렬로 줄바꿈). 끝난 y 반환 */
