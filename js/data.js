@@ -31,7 +31,7 @@ function timeReward(info,t){
 /* 아군 유닛 7종: 인형 병정은 처음부터, 나머지는 해당 월드(unlock)의 1번째 라운드를 클리어하면 합류 */
 const UNITS=[
   {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:65, atk:13, cost:5, cd:2.5,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
-  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:11, cd:6,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
+  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:11, cd:6,  color:'#f2b84b',lv4:'스턴 면역'},
   {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:45, atk:14, cost:12, cd:5,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:15, cd:8,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
   {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:16, cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
@@ -42,8 +42,7 @@ const UNITS=[
 /* 베리 영구 강화 5종 (꿈조각) */
 const BERRY_UPS=[
   {id:'hp',    name:'체력',        desc:'최대 체력'},
-  {id:'melee', name:'근접 무기',   desc:'휘두르기 공격력'},
-  {id:'ranged',name:'원거리 무기', desc:'던지기 공격력 / 관통 수'},
+  {id:'weapon',name:'무기',       desc:'근접·원거리 공격력 / 관통 수'},
   {id:'aspd',  name:'공격 속도',   desc:'공격 간격 (근접·원거리 공통)'},
   {id:'energy',name:'꿈 에너지',   desc:'꿈 에너지 생성 속도'},
 ];

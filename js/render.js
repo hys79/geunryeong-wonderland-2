@@ -283,9 +283,17 @@ function drawBattleWorld(){
   statusMarks(wg,bx,gy+4,b,B.t,gy-12);
   for(const l of B.lines){const a=clamp(l.life/l.max,0,1),x1=Math.round(l.x1-cx),x2=Math.round(l.x2-cx);R(wg,`rgba(210,210,225,${a.toFixed(2)})`,Math.min(x1,x2),gy-9,Math.abs(x2-x1),1);R(wg,`rgba(255,255,255,${a.toFixed(2)})`,x2-1,gy-11,2,5)}   // 갈고리 줄
   for(const s of B.shots){const x=Math.round(s.x-cx);if(x>-6&&x<VW+6)drawShot(wg,s,x,gy,t)}
+  if(B.shockT>0||(B.boss&&B.boss.shockT>0)){   // 충격파 예고: 바닥 전체에 붉은 경고띠
+    const pl=Math.floor(B.t*14)%2;R(wg,`rgba(255,70,50,${pl?0.42:0.2})`,0,gy-1,VW,6);R(wg,`rgba(255,200,120,${pl?0.5:0.25})`,0,gy-2,VW,1);
+  }
   for(const p of B.parts){
     if(p.num)continue;
     const x=Math.round(p.x-cx),y=Math.round(gy+p.y),a=clamp(p.life/p.max,0,1);
+    if(p.wave){   // 충격파: 바닥을 따라 퍼지는 타원 고리
+      const rr=p.r*(1-a)+6;wg.save();
+      wg.globalAlpha=a*0.45;wg.fillStyle=p.col;wg.beginPath();wg.ellipse(x,gy+4,rr,Math.max(4,rr*0.16),0,0,Math.PI*2);wg.fill();
+      wg.globalAlpha=Math.min(1,a*1.4);wg.strokeStyle='#ffffff';wg.lineWidth=2;wg.beginPath();wg.ellipse(x,gy+4,rr,Math.max(4,rr*0.16),0,0,Math.PI*2);wg.stroke();wg.restore();continue;
+    }
     if(p.glow){wg.save();wg.globalAlpha=a;wg.fillStyle=p.col;wg.beginPath();wg.arc(x,y,p.r*(1.2-0.5*a),0,Math.PI*2);wg.fill();wg.restore();continue}
     if(p.ring){   // 폭발: 불덩이가 커지며 사라지고, 흰 충격파 고리가 퍼져 나감
       const t=1-a,rr=p.r*(0.3+0.7*t);

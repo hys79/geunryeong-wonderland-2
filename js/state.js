@@ -15,7 +15,7 @@ const G={
   state:'title', time:0, ui:1,
   coins:0,                                   // 꿈조각 (영구 재화)
   prog:newProg(),
-  up:{hp:1,melee:1,ranged:1,aspd:1,energy:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 상점에는 없음)
+  up:{hp:1,weapon:1,aspd:1,energy:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 상점에는 없음)
   unitLv:UNITS.map(()=>1),                   // 유닛 레벨 (1~6)
   selWorld:0, selRound:0,                    // 레벨 선택 화면 / 현재 라운드
   shopTab:0, seen:{}, codexTab:0, codexSel:[0,0], shopSel:[0,0], shopFrom:'title', shopMsg:'',
@@ -33,12 +33,12 @@ const stat={
   unitScale:i=>1+CFG.UNIT_LV_STAT*(G.unitLv[i]-1),                       // 유닛 레벨당 체력·공격력 증가
   unitCd:i=>UNITS[i].cd*(1-CFG.UNIT_LV_CD*(G.unitLv[i]-1)),              // 유닛 레벨당 소환 쿨다운 감소
   meleeRange:()=>CFG.BERRY_MELEE_RANGE,
-  meleeDmgAt:lv=>Math.round(CFG.BERRY_MELEE*(1+CFG.UP.melee*(lv-1))),
-  meleeDmg:()=>stat.meleeDmgAt(G.up.melee),
+  meleeDmgAt:lv=>Math.round(CFG.BERRY_MELEE*(1+CFG.UP.weapon*(lv-1))),
+  meleeDmg:()=>stat.meleeDmgAt(G.up.weapon),
   rangedRange:()=>CFG.BERRY_RANGE,
-  rangedDmgAt:lv=>Math.round(CFG.BERRY_RANGED*(1+CFG.UP.ranged*(lv-1))),
-  rangedDmg:()=>stat.rangedDmgAt(G.up.ranged),
-  pierce:()=>G.up.ranged-1,                      // 관통 수 (맞을 때마다 피해 50% 감소)
+  rangedDmgAt:lv=>Math.round(CFG.BERRY_RANGED*(1+CFG.UP.weapon*(lv-1))),
+  rangedDmg:()=>stat.rangedDmgAt(G.up.weapon),
+  pierce:()=>G.up.weapon-1,                      // 관통 수 (맞을 때마다 피해 50% 감소)
   atkIntAt:lv=>CFG.BERRY_INT/(1+CFG.UP.aspd*(lv-1)),
   atkInt:()=>stat.atkIntAt(G.up.aspd),
 };
@@ -54,7 +54,8 @@ function load(){try{
   const mig=s.ver===1?1:0;   // v1 저장: 베리 레벨 +1
   G.coins=s.coins|0;
   if(Array.isArray(s.prog))WORLDS.forEach((w,i)=>{for(let r=0;r<w.rounds;r++)G.prog[i][r]=clamp(((s.prog[i]&&s.prog[i][r])|0),0,3)});
-  for(const k in G.up)G.up[k]=clamp((((s.up&&s.up[k])|0)+mig)||1,1,CFG.UP_MAX);
+  const su=Object.assign({},s.up);if(su.weapon==null)su.weapon=Math.max(su.melee|0,su.ranged|0);   // 예전 저장(근접/원거리 무기 따로): 둘 중 높은 레벨로 통합
+  for(const k in G.up)G.up[k]=clamp((((su[k])|0)+mig)||1,1,CFG.UP_MAX);
   if(s.seen&&typeof s.seen==='object')G.seen=s.seen;
   if(Array.isArray(s.unitLv))UNITS.forEach((u,i)=>{G.unitLv[i]=clamp(s.unitLv[i]|0||1,1,CFG.UP_MAX)});
 }catch(e){}}

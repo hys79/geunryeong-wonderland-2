@@ -57,7 +57,6 @@ function hitFx(x,dir,d,col,big,y=-9){
 }
 function dmg(ent,d,dir=0,o={}){
   const B=G.B,big=!!o.big;
-  if(ent.puff>0)d*=0.5;   // 푹신 방패 Lv4: 부풀어 있는 동안 받는 피해 절반
   if(ent.shield>0){   // 신기루 방벽: 보호막이 먼저 피해를 흡수
     const ab=Math.min(ent.shield,d);ent.shield-=ab;d-=ab;
     if(d<=0.01){ent.hurt=0.08;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.5,max:0.5,num:Math.max(1,Math.round(ab)),col:'#8fd0ee'});hitSfx();return}
@@ -94,6 +93,7 @@ function allies(){const B=G.B;return B.units.concat([B.berry])}
    같은 종류는 지속 중 중첩 불가 + 끝난 직후 2초 면역, 다른 종류는 서로 무관하게 적용 (베리 · 아군 · 적 공통) */
 function hasFx(e,t){const s=e.fx&&e.fx[t];return !!(s&&s.t>0)}
 function applyFx(e,type,dur,dps=0){
+  if(type==='stun'&&e.uid==='cushion'&&e.lv>=4)return false;   // 푹신 방패 Lv4: 스턴 면역
   const f=e.fx||(e.fx={}),s=f[type]||(f[type]={t:0,imm:0,tick:0,dps:0});
   if(s.t>0||s.imm>0)return false;
   s.t=dur;s.dps=dps;s.tick=0.5;
@@ -291,6 +291,27 @@ function updateNm(dt){
   }
 }
 
+/* ---------- 충격파: 얼음/보스 체력이 25%가 되면 1회. 베리를 뺀 모든 아군 유닛에게 최대 체력 20% 피해 + 기절 2초 ---------- */
+const SHOCK=CFG.SHOCK;
+function doShockwave(x){
+  const B=G.B;
+  for(const u of B.units)if(u.hp>0){dmg(u,u.max*SHOCK.pct,-1,{kb:1,big:true});applyFx(u,'stun',SHOCK.stun)}
+  B.parts.push({x,y:-2,vx:0,vy:0,g:0,life:0.9,max:0.9,wave:true,r:CFG.LANE_LEN*0.8,col:'#ffe9a8'});
+  B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:26,col:'#ff9a4a',core:'#fff1b8'});
+  B.banner={text:'충격파!',sub:'베리를 뺀 아군이 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.crack();sfx.smack();
+}
+function updateShock(dt){
+  const B=G.B,info=B.info;
+  if(info.w===0||B.over||B.finale)return;   // 튜토리얼에는 없음
+  if(info.boss){   // 보스 라운드: 보스 체력 25%가 되면 보스가 충격파를 준비 (모션 후 발동)
+    const e=B.boss;
+    if(e&&e.hp>0&&!B.bossDead&&!e.shockDone&&e.hp<=e.max*0.25){e.shockDone=true;e.shockT=SHOCK.windup;B.banner={text:'충격파 준비!',sub:ENEMY_BY_ID[e.id].name+'이(가) 힘을 모으고 있어요',t:SHOCK.windup+0.3};sfx.crack()}
+  }else{   // 일반 라운드: 얼음 체력 25%가 되면 얼음탑이 충격파를 발사
+    if(B.shockT>0){B.shockT-=dt;if(B.shockT<=0){B.shockT=0;doShockwave(bulbFront()+10)}}
+    else if(!B.shockDone&&B.ice.hp<=B.ice.max*0.25){B.shockDone=true;B.shockT=SHOCK.windup;B.banner={text:'충격파 준비!',sub:'얼음탑이 떨리고 있어요',t:SHOCK.windup+0.3};sfx.crack()}
+  }
+}
+
 /* ---------- 교전 (유닛/적 공통 AI) ---------- */
 function blocked(e,dir,list){for(const o of list)if(o!==e&&(o.x-e.x)*dir>0&&(o.x-e.x)*dir<3)return true;return false}
 function doUnitAttack(u){
@@ -318,7 +339,6 @@ function updateUnits(dt){
     if(u.puff>0)u.puff-=dt;
     const stunned=hasFx(u,'stun');
     u.cdT-=dt*rateMul(u)*(u.haste>0?1.4:1);
-    if(u.uid==='cushion'&&u.lv>=4&&!u.puffUsed&&u.hp<=u.max*0.5){u.puffUsed=true;u.puff=6;puff(u.x,-6,'#ffe9a8',10)}   // 푹신 방패 Lv4: 체력 절반 이하에서 빵빵하게 부풀기
     if(stunned)continue;
     if(u.kind==='bomb'){   // 핫팩 폭탄병: 아군 사이를 뚫고 달려가 첫 적과 닿은 뒤 일정 거리 더 돌파해서 폭발. 적이 없으면 전구 탑까지 가서 터짐
       if(u.dash==null&&nearest(B.enemies,u.x,u.range))u.dash=24;
@@ -419,6 +439,7 @@ function updateEnemies(dt){
     if(e.rageT>0)e.rageT-=dt;
     const atk=e.atk*(e.rageT>0?D.rage.mul:1);
     if(hasFx(e,'stun')){e.slamT=0;e.dblT=0;e.windT=0;e.dashing=false;e.leapT=0;continue}
+    if(e.shockT>0){e.shockT-=dt;e.atkT=Math.max(e.atkT,0.25);if(e.shockT<=0){e.shockT=0;doShockwave(e.x)}continue}   // 보스 충격파: 제자리에서 힘을 모은 뒤 발동
     if(e.hidden&&nearest(allies(),e.x,D.ambush.range)){e.hidden=false;e.first=true;puff(e.x,-8,'#d8b8ff',8);sfx.crack()}   // 모자 상자: 뚜껑이 열리며 기습
     if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜귀 권사: 도약 중
     if(D.charge){   // 굴러 폭탄 타이어: 경고 → 돌진 → 폭발
@@ -464,9 +485,9 @@ function updateEnemies(dt){
 function applyKnock(dt){   // 맞은 쪽이 뒤로 밀렸다가 멈춤
   const B=G.B;
   for(const e of B.enemies.concat(B.units,[B.berry])){
-    if(e.pull){const d=e.pull.to-e.x;if(Math.abs(d)<=3||e.hp<=0)e.pull=null;else{e.x+=Math.sign(d)*Math.min(Math.abs(d),300*dt);e.kbv=0;continue}}   // 갈고리에 끌려오는 중
+    if(e.pull){const d=e.pull.to-e.x;if(Math.abs(d)<=3||e.hp<=0)e.pull=null;else{e.x+=Math.sign(d)*Math.min(Math.abs(d),300*dt);if(e===B.berry)e.x=Math.min(e.x,bulbFront());e.kbv=0;continue}}   // 갈고리에 끌려오는 중
     if(!e.kbv)continue;
-    e.x=clamp(e.x+e.kbv*dt,12,CFG.LANE_LEN-12);
+    e.x=clamp(e.x+e.kbv*dt,12,e===B.berry?bulbFront():CFG.LANE_LEN-12);
     e.kbv*=Math.max(0,1-dt*11);if(Math.abs(e.kbv)<3)e.kbv=0;
   }
 }
@@ -515,7 +536,8 @@ function updateBerry(dt){
   const stun=hasFx(b,'stun'),dir=stun?0:(K.right?1:0)-(K.left?1:0);
   if(stun)b.atk=null;
   b.moving=dir!==0;
-  if(dir){b.x=clamp(b.x+dir*CFG.BERRY_SPEED*moveMul(b)*dt,12,CFG.LANE_LEN-12);b.ph+=dt;b.face=dir>0?'r':'l'}
+  if(dir){b.x=clamp(b.x+dir*CFG.BERRY_SPEED*moveMul(b)*dt,12,bulbFront());   // 얼음탑 앞까지만 (적 뒤로 넘어가 안전하게 공격하는 꼼수 방지)
+    b.ph+=dt;b.face=dir>0?'r':'l'}
   b.hurt=Math.max(0,b.hurt-dt);b.cdT-=dt*rateMul(b);
   const foe=nearest(B.enemies,b.x,stat.rangedRange());
   const mr=stat.meleeRange();
@@ -571,7 +593,7 @@ function updateBattle(dt){
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
-  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateNm(dt);sweepDead();
+  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);sweepDead();
   B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생
   if(B.ice.hp<=0){B.ice.hp=0;finishRound(true)}
   else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);

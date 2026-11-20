@@ -30,3 +30,6 @@
 
 ## 처치 보상 방식 변경
 적마다 정해 둔 보상(`reward`)과 `CFG.WORLD_REWARD` 는 폐기했다. 이제 보상 = round(`CFG.REWARD.base` × 스테이지 번호 × 종류 배율(`normal`/`elite`/`boss`)) 이다 (`data.js` 의 `enemyReward`). `econ.js`·`apply.py`·`finalize.js` 의 WORLD_REWARD 처리는 더 이상 쓰이지 않으니 다시 돌리지 말 것 (캠페인 시뮬레이션 `campaign.js` 로 경제만 확인).
+
+## 충격파 패치 이후 주의
+얼음·보스 체력 25% 충격파(`CFG.SHOCK`), 베리 얼음탑 통과 불가, 무기 업그레이드 통합(`G.up.weapon`), 스폰 상향/보상 하향이 반영되었다. 시뮬레이션 봇은 충격파에 대응하지 못해 보스 라운드에서 정체하므로 수치는 사람이 직접 플레이한 결과로 조정할 것 (`ref.js` 의 기준 강화 단계는 항목 수 감소에 맞춰 Nmax=58).

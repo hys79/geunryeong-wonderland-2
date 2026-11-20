@@ -3,9 +3,9 @@
 module.exports = function refStates(sim, opt) {
   opt = opt || {};
   const { UNITS, WORLDS, POL, CFG } = sim;
-  const Nmax = opt.Nmax || 64, p = opt.p || 0.9;
-  const BK = ['hp', 'melee', 'ranged', 'aspd', 'energy'];
-  const up = { hp: 0, melee: 0, ranged: 0, aspd: 0, energy: 0 }, ulv = UNITS.map(() => 1);
+  const Nmax = opt.Nmax || 58, p = opt.p || 0.9;
+  const BK = ['hp', 'weapon', 'aspd', 'energy'];
+  const up = { hp: 0, weapon: 0, aspd: 0, energy: 0 }, ulv = UNITS.map(() => 1);
   const out = []; let k = 0, steps = 0;
   const total = WORLDS.reduce((a, w) => a + w.rounds, 0);
   for (let w = 0; w < WORLDS.length; w++) for (let r = 0; r < WORLDS[w].rounds; r++) {

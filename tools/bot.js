@@ -12,7 +12,7 @@ const POL = {
   waitGap: 14,        // 더 좋은 유닛을 위해 에너지를 모으는 허용 폭
   react: 8,           // 몇 틱마다 판단 (8틱 = 0.27초)
   // 영구 강화 구매 가중치 (높을수록 먼저)
-  buy: { hp: 1.0, melee: 0.8, ranged: 0.6, aspd: 0.8, energy: 1.2, bear: 1.2, cushion: 1.0, slipper: 1.0, icepack: 0.8, squirrel: 0.7, hotpack: 0.7, star: 0.9 },
+  buy: { hp: 1.0, weapon: 0.7, aspd: 0.8, energy: 1.2, bear: 1.2, cushion: 1.0, slipper: 1.0, icepack: 0.8, squirrel: 0.7, hotpack: 0.7, star: 0.9 },
 };
 
 /* ---------- 가격 (밸런스 패치 전/후 모두 지원) ---------- */
@@ -115,7 +115,7 @@ function setState(st) {
 }
 
 /* ---------- 영구 강화 구매 정책 ---------- */
-const BERRY_KEYS = ['hp', 'melee', 'ranged', 'aspd', 'energy'];
+const BERRY_KEYS = ['hp', 'weapon', 'aspd', 'energy'];
 function nextPurchase(pol, budget) {
   let best = null, bs = Infinity;
   for (const k of BERRY_KEYS) {

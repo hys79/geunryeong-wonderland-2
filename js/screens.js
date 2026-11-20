@@ -131,8 +131,7 @@ function openShop(){G.shopFrom=(G.state==='levels'||G.state==='result')?G.state:
 function upStats(id,lv){
   return ({
     hp:()=>`${stat.berryHpAt(lv)}`,
-    melee:()=>`${stat.meleeDmgAt(lv)}`,
-    ranged:()=>`${stat.rangedDmgAt(lv)} / ${lv-1}`,
+    weapon:()=>`${stat.meleeDmgAt(lv)} / ${stat.rangedDmgAt(lv)} / ${lv-1}`,
     aspd:()=>`${stat.atkIntAt(lv).toFixed(2)}초`,
     energy:()=>`${stat.energyRateAt(lv).toFixed(2)}/초`,
   })[id]();
@@ -143,7 +142,7 @@ function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upSt
 function shopItems(tab){
   if(tab===0){
     const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:1,price:berryPrice(u.id,G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
-    const poses={hp:'heart',melee:'melee',ranged:'ranged',aspd:'run',energy:'sleep'};
+    const poses={hp:'heart',weapon:'weapon',aspd:'run',energy:'sleep'};
     return BERRY_UPS.map(u=>mk(u,poses[u.id]));
   }
   return UNITS.map((u,i)=>{const lv=G.unitLv[i];return {name:unitUnlocked(i)?u.name:'???',sub:u.role,desc:lv>=4?`특수 능력: ${u.lv4}`:'특수 능력: ??? (Lv4 해금)',
@@ -160,7 +159,7 @@ function drawShopFigure(it,t){
   if(it.pose==='bed')drawBed(sg,7,22);
   else if(it.unit!==undefined){if(!it.locked)drawPlush(sg,{i:it.unit,x:24,ph:t,hit:false},0,22)}
   else{
-    const p=it.pose;
+    const p=it.pose==='weapon'?(Math.floor(t/1.4)%2?'ranged':'melee'):it.pose;   // 무기: 근접·원거리 모션을 번갈아
     if(p==='melee'||p==='ranged')drawBerryAtk(sg,19,22,p,t);
     else if(p==='sleep')drawBerrySleep(sg,24,22,t);
     else if(p==='heart'){drawBerry(sg,20,22,'r',false,0,null,t);drawHeartIcon(sg,29,13,t)}
@@ -443,10 +442,10 @@ function infoRowsBerry(up=null,withNext=false){   // up = 지금 고른 강화 �
   return [
     ['최대 체력',ch('hp',stat.berryHp(),stat.berryHpAt(n)),hl('hp')],
     ['근령이 체력',stat.bedHp()],
-    ['근접 공격력',ch('melee',stat.meleeDmg(),stat.meleeDmgAt(n)),hl('melee')],
+    ['근접 공격력',ch('weapon',stat.meleeDmg(),stat.meleeDmgAt(n)),hl('weapon')],
     ['원거리 사거리',stat.rangedRange()],
-    ['원거리 공격력',ch('ranged',stat.rangedDmg(),stat.rangedDmgAt(n)),hl('ranged')],
-    ['원거리 관통',ch('ranged',`${stat.pierce()}마리`,`${n-1}마리`),hl('ranged')],
+    ['원거리 공격력',ch('weapon',stat.rangedDmg(),stat.rangedDmgAt(n)),hl('weapon')],
+    ['원거리 관통',ch('weapon',`${stat.pierce()}마리`,`${n-1}마리`),hl('weapon')],
     ['공격 간격',ch('aspd',`${stat.atkInt().toFixed(2)}초`,`${stat.atkIntAt(n).toFixed(2)}초`),hl('aspd')],
     ['이동 속도',CFG.BERRY_SPEED],
     ['꿈 에너지',ch('energy',`초당 ${stat.energyRate().toFixed(2)}`,`초당 ${stat.energyRateAt(n).toFixed(2)}`),hl('energy')],
