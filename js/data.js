@@ -34,7 +34,7 @@ const UNITS=[
   {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:11, cd:5,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
   {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:45, atk:14, cost:12, cd:4,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:15, cd:7,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
-  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:16, cd:8, color:'#c98a4a',lv4:'보라 음표 추가: 낮은 확률로 작은 범위 피해 + 넉백'},
+  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:16, cd:8, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
   {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:40, atk:160, cost:22, cd:12, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
   {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:50, atk:32, cost:30, cd:12, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
 ];
