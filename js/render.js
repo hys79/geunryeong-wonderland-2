@@ -336,10 +336,11 @@ function drawBattleHUD(){
   thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
   drawMinimap(340,46,280,6);
   if(B.camFree)button(395,68,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
-  {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간
-    glass(16,12,96,34);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,29,17,C.cream,'center','');
-    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,64,58,11,B.t<=par?C.cream:C.sub,'center','','normal')}
-  glass(796,12,100,34);coinIcon(814,29,7);txt(String(B.earned),832,30,16,C.cream,'left','');   // 이번 라운드 처치 보상
+  const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
+  {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
+    glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');
+    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,120,12+BOX_H/2,12,B.t<=par?C.cream:C.sub,'left','','normal')}
+  glass(796,12,100,BOX_H);coinIcon(814,12+BOX_H/2,7);txt(String(B.earned),832,12+BOX_H/2+1,16,C.cream,'left','');   // 이번 라운드 처치 보상
   glass(16,430,330,34);  // 꿈 에너지
   txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
   bar(108,439,170,16,B.energy/CFG.ENERGY_MAX,C.amber);
