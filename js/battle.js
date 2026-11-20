@@ -603,6 +603,8 @@ function useSkill(wx){
 function skillHit(b){
   const B=G.B,R=stat.skillRadius(),d=stat.skillDmg();
   for(const e of B.enemies)if(e.hp>0&&!(e.protect>0)&&Math.abs(e.x-b.x)<=R)dmg(e,d,e.x>=b.x?1:-1,{kb:30});
+  B.parts.push({x:b.x,y:-6,vx:0,vy:0,g:0,life:0.28,max:0.28,wave:true,r:R*1.1,col:'#ffffff'});   // 타격 파동
+  B.shake=Math.max(B.shake,0.7);
 }
 function updateSkill(dt){
   const B=G.B,b=B.berry,s=b.sk,S=CFG.SKILL;
@@ -617,10 +619,11 @@ function updateSkill(dt){
   b.face=d>=0?'r':'l';b.moving=true;b.ph+=dt*2;
   if(Math.abs(d)<=step){
     b.x=goal;
-    if(s.phase==='dash'){s.phase='spin';s.t=0;s.tick=0}
-    else{b.sk=null;b.moving=false;b.face='r'}
+    if(s.phase==='dash'){s.phase='spin';s.t=0;s.tick=0;puff(b.x,-4,'#f0e4c8',8);sfx.smack()}
+    else{b.sk=null;b.moving=false;b.face='r';puff(b.x,-4,'#f0e4c8',6)}
   }else{
     b.x+=Math.sign(d)*step;
+    if(Math.random()<0.5)B.parts.push({x:b.x,y:-2,vx:(Math.random()-.5)*20,vy:-8-Math.random()*10,g:20,life:0.3,max:0.3,col:'#e8e0c8',sz:1});   // 달릴 때 먼지
   }
 }
 function updateBerry(dt){

@@ -296,7 +296,7 @@ function drawBattleWorld(){
     R(wg,`rgba(255,226,122,${(0.16+0.08*pl).toFixed(2)})`,x0,gy+3,x1-x0,4);
   }
   if(b.sk&&b.sk.phase==='spin'){   // 휠윈드 범위 표시: 바닥의 흰 타원
-    const R2=stat.skillRadius(),pl=0.5+0.5*Math.sin(B.t*30);wg.save();wg.strokeStyle='rgba(255,255,255,.35)';wg.fillStyle='rgba(255,255,255,.08)';wg.lineWidth=1;
+    const R2=stat.skillRadius(),pl=0.5+0.5*Math.sin(B.t*30);wg.save();wg.strokeStyle=`rgba(255,255,255,${(0.35+0.3*pl).toFixed(2)})`;wg.fillStyle='rgba(255,255,255,.10)';wg.lineWidth=1;
     wg.beginPath();wg.ellipse(bx,gy+5,R2,R2*0.3,0,0,Math.PI*2);wg.fill();wg.stroke();wg.restore();
   }
   if(flashing(b))drawFlash((g,fx,fy)=>drawB(g,fx,fy),bx,gy,4);else drawB(wg,bx,gy+4);
