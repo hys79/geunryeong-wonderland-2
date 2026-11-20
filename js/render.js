@@ -335,7 +335,7 @@ function drawBattleHUD(){
   const thin=(x,label,v,col)=>{txt(label,x,34,11,C.cream,'left','','normal');mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+34,30,72,8);mg.fillStyle=col;mg.fillRect(x+34,30,Math.round(72*clamp(v,0,1)),8);borderRect(x+34,30,72,8,1,C.deep);txt(pct(v),x+138,34,11,C.cream,'right','','normal')};
   thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
   drawMinimap(340,46,280,6);
-  if(B.camFree)button(395,68,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
+  if(B.camFree)button(395,94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');
@@ -360,14 +360,14 @@ function drawBattleHUD(){
   });
 }
 /* 악몽의 가호 상태 표시 (왼쪽 위): 다음 발동까지 / 발동 중 남은 시간. 발동 2초 전에는 경고 */
-function drawNmHud(B){
-  const n=B.nm,x=16,y=74,w=214,h=34,act=n.active>0;
+function drawNmHud(B){   // 간소화: 미니맵 아래 중앙에 한 줄 + 얇은 막대
+  const n=B.nm,w=200,h=22,x=480-w/2,y=66,act=n.active>0;
   glass(x,y,w,h);
   const warn=n.warn&&Math.floor(B.t*6)%2===0;
-  txt('악몽의 가호',x+10,y+11,12,warn?'#ff9a8a':'#d9c9ff','left','','normal');
-  txt(act?`발동 중 ${Math.ceil(n.active)}초`:(n.warn?'곧 발동!':`${Math.ceil(n.next)}초 후`),x+w-10,y+11,12,act?'#e8d8ff':(warn?'#ff9a8a':C.cream),'right','','normal');
-  const v=act?n.active/n.rule.dur:1-n.next/n.rule.every;
-  mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+10,y+20,w-20,8);mg.fillStyle=act?'#b08ae8':(warn?'#ff7a6a':'#7a5fc0');mg.fillRect(x+10,y+20,Math.round((w-20)*clamp(v,0,1)),8);borderRect(x+10,y+20,w-20,8,1,C.deep);
+  txt('악몽의 가호',x+10,y+10,11,warn?'#ff9a8a':'#d9c9ff','left','','normal');
+  txt(act?`발동 중 ${Math.ceil(n.active)}`:(n.warn?'곧 발동!':`${Math.ceil(n.next)}초`),x+w-10,y+10,11,act?'#e8d8ff':(warn?'#ff9a8a':C.cream),'right','','normal');
+  const v=act?n.active/(n.cur||n.rule).dur:1-n.next/n.rule.every;
+  mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+6,y+17,w-12,3);mg.fillStyle=act?'#b08ae8':(warn?'#ff7a6a':'#7a5fc0');mg.fillRect(x+6,y+17,Math.round((w-12)*clamp(v,0,1)),3);
 }
 /* 머리 위에 뜨는 체력 바 + % (베리 · 전구 얼음 · 보스 공통). sx = 가운데 x, top = 바의 위쪽 y */
 function floatHp(sx,top,v,col,w=64,label,inside=false){
