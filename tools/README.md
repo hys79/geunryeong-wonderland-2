@@ -27,3 +27,6 @@
 
 ## 악몽 챌린지 (월드 7) 주의
 월드 7(악몽 챌린지 7-1~7-3)은 시뮬레이션 보정 대상이 아니라 `CFG.CHALLENGE`(config.js)로 직접 조정한다. `apply.py` 는 CFG 밸런스 블록을 통째로 다시 쓰므로, 다시 돌리면 `CHALLENGE` 줄과 각 배열의 월드 7 칸(WORLD_HP/ATK/REWARD, CLEAR_MAX, PAR[7])이 사라진다 — 실행 후 복원할 것.
+
+## 처치 보상 방식 변경
+적마다 정해 둔 보상(`reward`)과 `CFG.WORLD_REWARD` 는 폐기했다. 이제 보상 = round(`CFG.REWARD.base` × 스테이지 번호 × 종류 배율(`normal`/`elite`/`boss`)) 이다 (`data.js` 의 `enemyReward`). `econ.js`·`apply.py`·`finalize.js` 의 WORLD_REWARD 처리는 더 이상 쓰이지 않으니 다시 돌리지 말 것 (캠페인 시뮬레이션 `campaign.js` 로 경제만 확인).
