@@ -84,12 +84,19 @@ addEventListener('wheel',e=>{
 },{passive:false});
 
 /* ---------- 메인 루프 ---------- */
+/* 화면별 배경음악: 메뉴 / 월드 1~5 곡 / 보스 라운드 · 월드 6·7(boss battle) */
+function moodFor(){
+  if(G.state!=='play'||!G.B)return 'menu';
+  const i=G.B.info;
+  if(i.boss||i.w>=6)return 'boss';
+  return 'w'+Math.max(1,i.w);
+}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   mg.setTransform(G.ui,0,0,G.ui,0,0);mg.imageSmoothingEnabled=false;
   UI.buttons.length=0;UI.sliders.length=0;UI.hover=false;
-  setMood(G.state==='play'?(G.B&&G.B.info.boss?'boss':'play'):'menu');
+  setMood(moodFor());
   G.time+=G.state==='play'?0:dt;
   switch(G.state){
     case 'title':drawTitle();break;

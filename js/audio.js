@@ -9,7 +9,12 @@
 const MUSIC_FILES={
   menu:['audio/background.mp3'],
   play:['audio/game.mp3'],
-  boss:['audio/boss battle.mp3'],   // 보스 라운드 전용
+  w1:['audio/world1.mp3','audio/game.mp3'],   // 월드별 배경음악 (튜토리얼은 월드 1 곡). 파일이 없으면 game.mp3 → 내장 음악
+  w2:['audio/world2.mp3','audio/game.mp3'],
+  w3:['audio/world3.mp3','audio/game.mp3'],
+  w4:['audio/world4.mp3','audio/game.mp3'],
+  w5:['audio/world5.mp3','audio/game.mp3'],
+  boss:['audio/boss battle.mp3'],   // 보스 라운드 + 월드 6·7 (악몽 챌린지)
 };
 const MUSIC_START={};   // 필요하면 {menu:초} 로 처음 재생 시작 시점을 지정
 const BGM_GAIN=0.25;   // 배경음악 기본 음량 배율 (슬라이더 100% = 이 값). 더 줄이려면 숫자를 낮추세요.
@@ -123,7 +128,7 @@ function tone(f,t,d,type,v){
 }
 function scheduleMusic(){
   if(!AC)return;
-  const m=MUSIC[mus.mood],dur=60/m.bpm/2;
+  const m=MUSIC[mus.mood]||MUSIC.play,dur=60/m.bpm/2;   // 내장 음악은 월드별 곡이 없으므로 play 를 대신 씀
   if(mus.next<AC.currentTime-0.5)mus.next=AC.currentTime+0.05;   // 탭이 멈췄다 돌아온 경우 따라잡기 방지
   if(fileTrack[mus.mood]){mus.next=AC.currentTime+0.1;return}      // mp3가 있으면 내장 음악은 쉬기
   while(mus.next<AC.currentTime+0.35){
@@ -134,6 +139,10 @@ function scheduleMusic(){
   }
 }
 function startMusic(){mus.next=AC.currentTime+0.1;mus.timer=setInterval(scheduleMusic,100)}
-function setMood(name){if(mus.mood!==name){mus.mood=name;mus.step=0;refreshMusic()}}
+const musResolving={};
+function setMood(name){
+  if(fileTrack[name]===undefined&&!musResolving[name]&&MUSIC_FILES[name]){musResolving[name]=true;resolveTrack(name)}   // 곡 파일은 처음 필요할 때 불러옴 (한꺼번에 내려받지 않음)
+  if(mus.mood!==name){mus.mood=name;mus.step=0;refreshMusic()}
+}
 
-try{resolveTrack('menu');resolveTrack('play');resolveTrack('boss')}catch(e){}
+try{musResolving.menu=true;resolveTrack('menu')}catch(e){}
