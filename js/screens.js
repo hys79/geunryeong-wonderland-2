@@ -169,7 +169,7 @@ function drawShopFigure(it,t){
   mg.imageSmoothingEnabled=false;
   const w=48*S,h=24*S;
   if(it.locked){mg.globalAlpha=1;txt('?',bx,by-70,72,C.sub,'center',C.deep)}
-  else mg.drawImage(spr,bx-24*S,by-22*S,w,h);
+  else mg.drawImage(spr,bx-24*S,by-22*S+(it.unit!==undefined?2*S:0),w,h);   // 꿈 친구는 베리와 발 높이를 맞추려고 2칸(20px) 아래로
 }
 function shopCardSmall(x,y,w,h,it,onClick){
   button(x,y,w,h,'',onClick,{style:'soft',
