@@ -304,7 +304,7 @@ function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, �
 function codexRows(tab){
   if(tab===0)return [{label:'꿈 친구들',sub:'',start:0,len:7}];
   const names=['범용 적','월드 1','월드 2','월드 3','월드 4','월드 5','월드 6'];
-  const subs=['',...[1,2,3,4,5,6].map(w=>WORLDS[w].name)];
+  const subs=['',...[1,2,3,4,5,6].map(w=>worldUnlocked(w)?WORLDS[w].name:'???')];   // 아직 열리지 않은 월드는 이름도 ???
   const cnt=w=>ENEMIES.filter(e=>e.world===w&&(e.kind==='world'||e.kind==='elite'||e.kind==='boss')).length;
   const lens=[ENEMIES.filter(e=>e.kind==='generic').length,cnt(1),cnt(2),cnt(3),cnt(4),cnt(5),cnt(6)];   // 칸 수는 적 데이터에서 계산 (월드 2는 모래 병사 포함 5칸)
   let start=0;return lens.map((len,i)=>{const r={label:names[i],sub:subs[i],start,len};start+=len;return r});
