@@ -26,7 +26,7 @@ const CFG = {
   SPAWN_CAP: { ranged: [3, 3, 3, 4, 4, 5, 5, 5], aoe: [1, 2, 2, 2, 3, 3, 3, 3] },   // 필드에 동시에 있을 수 있는 일반·월드 특수 원거리 적 / 광역 적 수 (인덱스 = 월드, 서로 따로 셈. 정예·보스는 제외. 가득 차면 근접 적으로 대신 뽑음)
   LIFESPAN: { bear: 25, cushion: 50, slipper: 35, icepack: 35, squirrel: 35, hotpack: 0, star: 35 },   // 꿈 친구 수명(초). 0 = 수명 없음 (핫팩 폭탄병은 자폭하므로)
   LIFE_LV: 0.05, LIFE_WARN: 6, LIFE_FADE: 0.9,   // 레벨당 수명 +5%, 남은 시간이 이 이하(초)면 점멸, 사라질 때 서서히 투명해지는 시간(초)
-  SKILL: { cd: 15, cdLv: 1, dmg: 0.9, dmgLv: 0.15, radius: 24, radiusLv: 0, reach: 64, ticks: 7, spinT: 1.05, dashSpd: 260 },   // 베리 스킬(우클릭 휠윈드): 쿨다운(레벨당 감소), 한 번 맞을 때 피해 = 근접 공격력 × dmg (레벨당 증가), 타격 범위(고정), 사용 가능 거리(reach: 베리 기준 좌우), 회전 중 타격 횟수·시간, 달리는 속도
+  SKILL: { cd: 15, cdLv: 1, dmg: 0.9, dmgLv: 0.15, radius: 24, radiusLv: 0, reach: 64, ticks: 5, spinT: 0.7, dashSpd: 340 },   // 베리 스킬(우클릭 휠윈드): 쿨다운(레벨당 감소), 한 번 맞을 때 피해 = 근접 공격력 × dmg (레벨당 증가), 타격 범위(고정), 사용 가능 거리(reach: 베리 기준 좌우), 회전 중 타격 횟수·시간, 달리는 속도
   ALLY_KB: 60,   // 아군(유닛·베리)이 피해를 받을 때 최소 넉백 세기 (약한 넉백)
   SHOCK: { pct: 0.2, stun: 5, kb: 520, windup: 1.0 },   // 충격파(얼음·보스 체력 25%에서 1회): 베리 제외 아군 최대 체력 비례 피해(pct) + 기절(초), 베리 포함 아군 전체 강한 넉백(kb), 발동 전 예고 시간(초)
   ICE: { base: 2382, perWorld: 397, perRound: 397, boss: 1.6, tutorial: 0.7 }, // 전구 얼음 체력 = (base + perWorld×월드 + perRound×라운드) × 보스 배율 × 튜토리얼 배율

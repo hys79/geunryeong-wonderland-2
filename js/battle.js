@@ -595,10 +595,7 @@ function sweepDead(){
 function useSkill(wx){
   const B=G.B;if(!B)return false;const b=B.berry;
   if(B.over||B.finale||b.sk||b.skCd>0||b.hp<=0||hasFx(b,'stun')){if(b&&!b.sk&&b.skCd>0)sfx.no();return false}
-  if(Math.abs(wx-b.x)>CFG.SKILL.reach){   // 너무 멀리는 사용 불가
-    sfx.no();B.parts.push({x:b.x,y:-26,vx:0,vy:-14,g:0,life:0.9,max:0.9,num:'너무 멀어요',col:'#ffe9a8'});return false;
-  }
-  const tx=clamp(wx,16,bulbFront());
+  const tx=clamp(clamp(wx,b.x-CFG.SKILL.reach,b.x+CFG.SKILL.reach),16,bulbFront());   // 최대 사거리 밖을 누르면 최대 사거리 끝에서 시전
   b.sk={phase:'dash',ox:b.x,tx,t:0,tick:0};
   b.skCd=b.skCdMax=stat.skillCd();b.atk=null;b.face=tx>=b.x?'r':'l';
   sfx.start();return true;
@@ -606,8 +603,6 @@ function useSkill(wx){
 function skillHit(b){
   const B=G.B,R=stat.skillRadius(),d=stat.skillDmg();
   for(const e of B.enemies)if(e.hp>0&&!(e.protect>0)&&Math.abs(e.x-b.x)<=R)dmg(e,d,e.x>=b.x?1:-1,{kb:30});
-  B.parts.push({x:b.x,y:-6,vx:0,vy:0,g:0,life:0.28,max:0.28,wave:true,r:R*1.1,col:'#ffffff'});
-  B.shake=Math.max(B.shake,0.7);
 }
 function updateSkill(dt){
   const B=G.B,b=B.berry,s=b.sk,S=CFG.SKILL;
@@ -622,11 +617,10 @@ function updateSkill(dt){
   b.face=d>=0?'r':'l';b.moving=true;b.ph+=dt*2;
   if(Math.abs(d)<=step){
     b.x=goal;
-    if(s.phase==='dash'){s.phase='spin';s.t=0;s.tick=0;puff(b.x,-4,'#f0e4c8',8);sfx.smack()}
-    else{b.sk=null;b.moving=false;b.face='r';puff(b.x,-4,'#f0e4c8',6)}
+    if(s.phase==='dash'){s.phase='spin';s.t=0;s.tick=0}
+    else{b.sk=null;b.moving=false;b.face='r'}
   }else{
     b.x+=Math.sign(d)*step;
-    if(Math.random()<0.5)B.parts.push({x:b.x,y:-2,vx:(Math.random()-.5)*20,vy:-8-Math.random()*10,g:20,life:0.3,max:0.3,col:'#e8e0c8',sz:1});   // 달릴 때 먼지
   }
 }
 function updateBerry(dt){
