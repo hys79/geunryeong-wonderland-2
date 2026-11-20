@@ -89,7 +89,11 @@ function hurtIce(d,big){
 }
 function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){if(e.protect>0)continue;const d=Math.abs(e.x-x);   // 스폰 보호 중인 적은 목표가 되지 않음
     if(d<bd){bd=d;best=e}}return best}
-function allies(){const B=G.B;return B.units.concat([B.berry])}
+function allies(){   // 아군(유닛 + 베리) 목록. 프레임마다 여러 번 불리므로 유닛 배열이 바뀔 때만 다시 만듦
+  const B=G.B;
+  if(B._alU!==B.units||B._alN!==B.units.length){B._alU=B.units;B._alN=B.units.length;B._al=B.units.concat([B.berry])}
+  return B._al;
+}
 
 /* ---------- 상태이상: 둔화 / 화상 / 기절 ----------
    같은 종류는 지속 중 중첩 불가 + 끝난 직후 2초 면역, 다른 종류는 서로 무관하게 적용 (베리 · 아군 · 적 공통) */
@@ -321,7 +325,6 @@ function blocked(e,dir,list){for(const o of list)if(o!==e&&(o.x-e.x)*dir>0&&(o.x
 function doUnitAttack(u){
   const B=G.B,id=u.uid,foe=nearest(B.enemies,u.x,u.range),lv4=u.lv>=4;
   u.atkT=0.2;
-  if(u.kind==='bomb'){explode('a',u.x+8,24,u.atk,{fx:lv4?['burn',4,u.atk*0.06]:null,vfx:'bomb'});u.hp=0;return}   // 핫팩 Lv4: 폭발에 맞은 적은 화상
   if(u.kind==='melee'){foe?dmg(foe,u.atk,1,{kb:50}):hurtIce(u.atk);return}
   if(u.kind==='aoe'){shoot('a',u.x+6,1,u.atk,'star',{speed:55,aoe:16,life:3,zone:lv4});return}                 // 야광별 Lv4: 빛 영역
   if(id==='icepack')shoot('a',u.x+6,1,u.atk,'snow',{speed:100,aoe:13,soft:true,fx:['slow',2.5],bonus:lv4});   // 작은 범위 + 둔화, Lv4: 둔화 중인 적에게 +40%

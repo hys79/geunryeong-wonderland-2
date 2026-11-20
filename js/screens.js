@@ -289,15 +289,24 @@ function codexEntries(tab){
   return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
 }
 const cdc=document.createElement('canvas');cdc.width=64;cdc.height=64;const cdg=cdc.getContext('2d',{willReadFrequently:true});   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
-const CODEX_SC={b6:1.7};
+const CODEX_SC={b6:1.7},CODEX_BB={};
 function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 영역 sx/sy/sw/sh)를 돌려줌. 적은 실제 그려진 영역만 잘라 정수 배율로 확대(번짐 없음)
   if(en.tab===1){
     cdg.clearRect(0,0,64,64);
     if(en.known)drawEnemy(cdg,en.id,32,58,t,false,CODEX_SC[en.id]||1);
-    const d=cdg.getImageData(0,0,64,64).data;let x0=64,x1=-1,y0=64,y1=-1;
-    for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-    if(x1<0)return {cv:cdc,sx:0,sy:0,sw:1,sh:1};
-    return {cv:cdc,sx:x0,sy:y0,sw:x1-x0+1,sh:y1-y0+1};
+    const key=en.id+(en.known?'':'?'),bb=CODEX_BB[key];   // 잘라낼 영역은 처음 한 번만 계산 (매 프레임 getImageData 방지)
+    if(bb)return {cv:cdc,sx:bb.sx,sy:bb.sy,sw:bb.sw,sh:bb.sh};
+    let x0=64,x1=-1,y0=64,y1=-1;   // 애니메이션 여러 프레임을 합쳐서 잘라낼 영역을 한 번만 계산
+    for(let k=0;k<8;k++){
+      cdg.clearRect(0,0,64,64);if(en.known)drawEnemy(cdg,en.id,32,58,k*0.3,false,CODEX_SC[en.id]||1);
+      const d=cdg.getImageData(0,0,64,64).data;
+      for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(!en.known)break;
+    }
+    cdg.clearRect(0,0,64,64);if(en.known)drawEnemy(cdg,en.id,32,58,t,false,CODEX_SC[en.id]||1);
+    const r=x1<0?{sx:0,sy:0,sw:1,sh:1}:{sx:x0,sy:y0,sw:x1-x0+1,sh:y1-y0+1};
+    CODEX_BB[key]=r;
+    return {cv:cdc,...r};
   }
   sg.clearRect(0,0,48,24);
   if(en.known)drawPlush(sg,{i:en.i,x:24,ph:t*0.6,hit:true,atkT:0,hurt:0},0,22);
@@ -479,11 +488,6 @@ function sheetHeight(rows,w,size=13,rh=19){
     h+=17+Math.max(1,n)*16+4;
   }
   return h;
-}
-/* ⓘ 정보 버튼 (32x32) */
-function infoButton(x,y,on,onClick,disabled=false){
-  button(x,y,32,32,'',onClick,{style:on?'primary':'secondary',disabled,
-    draw:(bx,by,bw,bh)=>{const c=disabled?C.sub:(on?C.ink:C.cream);R(mg,c,bx+14,by+7,4,4);R(mg,c,bx+13,by+13,6,3);R(mg,c,bx+14,by+16,4,9);R(mg,c,bx+12,by+24,8,2)}});
 }
 
 /* ---------- 조작법 ---------- */

@@ -36,10 +36,10 @@ function coinIcon(x,y,r=9){
 }
 /* 8비트 하트 (s = 한 칸 크기, 7x6칸) */
 const HEART=['0110110','1111111','1111111','0111110','0011100','0001000'];
+const HEART_CELLS=[];for(let r=0;r<6;r++)for(let c=0;c<7;c++)if(HEART[r][c]==='1')HEART_CELLS.push([r,c]);
 function drawHeart(x,y,s,filled){
   // 칸마다 따로 칠하면 화면 배율에 따라 칸 사이에 가는 틈이 보임 → 겹치는 사각형을 한 번의 경로로 합쳐서 칠함
-  const cells=[];
-  for(let r=0;r<6;r++)for(let c=0;c<7;c++)if(HEART[r][c]==='1')cells.push([r,c]);
+  const cells=HEART_CELLS;
   mg.fillStyle=C.deep;mg.beginPath();
   for(const [r,c] of cells)mg.rect(x+c*s-1,y+r*s-1,s+2,s+2);
   mg.fill();
