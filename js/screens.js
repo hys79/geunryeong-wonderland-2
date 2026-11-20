@@ -57,7 +57,7 @@ function drawTitle(){
   button(430,532,100,36,'도감',()=>{G.state='codex'},{style:'secondary',size:15});
   button(540,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
   coinPill(16,12,140);
-  txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
+  txt(`전구 ${totalCleared()} / ${worldUnlocked(7)?TOTAL_ROUNDS:TOTAL_ROUNDS-WORLDS[7].rounds}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
 }
 
 /* ---------- 레벨 선택 ---------- */
@@ -71,6 +71,7 @@ function drawLevels(){
   // 왼쪽: 월드 목록
   WORLDS.forEach((W,i)=>{
     const open=worldUnlocked(i),sel=G.selWorld===i,y=112+i*50;
+    if(i===7&&!open)return;   // 악몽 챌린지는 월드 6을 클리어하기 전까지 목록에 나타나지 않음
     button(24,y,262,46,'',()=>{G.selWorld=i},{style:sel?'primary':(open?'card':'soft'),disabled:!open,
       draw:(x,yy,w,h)=>{
         const col=sel?C.ink:(open?C.ink:C.sub);

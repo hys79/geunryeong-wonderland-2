@@ -183,10 +183,10 @@ function statusMarks(g,x,gy,e,t,top){
   const BB=G.B,ar=BB&&nmRule();if(e.side==='e'&&ar&&ar.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
   if(e.haste>0){R(g,'#f7d85a',x+4,top-2,2,2);R(g,'#f7d85a',x+3,top,2,1);R(g,'#fff1b8',x+4,top+1,2,2)}
 }
-function hpBar(g,x,gy,hp,max,col,top=20){
+function hpBar(g,x,gy,hp,max,col,top=20,elite=false){   // 정예는 금색 + 더 굵은 바로 구분
   if(hp>=max)return;
-  const w=10,v=Math.max(1,Math.round(w*hp/max));
-  R(g,"#14262c",x-6,gy-top,w+2,3);R(g,col,x-5,gy-top+1,v,1);
+  const w=elite?14:10,v=Math.max(1,Math.round(w*hp/max)),h=elite?2:1;
+  R(g,"#14262c",x-w/2-1,gy-top,w+2,h+2);R(g,col,x-w/2,gy-top+1,v,h);
 }
 
 /* ---------- 전투 장면 ---------- */
@@ -268,7 +268,7 @@ function drawBattleWorld(){
       wg.beginPath();wg.arc(Math.round(x),cy2,rr,0,Math.PI*2);wg.fill();wg.stroke();wg.restore();
     }
     if(e.rageT>0)for(let i=0;i<4;i++)R(wg,i%2?'#ff7a2a':'#ffcf4a',Math.round(x)-5+i*3,gy-12-Math.floor(((B.t*8+i*1.3)%1)*8),2,2);   // 분노: 붉은 불꽃
-    if(D.kind!=='boss')hpBar(wg,Math.round(x),gy,e.hp,e.max,'#b08ae8',e.id==='hippo'?24:(e.id==='snake'||e.id==='emperor'||e.id==='jackal'?27:20));
+    if(D.kind!=='boss')hpBar(wg,Math.round(x),gy,e.hp,e.max,D.kind==='elite'?'#ffc83c':'#b08ae8',e.id==='hippo'?24:(e.id==='snake'||e.id==='emperor'||e.id==='jackal'?27:20),D.kind==='elite');
   }
   for(const u of B.units.slice().sort((a,c)=>(a.yo||0)-(c.yo||0))){
     const gy=BATTLE_GY+(u.yo||0),x=u.x-cx;if(x<-20||x>VW+20)continue;

@@ -14,7 +14,7 @@ const CFG = {
   UNIT_SPEED: 26,       // (임시) 유닛 이동 속도
 
   /* ===== 밸런스 수치 (tools/ 의 시뮬레이션으로 조정. 엑셀 balance_data.xlsx 와 같은 값) ===== */
-  UP: { hp: 25, melee: 0.2, ranged: 0.2, aspd: 0.1, energy: 0.15 },   // 베리 강화 1레벨당 증가 (체력 +값 / 공격력·공격속도 +비율 / 에너지 +값)
+  UP: { hp: 25, melee: 0.2, ranged: 0.2, aspd: 0.1, energy: 0.2 },   // 베리 강화 1레벨당 증가 (체력 +값 / 공격력·공격속도 +비율 / 에너지 +값)
   BERRY_MELEE: 14, BERRY_RANGED: 8, BERRY_INT: 0.9, BERRY_RANGE: 84,        // 베리 기본 근접·원거리 공격력, 기본 공격 간격(초), 원거리 사거리
   UNIT_LV_STAT: 0.1, UNIT_LV_CD: 0.033,                                       // 꿈 친구 1레벨당 체력·공격력 증가율, 소환 쿨다운 감소율
   PRICE: [30, 60, 130, 230, 370, 550],                                        // 강화 가격: 현재 레벨 1→2, …, 6→7. 베리 5종·꿈 친구 7종 모두 같은 가격표
@@ -22,9 +22,9 @@ const CFG = {
   WORLD_ATK: [0.9, 1, 1.15, 1.32, 1.51, 1.72, 1.98, 1.98],                            // 월드별 적 공격력 배율
   WORLD_REWARD: [0.5, 0.5, 0.82, 1.14, 1.46, 1.78, 2.1, 2.1],                                        // 월드별 처치 보상 배율
   DARK_HP: 1.25, DARK_ATK: 1.15,                                              // 월드 6 어둠 오염 졸개 추가 배율 (보스 제외)
-  CHALLENGE: { hp: 1.25, atk: 1.2, boss: 1.2, nmEvery: 14, rate: [0.85, 1.15, 1] },   // 월드 7 악몽 챌린지: 일반 적 체력·공격력 추가 배율(정예 제외), 보스 체력 배율, 악몽의 가호 주기(초), 라운드별 스폰 간격 배율
+  CHALLENGE: { mob: { hp: 1.25, atk: 1.2 }, elite: { hp: 1.5, atk: 1.3 }, boss: { hp: 1.3, atk: 1.2 }, nmEvery: 14, rate: [0.8, 1.4, 1.3] },   // 월드 7 악몽 챌린지: 일반 적/정예/보스(그림자 베리 제외) 체력·공격력 추가 배율, 악몽의 가호 주기(초), 라운드별 스폰 간격 배율
   ICE: { base: 2382, perWorld: 397, perRound: 397, boss: 1.6, tutorial: 0.7 }, // 전구 얼음 체력 = (base + perWorld×월드 + perRound×라운드) × 보스 배율 × 튜토리얼 배율
-  SPAWN: { base: 7.2, perRound: 0.45, perWorld: 0.3, tutorial: 7.5, boss: 1.5, min: 2.6, waveMin: 1, rampT: 700, rampMin: 0.85 },   // 일반 스폰 간격(초)
+  SPAWN: { base: 6.5, perRound: 0.4, perWorld: 0.27, tutorial: 6.8, boss: 1.6, min: 2.3, waveMin: 1, rampT: 700, rampMin: 0.85 },   // 일반 스폰 간격(초)
   WAVE: { first: 30, every: 38, dur: 7, calm: 6, rush: 0.3, breath: 1.6 },   // 웨이브 (몰려옴 중 간격 배율 rush, 직후 숨 돌리기 배율 breath)
   CLEAR_MAX: [20, 45, 70, 95, 120, 145, 170, 170],                                // 월드별 시간 보상(클리어 보상) 최대치
   FIRST_CLEAR: 40,                                                            // 첫 클리어 보너스
