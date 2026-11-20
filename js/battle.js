@@ -14,7 +14,7 @@ function startRound(w,r){
   const info=roundInfo(w,r),ice=iceHpFor(info);
   G.selWorld=w;G.selRound=r;
   G.B={info,t:0,
-    berry:{side:'a',x:90,hp:stat.berryHp(),max:stat.berryHp(),face:'r',moving:false,ph:0,cdT:0,atk:null,hurt:0},
+    berry:{side:'a',x:90,hp:stat.berryHp(),max:stat.berryHp(),face:'r',moving:false,ph:0,cdT:0,atk:null,hurt:0,sk:null,skCd:0,skCdMax:1},
     bed:{hp:stat.bedHp(),max:stat.bedHp(),hurt:0,pain:0},
     ice:{hp:ice,max:ice,idle:0,hurt:0},
     energy:5,cd:UNITS.map(()=>0),cdMax:UNITS.map((u,i)=>stat.unitCd(i)),units:[],enemies:[],shots:[],parts:[],zones:[],
@@ -57,7 +57,7 @@ function hitFx(x,dir,d,col,big,y=-9){
 }
 function dmg(ent,d,dir=0,o={}){
   const B=G.B,big=!!o.big;
-  if(ent.protect>0||ent.dying)return;   // 스폰 직후 무적 / 사라지는 중인 유닛은 피해를 받지 않음
+  if(ent.protect>0||ent.dying||ent.sk)return;   // 스폰 직후 무적 / 사라지는 중인 유닛은 피해를 받지 않음
   if(ent.shield>0){   // 신기루 방벽: 보호막이 먼저 피해를 흡수
     const ab=Math.min(ent.shield,d);ent.shield-=ab;d-=ab;
     if(d<=0.01){ent.hurt=0.08;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.5,max:0.5,num:Math.max(1,Math.round(ab)),col:'#8fd0ee'});hitSfx();return}
@@ -88,7 +88,8 @@ function hurtIce(d,big){
   const after=iceStage(B.ice.hp/B.ice.max);
   if(after>before&&after<5){iceShards(12,true);B.shake=Math.max(B.shake,2.2);B.freeze=Math.max(B.freeze,0.05);sfx.crack()}   // 한 단계 더 깨짐
 }
-function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){if(e.protect>0||e.dying)continue;const d=Math.abs(e.x-x);   // 스폰 보호 중인 적은 목표가 되지 않음
+function nearest(list,x,maxD){let best=null,bd=maxD+1;for(const e of list){if(e.protect>0||e.dying||e.sk)continue;   // 스킬 사용 중인 베리도 목표가 되지 않음
+    const d=Math.abs(e.x-x);   // 스폰 보호 중인 적은 목표가 되지 않음
     if(d<bd){bd=d;best=e}}return best}
 function allies(){   // 아군(유닛 + 베리) 목록. 프레임마다 여러 번 불리므로 유닛 배열이 바뀔 때만 다시 만듦
   const B=G.B;
@@ -100,7 +101,7 @@ function allies(){   // 아군(유닛 + 베리) 목록. 프레임마다 여러 �
    같은 종류는 지속 중 중첩 불가 + 끝난 직후 2초 면역, 다른 종류는 서로 무관하게 적용 (베리 · 아군 · 적 공통) */
 function hasFx(e,t){const s=e.fx&&e.fx[t];return !!(s&&s.t>0)}
 function applyFx(e,type,dur,dps=0){
-  if(e.protect>0)return false;
+  if(e.protect>0||e.sk)return false;
   if(type==='stun'&&e.uid==='cushion'&&e.lv>=4)return false;   // 푹신 방패 Lv4: 스턴 면역
   const f=e.fx||(e.fx={}),s=f[type]||(f[type]={t:0,imm:0,tick:0,dps:0});
   if(s.t>0||s.imm>0)return false;
@@ -544,6 +545,7 @@ function updateEnemies(dt){
 function applyKnock(dt){   // 맞은 쪽이 뒤로 밀렸다가 멈춤
   const B=G.B;
   for(const e of B.enemies.concat(B.units,[B.berry])){
+    if(e.sk){e.kbv=0;e.pull=null;continue}   // 스킬 중인 베리는 밀리지 않음
     if(e.pull){const d=e.pull.to-e.x;if(Math.abs(d)<=3||e.hp<=0)e.pull=null;else{e.x+=Math.sign(d)*Math.min(Math.abs(d),300*dt);if(e===B.berry)e.x=Math.min(e.x,bulbFront());e.kbv=0;continue}}   // 갈고리에 끌려오는 중
     if(!e.kbv)continue;
     e.x=clamp(e.x+e.kbv*dt,12,e.side==='e'?SPAWN_X():bulbFront());   // 넉백으로도 탑 뒤까지 밀려나지 않음
@@ -589,9 +591,46 @@ function sweepDead(){
 }
 
 /* ---------- 베리 자동 공격 (가까우면 휘두르기 / 중간이면 던지기 / 멀면 없음) ---------- */
+/* ---------- 베리 스킬: 우클릭 방향으로 달려가 뼈다귀를 문 채 휠윈드 → 원래 자리로 복귀 ---------- */
+function useSkill(wx){
+  const B=G.B;if(!B)return false;const b=B.berry;
+  if(B.over||B.finale||b.sk||b.skCd>0||b.hp<=0||hasFx(b,'stun')){if(b&&!b.sk&&b.skCd>0)sfx.no();return false}
+  const tx=clamp(wx,16,bulbFront());
+  b.sk={phase:'dash',ox:b.x,tx,t:0,tick:0};
+  b.skCd=b.skCdMax=stat.skillCd();b.atk=null;b.face=tx>=b.x?'r':'l';
+  sfx.start();return true;
+}
+function skillHit(b){
+  const B=G.B,R=stat.skillRadius(),d=stat.skillDmg();
+  for(const e of B.enemies)if(e.hp>0&&!(e.protect>0)&&Math.abs(e.x-b.x)<=R)dmg(e,d,e.x>=b.x?1:-1,{kb:30});
+  B.parts.push({x:b.x,y:-6,vx:0,vy:0,g:0,life:0.28,max:0.28,wave:true,r:R*1.1,col:'#ffffff'});
+  B.shake=Math.max(B.shake,0.7);
+}
+function updateSkill(dt){
+  const B=G.B,b=B.berry,s=b.sk,S=CFG.SKILL;
+  if(s.phase==='spin'){
+    s.t+=dt;b.moving=false;s.tick-=dt;
+    const iv=S.spinT/S.ticks;
+    while(s.tick<=0){s.tick+=iv;skillHit(b)}
+    if(s.t>=S.spinT)s.phase='back';
+    return;
+  }
+  const goal=s.phase==='dash'?s.tx:s.ox,d=goal-b.x,step=S.dashSpd*dt;
+  b.face=d>=0?'r':'l';b.moving=true;b.ph+=dt*2;
+  if(Math.abs(d)<=step){
+    b.x=goal;
+    if(s.phase==='dash'){s.phase='spin';s.t=0;s.tick=0;puff(b.x,-4,'#f0e4c8',8);sfx.smack()}
+    else{b.sk=null;b.moving=false;b.face='r';puff(b.x,-4,'#f0e4c8',6)}
+  }else{
+    b.x+=Math.sign(d)*step;
+    if(Math.random()<0.5)B.parts.push({x:b.x,y:-2,vx:(Math.random()-.5)*20,vy:-8-Math.random()*10,g:20,life:0.3,max:0.3,col:'#e8e0c8',sz:1});   // 달릴 때 먼지
+  }
+}
 function updateBerry(dt){
   const B=G.B,b=B.berry;
   updateFx(b,dt);
+  b.skCd=Math.max(0,(b.skCd||0)-dt);
+  if(b.sk){updateSkill(dt);b.hurt=0;return}
   const stun=hasFx(b,'stun'),dir=stun?0:(K.right?1:0)-(K.left?1:0);
   if(stun)b.atk=null;
   b.moving=dir!==0;

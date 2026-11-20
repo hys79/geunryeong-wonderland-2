@@ -132,6 +132,7 @@ function upStats(id,lv){
   return ({
     hp:()=>`${stat.berryHpAt(lv)}`,
     weapon:()=>`${stat.meleeDmgAt(lv)} / ${stat.rangedDmgAt(lv)} / ${lv-1}`,
+    skill:()=>`${stat.skillCdAt(lv).toFixed(1)}초 / ${stat.skillDmgAt(lv)}`,
     aspd:()=>`${stat.atkIntAt(lv).toFixed(2)}초`,
     energy:()=>`${stat.energyRateAt(lv).toFixed(2)}/초`,
   })[id]();
@@ -142,7 +143,7 @@ function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upSt
 function shopItems(tab){
   if(tab===0){
     const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:1,price:berryPrice(u.id,G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
-    const poses={hp:'heart',weapon:'weapon',aspd:'run',energy:'sleep'};
+    const poses={hp:'heart',weapon:'weapon',aspd:'run',energy:'sleep',skill:'skill'};
     return BERRY_UPS.map(u=>mk(u,poses[u.id]));
   }
   return UNITS.map((u,i)=>{const lv=G.unitLv[i];return {name:unitUnlocked(i)?u.name:'???',sub:u.role,desc:lv>=4?`특수 능력: ${u.lv4}`:'특수 능력: ??? (Lv4 해금)',
@@ -162,6 +163,7 @@ function drawShopFigure(it,t){
     const p=it.pose==='weapon'?(Math.floor(t/1.4)%2?'ranged':'melee'):it.pose;   // 무기: 근접·원거리 모션을 번갈아
     if(p==='melee'||p==='ranged')drawBerryAtk(sg,19,22,p,t);
     else if(p==='sleep')drawBerrySleep(sg,24,22,t);
+    else if(p==='skill')drawBerrySpin(sg,24,22,t,'r');
     else if(p==='heart'){drawBerry(sg,20,22,'r',false,0,null,t);drawHeartIcon(sg,29,13,t)}
     else drawBerry(sg,24,22,p==='run'||p==='walk'?'r':'r',p==='walk'||p==='run',t*(p==='run'?1.8:1),p==='happy'?'happy':p==='dig'?'dig':p==='sit'?'sit':null,t);
   }
@@ -459,6 +461,8 @@ function infoRowsBerry(up=null,withNext=false){   // up = 지금 고른 강화 �
     ['공격 간격',ch('aspd',`${stat.atkInt().toFixed(2)}초`,`${stat.atkIntAt(n).toFixed(2)}초`),hl('aspd')],
     ['이동 속도',CFG.BERRY_SPEED],
     ['꿈 에너지',ch('energy',`초당 ${stat.energyRate().toFixed(2)}`,`초당 ${stat.energyRateAt(n).toFixed(2)}`),hl('energy')],
+    ['스킬 피해',ch('skill',stat.skillDmg(),stat.skillDmgAt(n)),hl('skill')],
+    ['스킬 쿨다운',ch('skill',`${stat.skillCd().toFixed(1)}초`,`${stat.skillCdAt(n).toFixed(1)}초`),hl('skill')],
   ];
 }
 /* 표: 왼쪽 이름, 오른쪽 값 (값이 길면 오른쪽 정렬로 줄바꿈). 끝난 y 반환 */
@@ -535,11 +539,12 @@ function drawHelp(){
   txt('조작법',480,42,36,C.cream,'center','#1f5560');
   R(mg,C.amber,462,66,36,4);
   button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
-  const px=100,py=84,pw=760,ph=428,rowH=58,iconX=px+30;
+  const px=100,py=84,pw=760,ph=428,rowH=50,iconX=px+30;
   panel(px,py,pw,ph,C.cream,BW.small+1);
   const rows=[
     {k:cy=>{let x=iconX;x+=keycap(x,cy,'A');x+=keycap(x,cy,'D');x+=8;x+=keycap(x,cy,'←');keycap(x,cy,'→')},h:'베리 이동',d:'베리를 좌우로 움직여요. 공격은 자동으로 해요.'},
     {k:cy=>{chip(iconX,cy,'자동',52)},h:'뼈다귀 공격',d:'가까우면 휘두르고, 멀면 던져서 공격해요'},
+    {k:cy=>{chip(iconX,cy,'우클릭',64)},h:'베리 스킬 (휠윈드)',d:'우클릭한 곳으로 달려가 휠윈드 후 복귀해요 (쿨타임: 체력바 아래 줄)'},
     {k:cy=>{let x=iconX;x+=keycap(x,cy,'1');x+=keycap(x,cy,'2');txt('···',x+2,cy,14,C.sub,'left','','normal');x+=30;keycap(x,cy,'7')},h:'꿈 친구 소환',d:'하단 버튼을 누르거나 숫자 키로 불러요. 꿈 에너지가 필요하고 쿨다운이 있어요.'},
     {k:cy=>{let x=iconX;x+=mouseIcon(x,cy);txt('또는',x+2,cy,12,C.sub,'left','','normal');x+=34;minimapIcon(x,cy)},h:'맵 둘러보기',d:'휠 또는 미니맵 클릭·드래그로 베리가 없는 곳도 볼 수 있어요.'},
     {k:cy=>{keycap(iconX,cy,'Space',92)},h:'베리 시점으로',d:'맵을 둘러본 뒤 스페이스 바를 누르면 바로 베리에게 돌아와요.'},

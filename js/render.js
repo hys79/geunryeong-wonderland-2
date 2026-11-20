@@ -290,7 +290,11 @@ function drawBattleWorld(){
     wg.globalAlpha=1;
   }
   const b=B.berry,bx=Math.round(b.x-cx);
-  const drawB=(g,x,y)=>{if(b.atk)drawBerryAtkP(g,x,y,b.atk.kind,b.atk.t/b.atk.dur,B.t,b.face,true);else drawBerry(g,x,y,b.face,b.moving,b.ph,null,B.t)};
+  const drawB=(g,x,y)=>{if(b.sk){if(b.sk.phase==='spin')drawBerrySpin(g,x,y,B.t,b.face);else drawBerryRun(g,x,y,b.face,b.ph,B.t)}else if(b.atk)drawBerryAtkP(g,x,y,b.atk.kind,b.atk.t/b.atk.dur,B.t,b.face,true);else drawBerry(g,x,y,b.face,b.moving,b.ph,null,B.t)};
+  if(b.sk&&b.sk.phase==='spin'){   // 휠윈드 범위 표시: 바닥의 흰 타원
+    const R2=stat.skillRadius(),pl=0.5+0.5*Math.sin(B.t*30);wg.save();wg.strokeStyle=`rgba(255,255,255,${(0.35+0.3*pl).toFixed(2)})`;wg.fillStyle='rgba(255,255,255,.10)';wg.lineWidth=1;
+    wg.beginPath();wg.ellipse(bx,gy+5,R2,R2*0.3,0,0,Math.PI*2);wg.fill();wg.stroke();wg.restore();
+  }
   if(flashing(b))drawFlash((g,fx,fy)=>drawB(g,fx,fy),bx,gy,4);else drawB(wg,bx,gy+4);
   statusMarks(wg,bx,gy+4,b,B.t,gy-12);
   for(const l of B.lines){const a=clamp(l.life/l.max,0,1),x1=Math.round(l.x1-cx),x2=Math.round(l.x2-cx);R(wg,`rgba(210,210,225,${a.toFixed(2)})`,Math.min(x1,x2),gy-9,Math.abs(x2-x1),1);R(wg,`rgba(255,255,255,${a.toFixed(2)})`,x2-1,gy-11,2,5)}   // 갈고리 줄
@@ -428,6 +432,11 @@ function enemyTop(id,sc){
 function drawBerryHp(ox,oy){
   const B=G.B,b=B.berry,v=clamp(b.hp/b.max,0,1),cx=camX();
   floatHp(Math.round((b.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-14)*ZOOM+oy)-9,v,v>0.5?'#7fcfb0':v>0.25?'#f2b84b':'#e8504a',64,null,true,true);   // 베리: 약간 얇고 반투명
+  {   // 체력바 아래의 가는 줄: 스킬 쿨타임 (준비되면 노랑)
+    const sx=Math.round((b.x-cx)*ZOOM+ox),ty=Math.round((BATTLE_GY-14)*ZOOM+oy)-9+12,f=b.skCd>0?1-b.skCd/(b.skCdMax||1):1,rd=b.skCd<=0&&!b.sk;
+    mg.save();mg.globalAlpha=0.9;mg.fillStyle='rgba(20,38,44,.7)';mg.fillRect(sx-33,ty-1,66,6);
+    mg.fillStyle=rd?(Math.floor(G.time*4)%2?'#ffe27a':'#ffd24a'):'#6fa8c8';mg.fillRect(sx-32,ty,Math.round(64*clamp(f,0,1)),4);mg.restore();
+  }
   // 전구 얼음: 전구 바로 위
   if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-53)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
   // 근령이(침대): 침대 바로 위

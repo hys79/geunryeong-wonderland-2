@@ -15,7 +15,7 @@ const G={
   state:'title', time:0, ui:1,
   coins:0,                                   // 꿈조각 (영구 재화)
   prog:newProg(),
-  up:{hp:1,weapon:1,aspd:1,energy:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 상점에는 없음)
+  up:{hp:1,weapon:1,aspd:1,energy:1,skill:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 상점에는 없음)
   unitLv:UNITS.map(()=>1),                   // 유닛 레벨 (1~6)
   selWorld:0, selRound:0,                    // 레벨 선택 화면 / 현재 라운드
   shopTab:0, seen:{}, codexTab:0, codexSel:[0,0], shopSel:[0,0], shopFrom:'title', shopMsg:'',
@@ -41,6 +41,11 @@ const stat={
   rangedDmgAt:lv=>Math.round(CFG.BERRY_RANGED*(1+CFG.UP.weapon*(lv-1))),
   rangedDmg:()=>stat.rangedDmgAt(G.up.weapon),
   pierce:()=>G.up.weapon-1,                      // 관통 수 (맞을 때마다 피해 50% 감소)
+  skillCdAt:lv=>CFG.SKILL.cd-CFG.SKILL.cdLv*(lv-1),                                              // 스킬 쿨다운(초)
+  skillCd:()=>stat.skillCdAt(G.up.skill),
+  skillDmgAt:lv=>Math.max(1,Math.round(stat.meleeDmg()*CFG.SKILL.dmg*(1+CFG.SKILL.dmgLv*(lv-1)))),   // 휠윈드 한 번 맞을 때 피해
+  skillDmg:()=>stat.skillDmgAt(G.up.skill),
+  skillRadius:()=>CFG.SKILL.radius+CFG.SKILL.radiusLv*(G.up.skill-1),
   atkIntAt:lv=>CFG.BERRY_INT/(1+CFG.UP.aspd*(lv-1)),
   atkInt:()=>stat.atkIntAt(G.up.aspd),
 };

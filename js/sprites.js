@@ -142,6 +142,18 @@ function drawBerryAtkP(g,x,y,kind,p,t,face,noFlight){
   }
   g.restore();
 }
+/* 베리 스킬 자세: 달리는 중에는 뼈다귀를 물고, 회전(휠윈드) 중에는 뼈다귀가 빙글빙글 돈다 */
+function drawBerryRun(g,x,y,face,ph,t){
+  drawBerry(g,x,y,face,true,ph,null,t);
+  const f=face==='l'?-1:1;holdBone(g,x+4*f,y-3,f>0?0.1:Math.PI-0.1,9);
+}
+function drawBerrySpin(g,x,y,t,face){
+  drawBerry(g,x,y,face||'r',false,0,null,t);
+  const f=face==='l'?-1:1,mx=x+4*f,my=y-3,a=t*20;
+  for(let k=1;k<=12;k++){const aa=a-k*0.22,al=(0.7-k*0.055).toFixed(2);   // 회전 궤적
+    for(const r of [8,10,12,14])R(g,`rgba(255,255,255,${al})`,Math.round(mx+Math.cos(aa)*r),Math.round(my+Math.sin(aa)*r*0.8),1,1)}
+  holdBone(g,mx,my,a,11);
+}
 function drawBerryAtk(g,x,y,kind,t){   // 반복 재생용 (상점 등)
   const T=kind==='melee'?0.9:1.3;drawBerryAtkP(g,x,y,kind,(t%T)/T,t,'r',false);
 }

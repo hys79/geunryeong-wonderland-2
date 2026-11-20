@@ -56,6 +56,11 @@ addEventListener('pointermove',e=>{
   if(G.mmDrag&&G.B)camLookAt((p.x-G.mmDrag.x)/G.mmDrag.w*G.mmDrag.L);   // 미니맵 드래그
 });
 cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button===2){   // 우클릭: 베리 스킬 (클릭한 방향으로 달려감)
+    e.preventDefault();ensureAudio();
+    if(G.state==='play'&&G.B&&!UI.settingsOpen&&!UI.confirm){const p=toLogical(e);useSkill(camX()+p.x/ZOOM)}
+    return;
+  }
   if(e.pointerType==='mouse'&&e.button!==0)return;
   e.preventDefault();ensureAudio();
   const p=UI.mouse=toLogical(e);
