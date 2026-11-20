@@ -200,7 +200,7 @@ function drawStatSheet2(x,y,w,rows,size=12,rh=19){
     txt(r[0],x,cy,size,'#b9d3cf','left','','normal');
     mg.font=fnt(size,'normal');
     const col=r[2]?'#8fe3c6':C.cream;
-    if(mg.measureText(val).width<=w-86){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
+    if(mg.measureText(val).width<=w-mg.measureText(r[0]).width-12){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
     else{const n=wrapText(val,x,cy+17,w,16,size,col,'left');cy+=17+Math.max(1,n)*16+4}
   }
   return cy;
@@ -460,7 +460,7 @@ function drawStatSheet(x,y,w,rows,size=13,rh=19){
     txt(r[0],x,cy,size,C.sub,'left','','normal');
     mg.font=fnt(size,'normal');
     const col=r[2]?C.teal:C.ink;
-    if(mg.measureText(val).width<=w-86){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
+    if(mg.measureText(val).width<=w-mg.measureText(r[0]).width-12){txt(val,x+w,cy,size,col,'right','','normal');cy+=rh}
     else{const n=wrapText(val,x,cy+17,w,16,size,col,'left');cy+=17+Math.max(1,n)*16+4}   // 긴 값: 이름 아래 줄에 왼쪽 정렬로 줄바꿈
   }
   return cy;
@@ -469,7 +469,7 @@ function sheetHeight(rows,w,size=13,rh=19){
   mg.font=fnt(size,'normal');let h=0;
   for(const r of rows){
     const val=String(r[1]);
-    if(mg.measureText(val).width<=w-86){h+=rh;continue}
+    if(mg.measureText(val).width<=w-mg.measureText(r[0]).width-12){h+=rh;continue}
     let line='',n=0;for(const ch of val){if(mg.measureText(line+ch).width>w){n++;line=''}line+=ch}if(line)n++;
     h+=17+Math.max(1,n)*16+4;
   }
