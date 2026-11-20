@@ -17,6 +17,7 @@ resize();
 const KEYMAP={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
 addEventListener('keydown',e=>{
   ensureAudio();
+  if(e.code==='F2'){e.preventDefault();if(typeof toggleDebug==='function')toggleDebug();return}   // 개발자 모드 켜기/끄기
   if(e.code==='Escape'){
     e.preventDefault();
     if(UI.confirm)UI.confirm=null;

@@ -13,7 +13,7 @@ const CFG = {
   UP_MAX: 6,            // 모든 강화 최대 레벨
   UNIT_SPEED: 26,       // (임시) 유닛 이동 속도
 };
-/* 개발자 모드 (기본은 꺼짐). 설정에서 배경음악 15% · 효과음 57% 로 맞추고 "닫기" → "활성화" */
+/* 개발자 모드 (기본은 꺼짐). F2 키로 켜고 끔 */
 const DBG = { enabled:false, infEnergy:false, godBerry:false, godBed:false, speed:1 };
 const VW = 240, VH = 144, ZOOM = 4;   // 인게임 도트 월드 해상도 (화면은 4배 확대 = 960x576)
 

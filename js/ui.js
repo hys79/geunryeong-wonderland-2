@@ -106,12 +106,7 @@ function applySlider(s,mx){s.onChange(clamp((mx-s.x)/s.w,0,1))}
 
 /* ---------- 설정 ---------- */
 function closeSettings(){UI.settingsOpen=false;UI.confirm=null;save()}
-/* 비밀 입력: 배경음악 15% · 효과음 57% 로 맞추고 "닫기"를 누르면 개발자 모드 활성화 여부를 물어봄 ("아니오"는 그냥 닫기) */
-function onSettingsClose(){
-  if(typeof drawDebug==='function'&&!DBG.enabled&&Math.round(AUD.music*100)===15&&Math.round(AUD.sfx*100)===57){
-    UI.confirm={title:'개발자 모드',warn:'개발자 모드를 활성화 하시겠습니까?',cancel:'아니오',yes:'활성화',onCancel:closeSettings,onYes:()=>{closeSettings();DBG.enabled=true}};
-  }else closeSettings();
-}
+function onSettingsClose(){closeSettings()}
 function drawSettingsButton(){
   button(906,12,38,38,'',()=>{UI.settingsOpen=true},{style:'dark',
     draw:(x,y,w,h)=>drawGear(x+w/2,y+h/2,8.5,C.cream)});

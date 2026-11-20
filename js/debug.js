@@ -1,8 +1,7 @@
 'use strict';
 /* ============================================================
    개발자 모드 (개발자 패널)
-   ▶ 켜는 법: 설정에서 배경음악 15% · 효과음 57% 로 맞추고 "닫기" → "활성화" 선택
-   ▶ 끄는 법: 패널 오른쪽 위 X 버튼 (켜 둔 효과도 모두 원래대로)
+   ▶ 켜고 끄는 법: F2 키 (끌 때 켜 둔 효과도 모두 원래대로. 패널 접힘 상태의 X 버튼도 같음)
    ▶ 아예 막고 싶으면 index.html 에서 이 파일의 <script> 줄을 지우세요.
    ============================================================ */
 
@@ -11,6 +10,7 @@ const DBG_ENEMIES=['slime','pillow','yawn'];
 let dbgEnemyIdx=0;
 const dbgCycle=(list,v)=>list[(list.indexOf(v)+1)%list.length];
 
+function toggleDebug(){const on=!DBG.enabled;DBG.enabled=on;DBG.fold=false;if(!on){DBG.infEnergy=false;DBG.godBerry=false;DBG.godBed=false;DBG.speed=1}}
 function drawDebug(){
   if(!DBG.enabled)return;
   txt('DEBUG',10,562,12,'rgba(255,255,255,.6)','left','');
