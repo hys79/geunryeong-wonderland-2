@@ -201,7 +201,7 @@ function spawnFromPool(p){
 function spawnEnemy(id,dx=0){
   const B=G.B,D=ENEMY_BY_ID[id],w=B.info.w,hs=1+0.3*w+0.05*B.info.r,as=1+0.15*w;
   const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
-    kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
+    brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
   puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
   if(!G.seen[id]){   // 처음 만난 적: 도감 등록 + 베리 말풍선
@@ -242,6 +242,7 @@ function updateNm(dt){
   n.next-=dt;n.warn=n.next<=2&&n.next>0;
   if(n.next<=0){
     n.next=n.rule.every;n.active=n.rule.dur;n.warn=false;
+    if(n.rule.type==='slow'){for(const a of allies())if(a.hp>0)applyFx(a,'slow',n.rule.dur);for(let i=0;i<26;i++)B.parts.push({x:B.camX+Math.random()*VW,y:-60+Math.random()*50,vx:-40-Math.random()*60,vy:20+Math.random()*30,g:0,life:0.9,max:0.9,col:'#eaf6ff',sz:1+(i%3===0?1:0)})}   // 눈보라: 아군 전체 둔화 (끝난 뒤 2초 면역은 기존 규칙)
     if(n.rule.type==='shield')for(const e of B.enemies){const D=ENEMY_BY_ID[e.id];e.shield=e.max*(D.kind==='boss'?n.rule.bossPct:n.rule.pct);e.shieldT=n.rule.dur}   // 적 전체에 보호막 (남은 보호막은 새로 덮어씀)
     B.banner={text:'악몽의 가호 발동!',sub:`${n.rule.name} · ${n.rule.desc}`,t:2.2};B.shake=Math.max(B.shake,1.6);sfx.hit();
   }
@@ -310,6 +311,23 @@ function updateUnits(dt){
   }
 }
 /* 내려찍기: 앞쪽 범위의 아군(베리 포함)에게 큰 피해 + 기절 */
+/* 얼음 숨결: 앞쪽 범위 아군을 둔화 + 약한 피해 */
+function doBreath(e,D){
+  const B=G.B,s=D.breath,x0=e.x-s.range,x1=e.x+4;
+  for(const a of allies())if(a.hp>0&&a.x>=x0&&a.x<=x1){dmg(a,e.atk*0.4,-1,{kb:15,quiet:true,col:'#bfe9ff'});applyFx(a,'slow',s.slow)}
+  for(let i=0;i<22;i++)B.parts.push({x:e.x-4-Math.random()*s.range,y:-6-Math.random()*8,vx:-20-Math.random()*40,vy:(Math.random()-.5)*14,g:0,life:0.5+Math.random()*0.3,max:0.8,col:i%3?'#eaf6ff':'#9fd8ff',sz:2});
+  B.shake=Math.max(B.shake,0.8);sfx.hit();
+}
+/* 펭귄 친위병: 주변 적에게 얼음 보호막 */
+function doAegis(e,D){
+  const B=G.B,s=D.aegis;
+  for(const o of B.enemies)if(o!==e&&o.hp>0&&Math.abs(o.x-e.x)<=s.range){
+    const pct=ENEMY_BY_ID[o.id].kind==='boss'?s.bossPct:s.pct,v=o.max*pct;
+    if(!(o.shield>=v)){o.shield=v;o.shieldT=6}
+    puff(o.x,-8,'#bfe9ff',4);
+  }
+  puff(e.x,-10,'#eaf6ff',6);
+}
 function doSlam(e,D){
   const B=G.B,s=D.slam,x0=e.x-s.range,x1=e.x+4;
   for(const a of allies())if(a.hp>0&&a.x>=x0&&a.x<=x1){dmg(a,e.atk*s.mul,-1,{kb:120,big:true,shake:3});applyFx(a,'stun',s.stun)}
@@ -338,6 +356,8 @@ function updateEnemies(dt){
       e.skillCd-=dt;
       if(e.skillCd<=0&&nearest(allies(),e.x,D.slam.range)){e.slamT=0.6;e.skillCd=D.slam.every;e.atkT=0.6}
     }
+    if(D.breath){e.brCd-=dt;if(e.brCd<=0&&nearest(allies(),e.x,D.breath.range)){e.brCd=D.breath.every;e.atkT=0.5;doBreath(e,D)}}
+    if(D.aegis){e.aeCd-=dt;if(e.aeCd<=0){e.aeCd=D.aegis.every;doAegis(e,D)}}
     if(D.summon){   // 보스: 부하 소환
       e.sumCd-=dt;
       if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9}}
@@ -347,7 +367,7 @@ function updateEnemies(dt){
       e.hit=true;
       if(e.cdT<=0){
         e.cdT=e.int;e.atkT=0.2;
-        if(e.range>20)shoot('e',e.x-(D.shot==='spit'?11:5),-1,atk,D.shot||'yawn',{speed:D.shot==='spit'?85:70,h:D.shot==='spit'?13:7});   // 구불뱀은 입에서 발사
+        if(e.range>20)shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,atk,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:1.4});   // 구불뱀은 입에서 발사
         else tgt?dmg(tgt,atk,-1,{kb:40}):hurtBed(atk);
         if(D.double)e.dblT=0.25;
       }

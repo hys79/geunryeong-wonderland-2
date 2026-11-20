@@ -286,8 +286,9 @@ function codexEntries(tab){
   return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
 }
 const cdc=document.createElement('canvas');cdc.width=48;cdc.height=34;const cdg=cdc.getContext('2d');   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
+const CODEX_SCALE={snowman:0.75,b3:0.8,s3:0.8};   // 키가 큰 적은 도감 칸에 맞춰 줄여서 그림
 function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 위치)를 돌려줌
-  if(en.tab===1){cdg.clearRect(0,0,48,34);if(en.known)drawEnemy(cdg,en.id,24,32,t,false,1);return {cv:cdc,sy:6,sh:26}}
+  if(en.tab===1){cdg.clearRect(0,0,48,34);if(en.known){const cs=CODEX_SCALE[en.id]||1;cdg.save();cdg.translate(24,32);cdg.scale(cs,cs);cdg.translate(-24,-32);drawEnemy(cdg,en.id,24,32,t,false,1);cdg.restore()}return {cv:cdc,sy:6,sh:26}}
   sg.clearRect(0,0,48,24);
   if(en.known)drawPlush(sg,{i:en.i,x:24,ph:t*0.6,hit:true,atkT:0,hurt:0},0,22);
   return {cv:spr,sy:0,sh:24};

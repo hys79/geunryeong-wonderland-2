@@ -345,6 +345,67 @@ ENEMY_SPRITE.b1=function(g,x,gy,t,atk,k){   // 냥코 대장(보스): 각진 몸
   Q('#d8d2c4',2,-8+up,4,3);                                                                                        // 꿰맨 천 조각
   Q('#f4f0e8',-11,-8+arm,3,5);Q('#f4f0e8',8,-8+arm,3,5);Q('#d8d2c4',-11,-4+arm,3,1);Q('#d8d2c4',8,-4+arm,3,1);       // 팔
 };
+/* ---------- 월드 3 (서릿발 설원, 얼음 왕국) — 커비 시리즈풍 패러디: 와들디 · 와들두 · 칠리 · 디디디 대왕 ---------- */
+ENEMY_SPRITE.snowy=function(g,x,gy,t,atk){   // 눈뭉이 (와들디풍): 동글동글한 눈덩이, 파란 털모자, 고드름 창
+  const f=Math.floor(t*8)%2,l=atk?-4:0;
+  R(g,'rgba(20,38,44,.2)',x-6,gy-1,12,2);
+  R(g,'#9fc4e0',x-4,gy-2,3,2-f);R(g,'#9fc4e0',x+1,gy-2,3,1+f);                                   // 발
+  R(g,'#f4f8fc',x-6,gy-10,12,9);R(g,'#ffffff',x-5,gy-11,10,1);R(g,'#c5dcee',x-6,gy-3,12,2);R(g,'#c5dcee',x+4,gy-9,2,6);   // 눈덩이 몸
+  R(g,'#2b3a58',x-4,gy-8,2,2);R(g,'#2b3a58',x-1,gy-8,2,2);R(g,'#ffffff',x-4,gy-8,1,1);R(g,'#ffffff',x-1,gy-8,1,1);     // 눈
+  R(g,'#f0a0a8',x-6,gy-6,2,1);R(g,'#f0a0a8',x+1,gy-6,2,1);R(g,'#e8802a',x-3,gy-6,2,1);                                // 볼 + 당근 코
+  R(g,'#3f78c0',x-5,gy-13,10,3);R(g,'#5c98e0',x-5,gy-13,10,1);R(g,'#eaf6ff',x-6,gy-11,12,1);R(g,'#eaf6ff',x-1,gy-15,2,2);   // 털모자 + 방울
+  R(g,'#8a6a4a',x-10+l,gy-14,1,12);R(g,'#bfe9ff',x-11+l,gy-17,3,4);R(g,'#eaf6ff',x-10+l,gy-18,1,2);R(g,'#8fd0ee',x-11+l,gy-14,3,1);   // 고드름 창
+  R(g,'#c5dcee',x-8+l,gy-8,3,2);
+};
+ENEMY_SPRITE.eye=function(g,x,gy,t,atk){   // 외눈 눈알이 (와들두풍): 둥둥 떠다니는 커다란 눈 하나, 얼음 가시
+  const hv=Math.round(Math.sin(t*3)*1.5),ch=atk;
+  R(g,'rgba(20,38,44,.18)',x-5,gy-1,10,2);
+  R(g,'#bfe9ff',x-1,gy-17+hv,2,3);R(g,'#bfe9ff',x-7,gy-12+hv,3,2);R(g,'#bfe9ff',x+5,gy-12+hv,3,2);R(g,'#bfe9ff',x-1,gy-3+hv,2,3);   // 얼음 가시
+  R(g,'#eaf2f8',x-6,gy-14+hv,12,12);R(g,'#ffffff',x-5,gy-15+hv,10,1);R(g,'#ffffff',x-4,gy-14+hv,8,1);R(g,'#c5d6e6',x-6,gy-5+hv,12,2);R(g,'#c5d6e6',x+4,gy-13+hv,2,8);   // 둥근 몸
+  R(g,ch?'#ff5a4a':'#3fb8e8',x-5,gy-11+hv,6,6);R(g,ch?'#ffb0a0':'#9fe8ff',x-4,gy-10+hv,3,3);R(g,'#16223a',x-4,gy-9+hv,2,3);R(g,'#ffffff',x-5,gy-11+hv,2,1);   // 커다란 눈동자
+  R(g,'#c0584a',x-6,gy-14+hv,12,1);R(g,'#c0584a',x-6,gy-3+hv,12,1);                                                                          // 충혈된 눈꺼풀 선
+  if(ch){g.fillStyle='rgba(255,90,70,.35)';g.beginPath();g.arc(x-5,gy-9+hv,6,0,Math.PI*2);g.fill()}
+};
+ENEMY_SPRITE.snowman=function(g,x,gy,t,atk){   // 눈사람 파수병 (칠리풍): 두 덩이 눈사람, 빨간 목도리, 양동이 투구, 얼음 숨결
+  const w=Math.floor(t*3)%2,up=atk?2:0;
+  R(g,'rgba(20,38,44,.25)',x-10,gy-1,22,2);
+  R(g,'#e8f2fa',x-9,gy-14,18,13);R(g,'#ffffff',x-8,gy-15,16,1);R(g,'#c0d6e8',x-9,gy-4,18,3);R(g,'#c0d6e8',x+7,gy-13,2,10);   // 아랫 눈덩이
+  R(g,'#2b3a58',x-2,gy-10,2,2);R(g,'#2b3a58',x-2,gy-6,2,2);R(g,'#2b3a58',x-2,gy-2,2,1);                                          // 단추
+  R(g,'#f4f8fc',x-7,gy-25-up,14,11);R(g,'#ffffff',x-6,gy-26-up,12,1);R(g,'#c8dcee',x-7,gy-16-up,14,2);R(g,'#c8dcee',x+5,gy-24-up,2,8);   // 윗 눈덩이 (머리)
+  R(g,'#c8382c',x-8,gy-16-up,16,3);R(g,'#e8584a',x-8,gy-16-up,16,1);R(g,'#c8382c',x+5,gy-14,3,7);R(g,'#e8584a',x+5,gy-14,1,7);   // 빨간 목도리
+  R(g,'#2b3a58',x-5,gy-21-up,2,2);R(g,'#2b3a58',x,gy-21-up,2,2);R(g,'#2b3a58',x-6,gy-22-up,3,1);R(g,'#2b3a58',x-1,gy-22-up,3,1);     // 성난 눈
+  R(g,'#e8802a',x-12,gy-19-up,6,2);R(g,'#c8601a',x-12,gy-18-up,6,1);                                                             // 길쭉한 당근 코
+  R(g,'#7a8aa0',x-8,gy-30-up,16,2);R(g,'#8a9ab0',x-6,gy-34-up,12,5);R(g,'#a8b6c8',x-6,gy-34-up,12,1);R(g,'#3f78c0',x-6,gy-31-up,12,1);   // 양동이 투구
+  R(g,'#8a5a2c',x-14,gy-18+w,1,6);R(g,'#8a5a2c',x-16,gy-20+w,3,1);R(g,'#8a5a2c',x+9,gy-18,1,5);R(g,'#8a5a2c',x+10,gy-20,2,1);     // 나뭇가지 팔
+  if(atk){for(let i=0;i<6;i++)R(g,i%2?'#eaf6ff':'#9fd8ff',x-16-i*3,gy-19-up+(i%3),3,2)}                                           // 얼음 숨결
+};
+ENEMY_SPRITE.penguin=function(g,x,gy,t,atk){   // 펭귄 친위병: 작은 펭귄, 파란 투구
+  const f=Math.floor(t*8)%2,l=atk?-3:0;
+  R(g,'rgba(20,38,44,.2)',x-5,gy-1,10,2);
+  R(g,'#e8902a',x-4,gy-2,3,2-f);R(g,'#e8902a',x+1,gy-2,3,1+f);
+  R(g,'#27324f',x-5,gy-11,10,9);R(g,'#37446a',x-5,gy-11,10,1);R(g,'#f4f8fc',x-3,gy-9,6,6);R(g,'#c8dcee',x-3,gy-4,6,1);
+  R(g,'#27324f',x-5,gy-15,10,5);R(g,'#2b3a58',x-4,gy-14,2,2);R(g,'#ffffff',x-4,gy-14,1,1);R(g,'#e8902a',x-8,gy-12,4,2);R(g,'#c8701a',x-8,gy-11,4,1);   // 머리 + 눈 + 부리
+  R(g,'#5c98e0',x-5,gy-17,10,3);R(g,'#8fc0f0',x-5,gy-17,10,1);R(g,'#eaf6ff',x-1,gy-19,2,2);                                     // 푸른 투구
+  R(g,'#27324f',x-7+l,gy-9,2,4);R(g,'#27324f',x+5,gy-9,2,4);
+  R(g,'#bfe9ff',x-9+l,gy-12,1,6);R(g,'#eaf6ff',x-9+l,gy-13,1,1);                                                              // 작은 고드름 창
+};
+ENEMY_SPRITE.b3=function(g,x,gy,t,atk,k){   // 얼음망치 대왕 (디디디 대왕풍): 둥글고 뚱뚱한 푸른 펭귄 왕, 붉은 망토와 왕관, 거대한 얼음 망치
+  k=k||1;
+  const Q=(c,ox,oy,w,h)=>R(g,c,x+ox*k,gy+oy*k,w*k,h*k),up=atk?-2:0,hm=atk?-9:0;
+  Q('rgba(20,38,44,.25)',-13,-1,28,2);
+  Q('#e8902a',-8,-2,6,2);Q('#e8902a',2,-2,6,2);Q('#c8701a',-8,-1,6,1);Q('#c8701a',2,-1,6,1);                                       // 발
+  Q('#c8382c',6,-14+up,6,12);Q('#a82a20',10,-13+up,2,10);                                                                          // 망토 자락
+  Q('#2f4f9a',-10,-15+up,20,13);Q('#3f62b8',-9,-16+up,18,1);Q('#243c78',-10,-4+up,20,2);Q('#243c78',8,-14+up,2,10);                // 뚱뚱한 몸
+  Q('#eaf2fa',-7,-12+up,12,9);Q('#c8dcee',-7,-5+up,12,1);                                                                          // 하얀 배
+  Q('#c8382c',-10,-16+up,20,2);Q('#e8584a',-10,-16+up,20,1);Q('#f2c14e',-1,-16+up,3,3);Q('#ffe48a',-1,-16+up,1,1);                // 붉은 망토 깃 + 금 단추
+  Q('#2f4f9a',-9,-23+up,16,8);Q('#3f62b8',-8,-24+up,14,1);Q('#243c78',-9,-17+up,16,1);                                              // 머리
+  Q('#eaf2fa',-8,-21+up,5,4);Q('#ffffff',-8,-21+up,5,1);                                                                            // 얼굴 하얀 부분
+  Q('#2b2420',-7,-20+up,2,3);Q('#ffffff',-7,-20+up,1,1);Q('#2b2420',-9,-22+up,5,1);                                               // 성난 눈
+  Q('#e8902a',-14,-19+up,7,3);Q('#c8701a',-14,-17+up,7,1);Q('#f2b84b',-13,-19+up,5,1);                                             // 큼직한 주황 부리
+  Q('#f2c14e',-8,-27+up,14,3);Q('#ffe48a',-8,-27+up,14,1);Q('#f2c14e',-8,-30+up,3,3);Q('#f2c14e',-2,-31+up,3,4);Q('#f2c14e',4,-30+up,3,3);Q('#e0584a',-1,-26+up,2,2);   // 왕관
+  Q('#2f4f9a',-13,-12+up,4,6);Q('#243c78',-13,-8+up,4,1);                                                                          // 앞 날개
+  Q('#8a5a2c',-17,-11+hm,2,12);Q('#bfe9ff',-22,-17+hm,10,7);Q('#eaf6ff',-22,-17+hm,10,2);Q('#8fd0ee',-22,-11+hm,10,1);Q('#ffffff',-20,-16+hm,2,2);   // 거대한 얼음 망치
+};
 /* 그림자 보스: 원본 도트를 오프스크린에 그린 뒤 어두운 보랏빛으로 덮고 붉은 눈빛을 얹음 */
 const shc=document.createElement('canvas');shc.width=112;shc.height=100;const shg=shc.getContext('2d');
 function shadowOf(base){
@@ -354,7 +415,7 @@ function shadowOf(base){
     g.drawImage(shc,Math.round(x)-56,gy-88);
   };
 }
-ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');
+ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');ENEMY_SPRITE.s3=shadowOf('b3');
 function drawEnemy(g,id,x,gy,t,atk,sc){const f=ENEMY_SPRITE[id];if(f)f(g,Math.round(x),gy,t,atk,sc||1)}
 
 /* ---------- 투사체 도트 (y = 바닥 기준 높이) ---------- */
@@ -372,6 +433,8 @@ function drawShot(g,s,sx,gy,t){
     g.restore();
   }
   else if(s.kind==='sand'){const f=Math.floor(s.spin*8)%2;R(g,'#e8c878',sx-2,y-2,5,4);R(g,'#f0d080',sx-1,y-2,2,1);R(g,'#c9a850',sx-2,y+1,5,1);R(g,'rgba(217,180,90,.5)',sx+3,y-1+f,3,1)}   // 모래 비둘기의 모래 구슬
+  else if(s.kind==='spear'){R(g,'#8a6a4a',sx-5,y,7,1);R(g,'#bfe9ff',sx+2,y-1,4,3);R(g,'#eaf6ff',sx+3,y-1,3,1);R(g,'#8fd0ee',sx+2,y+1,3,1)}   // 눈뭉이의 고드름 창
+  else if(s.kind==='beam'){R(g,'rgba(255,90,70,.4)',sx-8,y-2,18,5);R(g,'#ff5a4a',sx-7,y-1,16,3);R(g,'#ffd0c0',sx-6,y,14,1)}   // 외눈 눈알이의 빔
   else if(s.kind==='spit'){const f=Math.floor(s.spin*8)%2;R(g,'#7cc87c',sx-2,y-1,5,3);R(g,'#bff0a8',sx-1,y-1,2,1);R(g,'#4f9a50',sx-2,y+1+f,4,1);R(g,'#7cc87c',sx+3,y+f,1,1)}   // 구불뱀의 독침
   else if(s.kind==='yawn'){const f=Math.floor(s.spin*8)%2;R(g,'rgba(180,150,230,.5)',sx-3,y-3,6,6);R(g,'#c6a8e8',sx-2,y-2,4,4);R(g,'#8a63b8',sx-1+f,y-1,2,2)}
 }

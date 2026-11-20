@@ -180,7 +180,7 @@ function statusMarks(g,x,gy,e,t,top){
   }
   if(hasFx(e,'burn'))for(let i=0;i<4;i++){const ph=(t*7+i*1.7)%1;R(g,i%2?'#ffcf4a':'#ff7a2a',x-5+i*3,gy-5-Math.floor(ph*10),2,2)}
   if(hasFx(e,'stun'))for(let i=0;i<3;i++){const a=t*6+i*2.1,sx=Math.round(x+Math.cos(a)*6),sy=Math.round(top+Math.sin(a)*2);R(g,'#ffe27a',sx-1,sy,3,1);R(g,'#ffe27a',sx,sy-1,1,3)}
-  const BB=G.B;if(e.side==='e'&&BB&&BB.nm&&BB.nm.active>0){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
+  const BB=G.B;if(e.side==='e'&&BB&&BB.nm&&BB.nm.active>0&&BB.nm.rule.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
   if(e.haste>0){R(g,'#f7d85a',x+4,top-2,2,2);R(g,'#f7d85a',x+3,top,2,1);R(g,'#fff1b8',x+4,top+1,2,2)}
 }
 function hpBar(g,x,gy,hp,max,col,top=20){

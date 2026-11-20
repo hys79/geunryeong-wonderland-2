@@ -92,9 +92,16 @@ const ENEMIES=[
   {id:'jackal',name:'자칼 수호자', kind:'elite',world:2,impl:true,hp:340,atk:18,range:16,spd:10,int:1.8,reward:16,rtype:'근접',kbResist:0.4,
    rage:{hp:0.5,dur:10,mul:1.5},
    desc:'황금 투구를 쓴 거대한 자칼 수호자. 체력이 절반 이하가 되면 한 번 분노해서 10초 동안 공격력이 50% 오른다.',callout:'저 자칼 머리... 근령이가 칼바람에서 자주 보던 개 아저씨 같은데?'},
-  {id:'snowy', name:'눈뭉이',      kind:'world',world:3,impl:false,desc:'창을 던지는 동글동글한 기본병.'},
-  {id:'eye',   name:'외눈 눈알이', kind:'world',world:3,impl:false,desc:'직선 빔을 쏘는 저체력 적.'},
-  {id:'snowman',name:'눈사람 파수병',kind:'elite',world:3,impl:false,desc:'얼음 숨결로 앞쪽을 둔화시킨다.'},
+  {id:'snowy', name:'눈뭉이',      kind:'world',world:3,impl:true,hp:46,atk:8,range:58,spd:15,int:1.9,reward:5,rtype:'원거리',shot:'spear',shotSpeed:95,shotH:11,shotX:9,
+   desc:'고드름 창을 던지는 동글동글한 눈덩이 병사. 중간 거리에서 꾸준히 창을 날린다.',callout:'저 동글동글한 창 든 친구... 근령이가 좋아하던 게임에 나오던 애랑 닮았어!'},
+  {id:'eye',   name:'외눈 눈알이', kind:'world',world:3,impl:true,hp:26,atk:11,range:92,spd:12,int:3.1,reward:5,rtype:'원거리',shot:'beam',shotSpeed:300,shotH:13,shotX:8,
+   desc:'눈덩이 속에서 번쩍 뜬 외눈박이. 체력은 낮지만 한참 모은 뒤 빠른 직선 빔을 쏜다.',callout:'눈이 하나뿐인 친구가 빔을 쏘잖아! 눈이 번쩍했어!'},
+  {id:'snowman',name:'눈사람 파수병',kind:'elite',world:3,impl:true,hp:330,atk:13,range:16,spd:9,int:1.8,reward:18,rtype:'근접',kbResist:0.4,
+   breath:{every:6,range:52,slow:3},
+   desc:'체력이 높은 눈사람 파수병. 6초마다 앞쪽에 차가운 얼음 숨결을 내뿜어 아군을 둔화시킨다.',callout:'저 눈사람... 숨결이 엄청 차가워 보여! 한번 맞으면 몸이 굳겠는걸?'},
+  {id:'penguin',name:'펭귄 친위병', kind:'world',world:3,impl:true,noReward:true,hp:60,atk:7,range:12,spd:20,int:1.1,reward:0,rtype:'근접',
+   aegis:{every:9,range:46,pct:0.1,bossPct:0.04},
+   desc:'얼음망치 대왕을 지키는 펭귄 친위병. 9초마다 주변 적에게 얼음 보호막을 씌워 준다. 수명은 따로 없다.',callout:'펭귄 친위병들이 왕을 지키려고 모여들어! 보호막도 씌워 주고 있어!'},
   {id:'hatbox',name:'모자 상자',   kind:'world',world:4,impl:false,desc:'모자인 척하다가 다가오면 기습한다.'},
   {id:'rabbit',name:'솜귀 권사',   kind:'world',world:4,impl:false,desc:'빠른 근접. 도약 킥으로 짧게 기절시킨다.'},
   {id:'dancer',name:'몽환 무희',   kind:'elite',world:4,impl:false,desc:'사이킥 구슬을 쏘고 아군에게 보호막을 준다.'},
@@ -107,7 +114,9 @@ const ENEMIES=[
   {id:'b2',    name:'모래칼날 장군',kind:'boss',world:2,impl:true,hp:1200,atk:24,range:24,spd:9,int:1.9,reward:70,rtype:'근접',kbResist:0.85,scale:2,barY:46,
    slam:{every:8,range:50,stun:0.8,mul:1.7},summon:{every:12,id:'sandsoldier',n:3},
    desc:'모래시계 사막의 보스. 칼날 팔의 사막 악어 투사. 칼날을 크게 휘둘러 앞쪽 아군을 기절시키고 모래 병사를 불러온다.',callout:'저 칼날 팔... 근령이가 칼바람에서 보던 악어 아저씨 같은데?'},
-  {id:'b3',    name:'얼음망치 대왕',kind:'boss',world:3,impl:false,desc:'서릿발 설원의 보스. 얼음 망치를 든 펭귄 왕.'},
+  {id:'b3',    name:'얼음망치 대왕',kind:'boss',world:3,impl:true,hp:1400,atk:27,range:26,spd:8,int:2.0,reward:80,rtype:'근접',kbResist:0.85,scale:2,barY:48,
+   slam:{every:8,range:54,stun:1.0,mul:1.7},summon:{every:11,id:'penguin',n:2},
+   desc:'서릿발 설원의 보스. 거대한 얼음 망치를 든 펭귄 왕. 망치로 앞쪽을 내려쳐 기절시키고, 보호막을 쓰는 펭귄 친위병을 불러온다.',callout:'저 망치 든 뚱뚱한 왕... 근령이가 좋아하는 분홍 동그라미 게임의 그 대왕 같아!'},
   {id:'b4',    name:'덩굴 가면술사',kind:'boss',world:4,impl:false,desc:'몽환의 정글의 보스. 가면 쓴 덩굴 표범 마술사.'},
   {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:false,desc:'잿불 폐품장의 보스. 폭탄을 던지는 광대.'},
   {id:'s1',    name:'그림자 냥코 대장',   kind:'boss',world:6,impl:true,hp:1200,atk:24,range:22,spd:9,int:1.8,reward:50,rtype:'근접',kbResist:0.9,scale:2,barY:44,
@@ -124,10 +133,11 @@ const ENEMIES=[
 /* 월드 규칙: 악몽의 가호 (월드의 3·6번째 라운드. 12초마다 적 전체에 펄스 효과) */
 const WORLD_RULES={
   2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 15% 보호막 (8초)',every:12,dur:8,pct:0.15,bossPct:0.05}},
+  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (4초)',every:12,dur:4}},
   1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +25%',every:12,dur:5,mul:1.25}},
 };
 /* 정예 적: 각 월드 4라운드부터, 얼음이 50% 깨졌을 때 1회 등장 (보스전은 보스 체력 50%에서 소환) */
-const WORLD_ELITE={1:'hippo',2:'jackal'};
+const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman'};
 /* 라운드별 적 구성. 범용 적 4종(슬라임·베개 방패병·하품 궁수·이불 돌격병)은 모든 라운드에 섞여 나오고, 월드 특수 적은 라운드마다 하나씩 추가됨
    (w:가중치, group:한 번에 나오는 수). 월드 1 = 8라운드 템플릿 */
 const ROUND_POOLS={
@@ -147,8 +157,16 @@ const ROUND_POOLS={
     [{id:'scorp',w:3},{id:'emperor',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                    // 2-5 총정리 + 악몽의 가호
     [{id:'scorp',w:2},{id:'emperor',w:1},{id:'pillow',w:1},{id:'quilt',w:1}],                                                    // 2-6 보스전 (모래칼날 장군 + 모래 병사)
   ],
+  3:[
+    [{id:'snowy',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 3-1 눈뭉이 첫 등장
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                          // 3-2 외눈 눈알이 첫 등장
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2}],                          // 3-3 악몽의 가호 (눈보라)
+    [{id:'snowy',w:3},{id:'eye',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1}],                          // 3-4 정예 첫 등장 (얼음 50%)
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}],                          // 3-5 총정리 + 악몽의 가호
+    [{id:'snowy',w:2},{id:'eye',w:1},{id:'pillow',w:1},{id:'quilt',w:1}],                                                         // 3-6 보스전 (얼음망치 대왕 + 펭귄 친위병)
+  ],
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */
-const WORLD_RATE={1:[1,1,1,1,0.8,1],2:[1,1,1,1,0.8,1]};
+const WORLD_RATE={1:[1,1,1,1,0.8,1],2:[1,1,1,1,0.8,1],3:[1,1,1,1,0.8,1]};
 const ENEMY_BY_ID=Object.fromEntries(ENEMIES.map(e=>[e.id,e]));
 const ENEMY_KIND_NAME={generic:'범용 적',world:'월드 특수',elite:'정예',boss:'보스'};
