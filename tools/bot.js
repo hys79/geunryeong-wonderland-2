@@ -107,7 +107,7 @@ function runRound(w, r, opts) {
 function setState(st) {
   G.coins = 0;
   G.prog = newProg();
-  for (const k in G.up) G.up[k] = (st.up && st.up[k]) || 0;
+  for (const k in G.up) G.up[k] = ((st.up && st.up[k]) || 0) + 1;   // st.up 은 0~6 "강화 단계", 게임 레벨은 1~7
   G.unitLv = UNITS.map((u, i) => (st.unitLv && st.unitLv[i]) || 1);
   // 해금: st.world 이전 월드는 모두 클리어한 것으로 취급
   const uw = st.unlockUpTo == null ? 6 : st.unlockUpTo;

@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const createGame = require('./simcore'), refStates = require('./ref');
 const T = f => path.join(__dirname, f);
-const Nmax = +process.argv[2] || 58, pexp = +process.argv[3] || 0.9;
+const Nmax = +process.argv[2] || 64, pexp = +process.argv[3] || 0.9;
 const base = createGame(fs.readFileSync(T('unit_patch.js'), 'utf8'));
 const { CFG, UNITS } = base;
 const refs = refStates(base, { Nmax, p: pexp });
@@ -13,15 +13,15 @@ const raw = JSON.parse(fs.readFileSync(T('evalref_raw.json'), 'utf8'));
 const mulFile = T('price_mul.json');
 const MUL = fs.existsSync(mulFile) ? JSON.parse(fs.readFileSync(mulFile, 'utf8')) : {};
 const mul = id => MUL[id] || 1;
-const PB = CFG.PRICE_BERRY, PU = CFG.PRICE_UNIT;
+const PR = CFG.PRICE;
 
 // 1) 기준 상태의 누적 강화 비용 C(k): ref.js 가 만든 구매 순서를 다시 따라가며 가격을 더한다 (레벨 변화 = 구매 1회)
 function costs() {
   const up = { hp: 0, melee: 0, ranged: 0, aspd: 0, energy: 0 }, ul = UNITS.map(() => 1);
   let c = 0; const out = [];
   for (const x of refs) {
-    for (const b of Object.keys(up)) while (up[b] < x.up[b]) { c += Math.round(PB[up[b]] * mul(b)); up[b]++; }
-    UNITS.forEach((u, i) => { while (ul[i] < x.unitLv[i]) { c += Math.round(PU[ul[i] - 1] * mul(u.id)); ul[i]++; } });
+    for (const b of Object.keys(up)) while (up[b] < x.up[b]) { c += PR[up[b]]; up[b]++; }
+    UNITS.forEach((u, i) => { while (ul[i] < x.unitLv[i]) { c += PR[ul[i] - 1]; ul[i]++; } });
     out.push(c);
   }
   return out;
@@ -63,7 +63,7 @@ const model = x => {   // x = [a, b, c, d, f] → 라운드별 수입 / 누적 �
   return { inc, cum };
 };
 const loss = x => { const m = model(x); let s = 0; for (let k = 1; k < rows.length; k++) { const e = (m.cum[k] - C[k]) / (C[k] + 300); s += e * e; } return s; };
-const LO = [0.5, 0, 10, 0, 40], HI = [4, 3, 300, 120, 100];
+const LO = [0.5, 0, 20, 35, 40], HI = [4, 3, 300, 120, 100];
 let X = [1, 0.3, 40, 25, 60];
 for (let it = 0; it < 4000; it++) {
   for (let i = 0; i < 5; i++) {
@@ -85,5 +85,5 @@ for (const x of rows) console.log(`${(x.w + '-' + (x.r + 1)).padEnd(5)} ${(x.p *
 const byW = {}; rows.forEach(x => { const d = byW[x.w] || (byW[x.w] = { n: 0, i: 0, k: 0, t: 0 }); d.n++; d.i += x.income; d.k += x.kill; d.t += x.clear; });
 console.log('월드별 라운드당 기대 수입:', Object.entries(byW).map(([w, d]) => `${w}:${(d.i / d.n).toFixed(0)}(킬 ${(d.k / d.n).toFixed(0)}/시간 ${(d.t / d.n).toFixed(0)})`).join('  '));
 // 5) econ_patch.js: 보정된 보상/가격/목표 시간을 게임 상태에 덮어쓰는 코드 (finalize.js 가 사용)
-const patch = 'CFG.CLEAR_MAX=' + JSON.stringify(CM) + ';CFG.WORLD_REWARD=' + JSON.stringify(WR) + ';CFG.FIRST_CLEAR=' + FIRST + ';CFG.PAR=' + JSON.stringify(PAR) + ';Object.assign(CFG.PRICE_MUL,' + JSON.stringify(MUL) + ');bakeEnemies();';
+const patch = 'CFG.CLEAR_MAX=' + JSON.stringify(CM) + ';CFG.WORLD_REWARD=' + JSON.stringify(WR) + ';CFG.FIRST_CLEAR=' + FIRST + ';CFG.PAR=' + JSON.stringify(PAR) + ';bakeEnemies();';
 fs.writeFileSync(T('econ_patch.js'), patch);

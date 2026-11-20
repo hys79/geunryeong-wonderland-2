@@ -11,8 +11,8 @@ const R=logs[0].length;
 for(let i=0;i<R;i++){
   const L=logs.map(l=>l[i]);
   const avg=f=>L.reduce((a,x)=>a+f(x),0)/L.length;
-  const lvSum=x=>Object.values(x.before.up).reduce((a,c)=>a+c,0)+x.before.unitLv.reduce((a,c)=>a+c-1,0);
-  rows.push({w:L[0].w,r:L[0].r,att:avg(x=>x.attempts),p1:avg(x=>x.firstWin?1:0),stuck:avg(x=>x.stuck?1:0),t:avg(x=>x.firstT),kill:avg(x=>x.killIn/x.attempts),coins:avg(x=>x.coinsIn),lv:avg(lvSum),berry:avg(x=>Object.values(x.before.up).reduce((a,c)=>a+c,0)),unit:avg(x=>x.before.unitLv.reduce((a,c)=>a+c-1,0)),stars:avg(x=>x.firstStars)});
+  const lvSum=x=>Object.values(x.before.up).reduce((a,c)=>a+c-1,0)+x.before.unitLv.reduce((a,c)=>a+c-1,0);
+  rows.push({w:L[0].w,r:L[0].r,att:avg(x=>x.attempts),p1:avg(x=>x.firstWin?1:0),stuck:avg(x=>x.stuck?1:0),t:avg(x=>x.firstT),kill:avg(x=>x.killIn/x.attempts),coins:avg(x=>x.coinsIn),lv:avg(lvSum),berry:avg(x=>Object.values(x.before.up).reduce((a,c)=>a+c-1,0)),unit:avg(x=>x.before.unitLv.reduce((a,c)=>a+c-1,0)),stars:avg(x=>x.firstStars)});
 }
 const f=(v,d=1)=>v.toFixed(d).padStart(6);
 console.log('월드-라운드 | 시도 | 1회승률 | 정체 | 1회시간 | 킬코인/시도 | 라운드총코인 | 강화(베리/유닛 합) | ★');

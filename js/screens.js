@@ -109,6 +109,7 @@ function drawLevels(){
 }
 
 /* ---------- 상점 (업그레이드) ---------- */
+const lvText=lv=>lv>=CFG.UP_MAX?'Lv MAX':`Lv ${lv}`;   // 최종 레벨(7)은 Lv MAX 로 표기
 function buyUp(id){
   const lv=G.up[id];if(lv>=CFG.UP_MAX){sfx.no();return}
   const c=berryPrice(id,lv);
@@ -128,7 +129,7 @@ function upStats(id,lv){
   return ({
     hp:()=>`${stat.berryHpAt(lv)}`,
     melee:()=>`${stat.meleeDmgAt(lv)}`,
-    ranged:()=>`${stat.rangedDmgAt(lv)} / ${lv}`,
+    ranged:()=>`${stat.rangedDmgAt(lv)} / ${lv-1}`,
     aspd:()=>`${stat.atkIntAt(lv).toFixed(2)}초`,
     energy:()=>`${stat.energyRateAt(lv).toFixed(2)}/초`,
   })[id]();
@@ -138,7 +139,7 @@ function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upSt
 /* 상점 항목 목록: 탭 0 = 베리(강화 5종), 탭 1 = 꿈 친구들(유닛 7종) */
 function shopItems(tab){
   if(tab===0){
-    const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:0,price:berryPrice(u.id,G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
+    const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:1,price:berryPrice(u.id,G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
     const poses={hp:'heart',melee:'melee',ranged:'ranged',aspd:'run',energy:'sleep'};
     return BERRY_UPS.map(u=>mk(u,poses[u.id]));
   }
@@ -171,7 +172,7 @@ function shopCardSmall(x,y,w,h,it,onClick){
   button(x,y,w,h,'',onClick,{style:'soft',
     draw:(cx,cy,cw,ch)=>{
       txt(it.name,cx+cw/2,cy+ch/2-8,13,C.sub,'center','','normal');
-      txt(it.locked?'잠김':`Lv ${it.lv}`,cx+cw/2,cy+ch/2+14,13,C.sub,'center','','normal');
+      txt(it.locked?'잠김':lvText(it.lv),cx+cw/2,cy+ch/2+14,13,C.sub,'center','','normal');
     }});
 }
 /* 왼쪽 위 현황표: 베리 현재 스탯 + 꿈 친구들 레벨 */
@@ -224,7 +225,7 @@ function drawShop(){
   if(!it.locked){
     const np=it.max-it.base,w0=np*18-5,x0=px+(pw-w0)/2-20;
     for(let k=0;k<np;k++){mg.fillStyle=k<it.lv-it.base?C.teal:C.line;mg.fillRect(x0+k*18,cy+ph-22,13,12)}
-    txt(`Lv ${it.lv}`,x0+np*18+8,cy+ph-16,13,C.sub,'left','','normal');
+    txt(lvText(it.lv),x0+np*18+8,cy+ph-16,13,C.sub,'left','','normal');
   }
   const maxed=it.lv>=it.max,can=!it.locked&&!maxed&&G.coins>=it.price;
   button(px+20,cy+ph+8,pw-40,28,'',shopBuy,{style:can?'primary':'soft',disabled:!!it.locked,
@@ -397,7 +398,7 @@ function infoRowsUnit(i,known=true,withNext=false){
   const hp=Math.round(u.hp*k),atk=Math.round(u.atk*k);
   const rows=[
     ['역할',u.role],
-    ['레벨',`Lv ${lv} / ${CFG.UP_MAX}`],
+    ['레벨',lv>=CFG.UP_MAX?'Lv MAX':`Lv ${lv} / ${CFG.UP_MAX}`],
     ['체력',hp],
     ['공격력',bomb?`${atk} (폭발, 1회)`:atk],
     ['공격 속도',bomb?'-':`${u.int}초 (초당 ${f1(atk/u.int)})`],

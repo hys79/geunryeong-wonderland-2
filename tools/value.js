@@ -18,8 +18,8 @@ const { loadState, patchOf } = require('./calib');
     for (const b of BK) if (ref.up[b] < 6) { const st = JSON.parse(JSON.stringify(ref)); st.up[b] = Math.min(6, st.up[b] + PLUS); variants.push({ name: b, st }); }
     UN.forEach((u, i) => {
       const avail = u.unlock < w || (u.unlock === w && r >= 1);
-      if (!avail || ref.unitLv[i] >= 6) return;
-      const st = JSON.parse(JSON.stringify(ref)); st.unitLv[i] = Math.min(6, st.unitLv[i] + PLUS); variants.push({ name: u.id, st });
+      if (!avail || ref.unitLv[i] >= 7) return;
+      const st = JSON.parse(JSON.stringify(ref)); st.unitLv[i] = Math.min(7, st.unitLv[i] + PLUS); variants.push({ name: u.id, st });
     });
     const res = await Promise.all(variants.map(v => pool.run({ patch, w, r, st: v.st, n: N, seed: 31000 + w * 10 + r })));
     const med = a => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };

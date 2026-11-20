@@ -3,7 +3,7 @@
 module.exports = function refStates(sim, opt) {
   opt = opt || {};
   const { UNITS, WORLDS, POL, CFG } = sim;
-  const Nmax = opt.Nmax || 58, p = opt.p || 0.9;
+  const Nmax = opt.Nmax || 64, p = opt.p || 0.9;
   const BK = ['hp', 'melee', 'ranged', 'aspd', 'energy'];
   const up = { hp: 0, melee: 0, ranged: 0, aspd: 0, energy: 0 }, ulv = UNITS.map(() => 1);
   const out = []; let k = 0, steps = 0;
@@ -14,7 +14,7 @@ module.exports = function refStates(sim, opt) {
     const CAP = opt.cap || 2;
     while (steps < target) {
       let best = null, bs = 1e9;
-      for (const b of BK) if (up[b] < CFG.UP_MAX && (gain[b] || 0) < CAP) { const s = (up[b] + 1) / POL.buy[b]; if (s < bs) { bs = s; best = { b }; } }
+      for (const b of BK) if (up[b] < CFG.UP_MAX - 1 && (gain[b] || 0) < CAP) { const s = (up[b] + 1) / POL.buy[b]; if (s < bs) { bs = s; best = { b }; } }
       UNITS.forEach((u, i) => {
         const avail = u.unlock < w || (u.unlock === w && r >= 1);
         if (!avail || ulv[i] >= CFG.UP_MAX || (gain[u.id] || 0) >= CAP) return;

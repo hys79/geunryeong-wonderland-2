@@ -22,9 +22,7 @@ block = f"""  /* ===== 밸런스 수치 (tools/ 의 시뮬레이션으로 조정
   UP: {obj(C['UP'])},   // 베리 강화 1레벨당 증가 (체력 +값 / 공격력·공격속도 +비율 / 에너지 +값)
   BERRY_MELEE: {num(C['BERRY_MELEE'])}, BERRY_RANGED: {num(C['BERRY_RANGED'])}, BERRY_INT: {num(C['BERRY_INT'])}, BERRY_RANGE: 84,        // 베리 기본 근접·원거리 공격력, 기본 공격 간격(초), 원거리 사거리
   UNIT_LV_STAT: {num(C['UNIT_LV_STAT'])}, UNIT_LV_CD: {num(C['UNIT_LV_CD'])},                                       // 꿈 친구 1레벨당 체력·공격력 증가율, 소환 쿨다운 감소율
-  PRICE_BERRY: {arr(C['PRICE_BERRY'])},                                  // 베리 강화 가격 (현재 레벨 0→1, 1→2, …, 5→6)
-  PRICE_UNIT: {arr(C['PRICE_UNIT'])},                                       // 꿈 친구 강화 가격 (현재 레벨 1→2, …, 5→6)
-  PRICE_MUL: {obj(C['PRICE_MUL'])},   // 항목별 가격 배율
+  PRICE: {arr(C['PRICE'])},                                        // 강화 가격: 현재 레벨 1→2, …, 6→7. 베리 5종·꿈 친구 7종 모두 같은 가격표
   WORLD_HP: {arr(C['WORLD_HP'])},                        // 월드별 적 체력 배율 (인덱스 = 월드). 월드 특수·정예·보스는 데이터에 미리 곱해 도감 = 인게임. 범용 적은 월드 1 기준값에서 (해당 월드 ÷ 월드 1)만큼 런타임 보정
   WORLD_ATK: {arr(C['WORLD_ATK'])},                            // 월드별 적 공격력 배율
   WORLD_REWARD: {arr(C['WORLD_REWARD'])},                                        // 월드별 처치 보상 배율
