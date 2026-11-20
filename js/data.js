@@ -163,12 +163,12 @@ const ENEMIES=[
 ];
 /* 월드 규칙: 악몽의 가호 (월드의 3·6번째 라운드. 12초마다 적 전체에 펄스 효과) */
 const WORLD_RULES={
-  2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 15% 보호막 (8초)',every:18,dur:8,pct:0.15,bossPct:0.05}},
-  4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 5% 회복',every:18,dur:3,pct:0.05,bossPct:0.02}},
-  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +25% (6초)',every:18,dur:6,rate:1.25}},
-  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:18,dur:6}},
-  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (4초)',every:18,dur:4}},
-  1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +25%',every:18,dur:5,mul:1.25}},
+  2:{nm:{rounds:[2,4],type:'shield',name:'신기루 방벽',desc:'적 체력 15% 보호막 (8초)',every:20,dur:8,pct:0.15,bossPct:0.05}},
+  4:{nm:{rounds:[2,4],type:'heal',name:'꽃가루 마술',desc:'적 전체 체력 5% 회복',every:20,dur:3,pct:0.05,bossPct:0.02}},
+  5:{nm:{rounds:[2,4],type:'rate',name:'폐품장 과열',desc:'적 공격속도 +25% (6초)',every:20,dur:6,rate:1.25}},
+  6:{nm:{rounds:[0,1,2,3,4,5],type:'random',name:'어둠의 가호',desc:'월드 1~5의 가호가 무작위로 발동',every:20,dur:6}},
+  3:{nm:{rounds:[2,4],type:'slow',name:'매서운 눈보라',desc:'아군 전체 둔화 (4초)',every:20,dur:4}},
+  1:{nm:{rounds:[2,4],name:'동물 대이동',desc:'적 이동속도 +25%',every:20,dur:5,mul:1.25}},
 };
 /* 정예 적: 각 월드 4라운드부터, 얼음이 50% 깨졌을 때 1회 등장 (보스전은 보스 체력 50%에서 소환) */
 const WORLD_ELITE={1:'hippo',2:'jackal',3:'snowman',4:'dancer',5:'hook'};

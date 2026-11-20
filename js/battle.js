@@ -262,7 +262,8 @@ function updateNm(dt){
   if(B.banner){B.banner.t-=dt;if(B.banner.t<=0)B.banner=null}
   if(!n)return;
   if(n.active>0)n.active-=dt;
-  n.next-=dt;n.warn=n.next<=2&&n.next>0;
+  if(n.active<=0)n.next-=dt;   // 발동 중에는 다음 발동까지의 타이머가 멈춤
+  n.warn=n.active<=0&&n.next<=2&&n.next>0;
   if(n.next<=0){
     n.next=n.rule.every;n.warn=false;
     let r=n.rule;
