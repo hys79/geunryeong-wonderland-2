@@ -517,7 +517,7 @@ ENEMY_SPRITE.b5=function(g,x,gy,t,atk,k){   // 폐품 폭탄 두더지: 광대 �
 ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 그림자 베리(최종보스): 크게 부풀고 붉은 눈이 번뜩이는 베리의 그림자
   k=k||1;
   shg.clearRect(0,0,112,100);shg.save();shg.translate(56,88);shg.scale(k,k);shg.translate(-56,-88);
-  drawBerry(shg,56,88,'l',true,t*4,null,t);shg.restore();
+  drawBerry(shg,56,88,'l',!!CUR_E,t*4,null,t);shg.restore();
   shg.globalCompositeOperation='source-atop';shg.fillStyle='rgba(12,0,30,.78)';shg.fillRect(0,0,112,100);shg.globalCompositeOperation='source-over';
   const ex=Math.round(56-4.5*k),ey=Math.round(88-7.5*k),es=Math.max(2,Math.round(1.6*k));R(shg,'rgba(255,40,40,.35)',ex-1,ey-1,es+2,es+2);R(shg,'#ff3a3a',ex,ey,es,es);R(shg,'#ffd0d0',ex,ey,1,1);
   g.drawImage(shc,Math.round(x)-56,gy-88);
