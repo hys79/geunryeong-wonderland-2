@@ -219,7 +219,7 @@ function enemyScale(D,w,k){
   return A[w]/A[1];
 }
 function spawnEnemy(id,dx=0){
-  const B=G.B,D=ENEMY_BY_ID[id],C7=B.info.w===7&&id!=='b6'?CFG.CHALLENGE[D.kind==='boss'?'boss':D.kind==='elite'?'elite':'mob']:null,   // 악몽 챌린지: 월드 6 이전의 적은 추가 강화 (그림자 보스 b6 제외)
+  const B=G.B,D=ENEMY_BY_ID[id],C7=B.info.w===7?CFG.CHALLENGE[D.kind==='boss'?'boss':D.kind==='elite'?'elite':'mob']:null,   // 악몽 챌린지: 모든 적에 추가 배율
     hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_HP:1)*(C7?C7.hp:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?CFG.DARK_ATK:1)*(C7?C7.atk:1);
   const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:r5(D.hp*hs),max:r5(D.hp*hs),atk:r5(D.atk*as),range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:enemyReward(D,B.info),sp:0.3,protect:CFG.SPAWN.protect,
     hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
