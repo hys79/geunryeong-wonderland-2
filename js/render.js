@@ -291,6 +291,11 @@ function drawBattleWorld(){
   }
   const b=B.berry,bx=Math.round(b.x-cx);
   const drawB=(g,x,y)=>{if(b.sk){if(b.sk.phase==='spin')drawBerrySpin(g,x,y,B.t,b.face);else drawBerryRun(g,x,y,b.face,b.ph,B.t)}else if(b.atk)drawBerryAtkP(g,x,y,b.atk.kind,b.atk.t/b.atk.dur,B.t,b.face,true);else drawBerry(g,x,y,b.face,b.moving,b.ph,null,B.t)};
+  if(b.skCd<=0&&!b.sk&&!B.over&&!B.finale){   // 스킬 준비 완료: 사용 가능한 범위를 땅에 간략히 표시
+    const x0=Math.round(Math.max(12,b.x-CFG.SKILL.reach)-cx),x1=Math.round(Math.min(bulbFront(),b.x+CFG.SKILL.reach)-cx),pl=0.5+0.5*Math.sin(G.time*5);
+    R(wg,`rgba(255,226,122,${(0.16+0.08*pl).toFixed(2)})`,x0,gy+3,x1-x0,4);
+    R(wg,'rgba(255,226,122,.6)',x0,gy+2,1,6);R(wg,'rgba(255,226,122,.6)',x1-1,gy+2,1,6);
+  }
   if(b.sk&&b.sk.phase==='spin'){   // 휠윈드 범위 표시: 바닥의 흰 타원
     const R2=stat.skillRadius(),pl=0.5+0.5*Math.sin(B.t*30);wg.save();wg.strokeStyle=`rgba(255,255,255,${(0.35+0.3*pl).toFixed(2)})`;wg.fillStyle='rgba(255,255,255,.10)';wg.lineWidth=1;
     wg.beginPath();wg.ellipse(bx,gy+5,R2,R2*0.3,0,0,Math.PI*2);wg.fill();wg.stroke();wg.restore();

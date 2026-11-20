@@ -595,6 +595,9 @@ function sweepDead(){
 function useSkill(wx){
   const B=G.B;if(!B)return false;const b=B.berry;
   if(B.over||B.finale||b.sk||b.skCd>0||b.hp<=0||hasFx(b,'stun')){if(b&&!b.sk&&b.skCd>0)sfx.no();return false}
+  if(Math.abs(wx-b.x)>CFG.SKILL.reach){   // 너무 멀리는 사용 불가
+    sfx.no();B.parts.push({x:b.x,y:-26,vx:0,vy:-14,g:0,life:0.9,max:0.9,num:'너무 멀어요',col:'#ffe9a8'});return false;
+  }
   const tx=clamp(wx,16,bulbFront());
   b.sk={phase:'dash',ox:b.x,tx,t:0,tick:0};
   b.skCd=b.skCdMax=stat.skillCd();b.atk=null;b.face=tx>=b.x?'r':'l';
