@@ -470,12 +470,10 @@ ENEMY_SPRITE.golem=function(g,x,gy,t,atk){   // 용암 골렘: 폐품으로 짠 
   R(g,'rgba(20,38,44,.25)',x-11,gy-1,24,2);
   R(g,'#3a3440',x-8,gy-6,6,6);R(g,'#3a3440',x+3,gy-6,6,6);R(g,'#ff7a2a',x-7,gy-2,4,1);R(g,'#ff7a2a',x+4,gy-2,4,1);                     // 다리
   R(g,'#4a4452',x-10,gy-19+up,20,14);R(g,'#5c5668',x-10,gy-19+up,20,1);R(g,'#2f2a38',x+8,gy-18+up,2,11);R(g,'#2f2a38',x-10,gy-7+up,20,2);   // 몸통
-  R(g,gl?'#ffcf4a':'#ff7a2a',x-7,gy-16+up,2,9);R(g,'#ff7a2a',x-7,gy-13+up,6,2);R(g,gl?'#ff7a2a':'#ffcf4a',x+2,gy-17+up,2,8);R(g,'#ff7a2a',x+2,gy-12+up,5,2);   // 용암 틈
-  R(g,'#8a8494',x-9,gy-17+up,3,1);R(g,'#8a8494',x+5,gy-9+up,3,1);R(g,'#6a6474',x-2,gy-18+up,2,2);                                         // 볼트·철판 조각
+  R(g,'#ff7a2a',x-7,gy-16+up,2,9);R(g,'#ff7a2a',x+2,gy-17+up,2,8);   // 용암 틈
   R(g,'#4a4452',x-7,gy-25+up,13,7);R(g,'#5c5668',x-7,gy-25+up,13,1);R(g,'#2f2a38',x+4,gy-24+up,2,5);                                    // 머리
   R(g,'#ff7a2a',x-6,gy-22+up,3,2);R(g,'#ffe27a',x-5,gy-22+up,1,1);R(g,'#ff7a2a',x-1,gy-22+up,3,2);R(g,'#ffe27a',x,gy-22+up,1,1);R(g,'#ff7a2a',x-5,gy-19+up,7,1);   // 이글거리는 눈 + 입
   R(g,'#3a3440',x-14,gy-17+up+w,4,9);R(g,'#ff7a2a',x-14,gy-9+up+w,4,2);R(g,'#3a3440',x+10,gy-17+up,4,8);                                // 팔
-  R(g,'#6a6474',x+1,gy-28+up,2,3);R(g,'rgba(120,120,130,.4)',x+1,gy-31+up-gl,2,2);                                                      // 굴뚝 연기
 };
 ENEMY_SPRITE.hook=function(g,x,gy,t,atk){   // 갈고리 정비공 (정크랫풍 오마주): 주황 작업복, 고글, 커다란 갈고리
   const w=Math.floor(t*3)%2,up=atk?2:0;
@@ -493,14 +491,12 @@ ENEMY_SPRITE.b4=function(g,x,gy,t,atk,k){   // 덩굴 가면술사: 덩굴 두�
   Q('rgba(20,38,44,.25)',-12,-1,26,2);
   Q('#c8a040',-7,-3,4,3);Q('#c8a040',3,-3,4,3);Q('#2f5a3a',-7,-1,4,1);Q('#2f5a3a',3,-1,4,1);                                           // 다리 + 덩굴 발찌
   Q('#d8a838',-8,-14+up,16,11);Q('#e8be50',-8,-14+up,16,1);Q('#a8802a',6,-13+up,2,9);                                                 // 표범 몸
-  for(const [ox,oy] of [[-6,-11],[-2,-9],[2,-12],[4,-7],[-5,-6]])Q('#4a3010',ox,oy+up,2,2);                                          // 점무늬
   Q('#5a2a8a',-9,-16+up,18,3);Q('#7a4ab0',-9,-16+up,18,1);Q('#f2c14e',-1,-15+up,3,2);                                                 // 보라 망토 깃
-  Q('#2f7a40',-9,-10+up,2,9+sw);Q('#3f9a50',7,-9+up,2,8);Q('#2f7a40',-9,-14+up,18,1);Q('#e0584a',-4,-13+up,2,2);Q('#f2a0c0',3,-12+up,2,2);   // 덩굴 + 꽃
+  Q('#2f7a40',-9,-10+up,2,9+sw);Q('#2f7a40',7,-9+up,2,8);Q('#2f7a40',-9,-14+up,18,1);   // 덩굴 + 꽃
   Q('#d8a838',-8,-22+up,12,8);Q('#e8be50',-8,-22+up,12,1);Q('#d8a838',-9,-25+up,3,3);Q('#d8a838',1,-25+up,3,3);                          // 머리 + 귀
   Q('#f4f0e8',-9,-21+up,9,7);Q('#ffffff',-9,-21+up,9,1);Q('#c8382c',-7,-19+up,2,3);Q('#c8382c',-3,-19+up,2,3);Q('#2b2420',-7,-18+up,1,1);Q('#2b2420',-3,-18+up,1,1);   // 흰 가면 + 붉은 눈 무늬
   Q('#2b2420',-8,-15+up,6,1);                                                                                                         // 가면 입 선
   Q('#3a2f5a',-9,-27+up,13,2);Q('#4c3f74',-7,-34+up,9,8);Q('#5a4a8a',-7,-34+up,9,1);Q('#c8382c',-7,-29+up,9,2);Q('#f2c14e',-3,-29+up,2,2);   // 높은 마술사 모자
-  Q('#f2a0c0',-5,-36+up,2,2);Q('#e0584a',-2,-36+up,2,2);                                                                              // 모자 위 꽃
   Q('#d8a838',-14,-12+arm,4,5);Q('#2f7a40',-18,-14+arm,5,2);Q('#3f9a50',-19,-15+arm,3,5);Q('#e0584a',-19,-16+arm,2,2);                     // 앞 팔 + 덩굴 채찍
   Q('#d8a838',10,-12,4,5);Q('#fbf8f3',12,-14,3,3);
 };
@@ -510,7 +506,7 @@ ENEMY_SPRITE.b5=function(g,x,gy,t,atk,k){   // 폐품 폭탄 두더지: 광대 �
   Q('rgba(20,38,44,.25)',-12,-1,26,2);
   Q('#6a4a3a',-7,-3,5,3);Q('#6a4a3a',2,-3,5,3);Q('#e8d8c0',-8,-2,2,1);Q('#e8d8c0',-6,-2,1,1);Q('#e8d8c0',4,-2,2,1);                         // 발 + 발톱
   Q('#7a5a48',-8,-14+up,16,11);Q('#8f6e58',-8,-14+up,16,1);Q('#5c4030',6,-13+up,2,9);Q('#d8b898',-5,-11+up,9,7);                             // 두더지 몸 + 배
-  Q('#c8382c',-8,-9+up,16,2);for(let i=0;i<4;i++){Q('#2b2a30',-7+i*4,-8+up,3,3);Q('#f2c14e',-6+i*4,-10+up,1,2)}                              // 폭탄 벨트
+  Q('#c8382c',-8,-9+up,16,2);Q('#2b2a30',-7,-8+up,14,2);                              // 폭탄 벨트
   Q('#7a5a48',-9,-21+up,13,8);Q('#8f6e58',-9,-21+up,13,1);Q('#d8b898',-11,-17+up,6,4);Q('#e8504a',-13,-18+up,4,3);Q('#ff8a70',-13,-18+up,2,1);    // 머리 + 주둥이 + 빨간 코
   Q('#fbf8f3',-7,-20+up,3,3);Q('#2b2420',-6,-19+up,2,2);Q('#fbf8f3',-2,-20+up,3,3);Q('#2b2420',-1,-19+up,2,2);                                 // 눈
   Q('#e8504a',-3,-14+up,3,1);Q('#2b2420',-8,-15+up,7,1);                                                                               // 큰 광대 입
@@ -527,6 +523,38 @@ ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 그림자 베리(최종보스): �
   g.drawImage(shc,Math.round(x)-56,gy-88);
 };
 ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');ENEMY_SPRITE.s3=shadowOf('b3');ENEMY_SPRITE.s4=shadowOf('b4');ENEMY_SPRITE.s5=shadowOf('b5');
+/* ---------- 깔끔한 톤 정리 ----------
+   적 스프라이트를 한 번 오프스크린에 그린 뒤, 비슷한 색(음영·하이라이트로 쓴 미세한 명도 차이)을 대표색 하나로 합쳐
+   면이 깔끔하게 보이게 한다. 눈·테두리·장식처럼 대비가 뚜렷한 색은 그대로 남는다. (CLEAN_THR 가 클수록 더 납작해짐) */
+const CLEAN_THR=72;
+const CLN=document.createElement('canvas');CLN.width=112;CLN.height=100;const clg=CLN.getContext('2d',{willReadFrequently:true});
+const CLEAN_MAP={};
+function cleanWrap(id){
+  const f=ENEMY_SPRITE[id];
+  return function(g,x,gy,t,atk,k){
+    clg.clearRect(0,0,112,100);f(clg,56,88,t,atk,k);
+    const im=clg.getImageData(0,0,112,100),d=im.data,m=CLEAN_MAP[id]||(CLEAN_MAP[id]={reps:[],cache:new Map(),first:true});
+    if(m.first){   // 첫 프레임: 많이 쓰인 색부터 대표색으로 삼는다
+      m.first=false;const cnt=new Map();
+      for(let i=0;i<d.length;i+=4)if(d[i+3]>0){const key=(d[i]<<16)|(d[i+1]<<8)|d[i+2];cnt.set(key,(cnt.get(key)||0)+1)}
+      for(const [key] of [...cnt].sort((a,b)=>b[1]-a[1]))cleanColor(m,key);
+    }
+    for(let i=0;i<d.length;i+=4)if(d[i+3]>0){
+      const r=cleanColor(m,(d[i]<<16)|(d[i+1]<<8)|d[i+2]);d[i]=r>>16;d[i+1]=(r>>8)&255;d[i+2]=r&255;
+    }
+    clg.putImageData(im,0,0);
+    g.drawImage(CLN,Math.round(x)-56,gy-88);
+  };
+}
+function cleanColor(m,key){
+  let v=m.cache.get(key);if(v!==undefined)return v;
+  const r=key>>16,g2=(key>>8)&255,b=key&255;
+  for(const q of m.reps){const dr=(q>>16)-r,dg=((q>>8)&255)-g2,db=(q&255)-b;if(dr*dr+dg*dg+db*db<CLEAN_THR*CLEAN_THR){v=q;break}}
+  if(v===undefined){v=key;m.reps.push(key)}
+  m.cache.set(key,v);return v;
+}
+for(const id of Object.keys(ENEMY_SPRITE))if(!/^s\d$/.test(id)&&id!=='b6')ENEMY_SPRITE[id]=cleanWrap(id);
+
 const DARK_SPR={};
 function drawEnemy(g,id,x,gy,t,atk,sc,dark){let f=ENEMY_SPRITE[id];if(dark){f=DARK_SPR[id]||(DARK_SPR[id]=shadowOf(id))}if(f)f(g,Math.round(x),gy,t,atk,sc||1)}
 
