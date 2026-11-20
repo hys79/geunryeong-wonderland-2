@@ -351,7 +351,7 @@ function drawBattleHUD(){
     button(x,y0,bw,86,'',()=>summon(i),{style:ok?'card':'soft',disabled:!open,
       draw:(bx,by,w,h)=>{
         txt(String(i+1),bx+10,by+13,11,C.sub,'left','','normal');
-        if(!open){txt('잠김',bx+w/2,by+h/2-4,16,C.sub,'center','','normal');txt(`${u.unlock}-1 클리어`,bx+w/2,by+h/2+16,12,C.sub,'center','','normal');return}
+        if(!open){txt('???',bx+w/2,by+h/2,22,C.sub,'center','','normal');return}   // 잠긴 친구: 해금 조건은 비밀
         drawUnitIcon(i,bx+w/2-18,by+5);
         txt(u.name,bx+w/2,by+46,12,C.ink,'center','','normal');
         energyIcon(bx+w/2-14,by+68);txt(String(u.cost),bx+w/2-6,by+69,15,ok?C.ink:C.sub,'left','');

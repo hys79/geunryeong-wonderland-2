@@ -434,7 +434,6 @@ function infoRowsEnemy(d){
     ['공격 속도',`${d.int}초마다 (초당 ${f1(d.atk/d.int)})`],
     ['사거리',`${d.rtype} · ${d.range}`],
     ['이동 속도',d.spd],
-    ['처치 보상',d.noReward?'없음':`기본의 ${CFG.REWARD[d.kind==='boss'?'boss':d.kind==='elite'?'elite':'normal']}배`],
   ];
 }
 /* 베리 정보 (현재 강화 반영) */
