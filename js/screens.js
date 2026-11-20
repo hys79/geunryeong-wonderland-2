@@ -285,14 +285,20 @@ function codexEntries(tab){
   order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
   return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
 }
-const cdc=document.createElement('canvas');cdc.width=48;cdc.height=34;const cdg=cdc.getContext('2d');   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
-const CODEX_SCALE={snowman:0.75,b3:0.8,s3:0.8,b4:0.7,s4:0.7,rabbit:0.8,dancer:0.8,golem:0.85,b5:0.8,s5:0.8,b6:1,hook:0.85};
-const CODEX_SC={b6:1.7};   // 키가 큰 적은 도감 칸에 맞춰 줄여서 그림
-function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 위치)를 돌려줌
-  if(en.tab===1){cdg.clearRect(0,0,48,34);if(en.known){const cs=CODEX_SCALE[en.id]||1;cdg.save();cdg.translate(24,32);cdg.scale(cs,cs);cdg.translate(-24,-32);drawEnemy(cdg,en.id,24,32,t,false,CODEX_SC[en.id]||1);cdg.restore()}return {cv:cdc,sy:6,sh:26}}
+const cdc=document.createElement('canvas');cdc.width=64;cdc.height=64;const cdg=cdc.getContext('2d',{willReadFrequently:true});   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
+const CODEX_SC={b6:1.7};
+function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 영역 sx/sy/sw/sh)를 돌려줌. 적은 실제 그려진 영역만 잘라 정수 배율로 확대(번짐 없음)
+  if(en.tab===1){
+    cdg.clearRect(0,0,64,64);
+    if(en.known)drawEnemy(cdg,en.id,32,58,t,false,CODEX_SC[en.id]||1);
+    const d=cdg.getImageData(0,0,64,64).data;let x0=64,x1=-1,y0=64,y1=-1;
+    for(let y=0;y<64;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<0)return {cv:cdc,sx:0,sy:0,sw:1,sh:1};
+    return {cv:cdc,sx:x0,sy:y0,sw:x1-x0+1,sh:y1-y0+1};
+  }
   sg.clearRect(0,0,48,24);
   if(en.known)drawPlush(sg,{i:en.i,x:24,ph:t*0.6,hit:true,atkT:0,hurt:0},0,22);
-  return {cv:spr,sy:0,sh:24};
+  return {cv:spr,sx:8,sy:0,sw:32,sh:24};
 }
 /* 도감 줄 구성: 적 탭은 [범용 6 · 월드 1~5(각 일반2+정예1) · 보스 6]을 줄로 나눠 한눈에 보이게 */
 function codexRows(tab){
@@ -332,7 +338,8 @@ function drawCodex(){
         if(!en.known){txt('?',bx+bw/2,by+bh/2+1,enemy?24:30,C.sub,'center','','normal');return}
         const cs=codexSprite(en,G.time*0.8);
         mg.imageSmoothingEnabled=false;
-        if(enemy)mg.drawImage(cs.cv,12,cs.sy,24,26,bx+2,by+0,48,52);else mg.drawImage(spr,12,1,24,22,bx+8,by+8,56,51);
+        if(enemy){const k=Math.min(2,46/cs.sw,46/cs.sh),dw=Math.round(cs.sw*k),dh=Math.round(cs.sh*k);mg.drawImage(cs.cv,cs.sx,cs.sy,cs.sw,cs.sh,Math.round(bx+bw/2-dw/2),Math.round(by+bh-3-dh),dw,dh)}
+        else mg.drawImage(spr,12,1,24,22,bx+8,by+8,56,51);
       }});
   };
   codexRows(tab).forEach((row,ri)=>{
@@ -364,7 +371,10 @@ function drawCodex(){
   }
   const cs0=codexSprite(cur,G.time);
   mg.imageSmoothingEnabled=false;
-  if(cur.known)mg.drawImage(cs0.cv,8,cs0.sy,32,cs0.sh,px+(pw-224)/2,py+(cs0.sh===26?4:8),224,cs0.sh*7);
+  if(cur.known){
+    if(cur.tab===1){const k=Math.max(1,Math.min(7,Math.floor(Math.min(224/cs0.sw,176/cs0.sh))));mg.drawImage(cs0.cv,cs0.sx,cs0.sy,cs0.sw,cs0.sh,Math.round(px+pw/2-cs0.sw*k/2),Math.round(py+8+176-cs0.sh*k),cs0.sw*k,cs0.sh*k)}
+    else mg.drawImage(cs0.cv,8,cs0.sy,32,cs0.sh,px+(pw-224)/2,py+8,224,cs0.sh*7);
+  }
   else txt('?',px+pw/2,py+100,90,C.line,'center','','normal');
   const cx=px+pw/2,d=cur.d;
   txt(cur.known?cur.name:'???',cx,py+208,24,C.ink,'center','');
