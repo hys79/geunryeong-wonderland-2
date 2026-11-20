@@ -125,13 +125,14 @@ function healEnt(e,amount){
 const UNIT_SHOT={slipper:'arrow',icepack:'snow',squirrel:'note'};
 function shoot(side,x,dir,dmgv,kind,o={}){
   G.B.shots.push({side,x,vx:dir*(o.speed||110),dmg:dmgv,kind,aoe:o.aoe||0,pierce:o.pierce||0,hits:[],life:o.life||1.4,spin:0,
-    h:o.h||7,fx:o.fx||null,zone:!!o.zone,bonus:!!o.bonus,soft:!!o.soft});
+    h:o.h||7,fx:o.fx||null,zone:!!o.zone,bonus:!!o.bonus,soft:!!o.soft,kb:o.kb||0});
 }
 /* 범위 피해. o = {fx:[종류,지속,초당피해], zone:빛 영역, bonus:둔화 중인 적에게 +40%, soft:약한 폭발} */
 function explode(side,x,r,d,o={}){
   const B=G.B,foes=side==='a'?B.enemies:allies();
   puff(x,-6,side==='a'?(o.zone?'#fff1a8':'#ffe48a'):'#b9a2e8',o.soft?6:10);
   if(!o.soft)boomFx(x,r,o.vfx==='bomb'?'bomb':'star');
+  else if(o.kind==='note_r'||o.kind==='note_p'){B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.25,max:0.25,ring:true,r:r*1.4,col:o.kind==='note_p'?'rgba(190,130,240,.7)':'rgba(240,110,100,.7)',core:'#fff'})}
   else if(o.fx&&o.fx[0]==='slow'){   // 아이스팩 마법사: 작은 얼음 폭발
     B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.28,max:0.28,ring:true,r:r*1.5,col:'rgba(150,215,255,.7)',core:'#eaf6ff'});
     B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.2,max:0.2,glow:true,r:r*1.7,col:'rgba(190,235,255,.5)'});
@@ -139,7 +140,7 @@ function explode(side,x,r,d,o={}){
   }
   for(const e of foes)if(Math.abs(e.x-x)<=r){
     const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
-    dmg(e,d*mul,e.x>=x?1:-1,{kb:o.soft?35:90,big:!o.soft});
+    dmg(e,d*mul,e.x>=x?1:-1,{kb:o.kb||(o.soft?35:90),big:!o.soft});
     if(o.fx)applyFx(e,o.fx[0],o.fx[1],o.fx[2]||0);
   }
   if(o.zone)B.zones.push({x,r:r*1.3,t:2,tick:0.5,dps:Math.max(4,d*0.5)});   // 야광별 Lv4: 착탄 지점에 빛 영역 2초
@@ -176,6 +177,7 @@ function updateShots(dt){
         s.hits.push(e);
         if(s.aoe){explode('a',s.x,s.aoe,s.dmg,s);s.dead=true;break}
         dmg(e,s.dmg,1,{kb:s.kind==='bone'?75:35,big:s.kind==='bone'});
+        if(s.fx)applyFx(e,s.fx[0],s.fx[1],s.fx[2]||0);   // 단일 대상 투사체의 상태이상 (노란 음표 기절)
         if(s.pierce>0){s.pierce--;s.dmg*=0.5}else{s.dead=true;break}
       }
       if(!s.dead&&s.x>=bulbFront()){if(s.aoe)explode('a',s.x,s.aoe,s.dmg,s);else hurtIce(s.dmg);s.dead=true}
@@ -286,20 +288,13 @@ function doUnitAttack(u){
   if(u.kind==='aoe'){shoot('a',u.x+6,1,u.atk,'star',{speed:55,aoe:16,life:3,zone:lv4});return}                 // 야광별 Lv4: 빛 영역
   if(id==='icepack')shoot('a',u.x+6,1,u.atk,'snow',{speed:100,aoe:13,soft:true,fx:['slow',2.5],bonus:lv4});   // 작은 범위 + 둔화, Lv4: 둔화 중인 적에게 +40%
   else if(id==='slipper')shoot('a',u.x+6,1,u.atk,'arrow',{speed:120,pierce:lv4?1:0});                           // 양말 궁수 Lv4: 관통 1회
-  else shoot('a',u.x+6,1,u.atk,'note',{speed:100});
-}
-/* 다람쥐 바드: 10초마다 주변 아군 1명에게 공속 버프 (이미 버프 중인 유닛, 핫팩 제외). Lv4: 50% 확률로 체력 비율이 가장 낮은 아군 회복 */
-function squirrelSkill(u){
-  const B=G.B;u.skillCd=10;
-  const near=B.units.filter(a=>a!==u&&a.uid!=='hotpack'&&a.hp>0&&Math.abs(a.x-u.x)<=90);
-  if(u.lv>=4&&Math.random()<0.5){
-    const pool=near.concat(Math.abs(B.berry.x-u.x)<=90?[B.berry]:[]).filter(a=>a.hp<a.max*0.95).sort((a,c)=>a.hp/a.max-c.hp/c.max);
-    if(pool.length){healEnt(pool[0],pool[0].max*0.3);sfx.buy();return}
+  else{   // 다람쥐 바드: 음표 3종 (+Lv4 보라 음표)
+    const r=Math.random();
+    if(lv4&&Math.random()<0.12)shoot('a',u.x+6,1,u.atk*0.6,'note_p',{speed:100,aoe:12,soft:true,kb:120});   // 보라: 낮은 확률, 작은 범위 + 넉백
+    else if(r<0.2)shoot('a',u.x+6,1,u.atk*0.55,'note_y',{speed:110,fx:['stun',0.8]});                      // 노랑: 약한 단일 + 짧은 기절
+    else if(r<0.45)shoot('a',u.x+6,1,u.atk*0.55,'note_r',{speed:100,aoe:12,soft:true});                    // 빨강: 약한 작은 범위
+    else shoot('a',u.x+6,1,u.atk,'note',{speed:100});                                                      // 파랑: 일반 단일
   }
-  const cand=near.filter(a=>!(a.haste>0));
-  if(!cand.length){u.skillCd=2;return}
-  const t=nearest(cand,u.x,999);t.haste=5;sfx.summon();
-  for(let i=0;i<8;i++)B.parts.push({x:t.x+(Math.random()-.5)*10,y:-4,vx:0,vy:-25-Math.random()*20,g:0,life:0.5+Math.random()*0.3,max:0.8,col:'#f7d85a',sz:2});
 }
 function updateUnits(dt){
   const B=G.B;
@@ -311,7 +306,6 @@ function updateUnits(dt){
     const stunned=hasFx(u,'stun');
     u.cdT-=dt*rateMul(u)*(u.haste>0?1.4:1);
     if(u.uid==='cushion'&&u.lv>=4&&!u.puffUsed&&u.hp<=u.max*0.5){u.puffUsed=true;u.puff=6;puff(u.x,-6,'#ffe9a8',10)}   // 푹신 방패 Lv4: 체력 절반 이하에서 빵빵하게 부풀기
-    if(u.uid==='squirrel'){u.skillCd-=dt;if(u.skillCd<=0&&!stunned)squirrelSkill(u)}
     if(stunned)continue;
     if(u.kind==='bomb'){   // 핫팩 폭탄병: 아군 사이를 뚫고 달려가 첫 적과 닿은 뒤 일정 거리 더 돌파해서 폭발. 적이 없으면 전구 탑까지 가서 터짐
       if(u.dash==null&&nearest(B.enemies,u.x,u.range))u.dash=24;
@@ -372,8 +366,10 @@ function tireBoom(e,D){
 }
 /* 갈고리 정비공: 가장 가까운 아군을 앞으로 끌어당김 */
 function hookPull(e,D){
-  const B=G.B,t=nearest(allies().filter(a=>a.hp>0&&a.x<e.x),e.x,D.hook.range);
-  if(!t||e.x-t.x<24)return false;
+  const B=G.B,al=allies().filter(a=>a.hp>0&&a.x<e.x&&e.x-a.x>=24&&e.x-a.x<=D.hook.range);
+  if(!al.length)return false;
+  const rg=al.filter(a=>a.kind==='ranged'||a.kind==='aoe'),pool=rg.length?rg:al;   // 적당히 먼 거리(약 60)의 원거리 유닛을 우선 노림
+  let t=pool[0];for(const a of pool)if(Math.abs((e.x-a.x)-60)<Math.abs((e.x-t.x)-60))t=a;
   t.pull={to:e.x-16};t.kbv=0;e.atkT=0.3;
   B.lines.push({x1:e.x-6,x2:t.x,life:0.4,max:0.4,col:'#c9c9d6'});sfx.hit();return true;
 }
@@ -486,7 +482,7 @@ function sweepDead(){
   for(const e of B.enemies)if(e.hp<=0&&!e.gone){
     e.gone=true;if(!e.noReward){B.earned+=e.reward;B.kills++;B.energy=Math.min(CFG.ENERGY_MAX,B.energy+0.5)}   // 시간이 다 돼서 흩어진 소환수는 보상 없음
     puff(e.x,-6,'#8e84d8',12);B.shake=Math.max(B.shake,1.2);
-    {const DD=ENEMY_BY_ID[e.id];if(DD.lava)B.lava.push({x:e.x,r:DD.lava.r,t:DD.lava.t,tick:0.3,dps:e.atk*DD.lava.dps})}   // 용암 골렘: 쓰러진 자리에 용암 웅덩이
+    {const DD=ENEMY_BY_ID[e.id];if(DD.deathBoom){const b=DD.deathBoom;explode('e',e.x,b.r,e.atk*b.mul,{fx:['burn',b.burn,e.atk*b.dps],vfx:'bomb'});if(e.x<=BED_X+b.r)hurtBed(e.atk*b.mul)}}   // 용암 골렘: 죽을 때 폭발 (약한 범위 피해 + 화상)
     if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
     if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+e.reward});sfx.pop&&sfx.pop();
   }

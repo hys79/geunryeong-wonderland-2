@@ -564,7 +564,9 @@ function drawShot(g,s,sx,gy,t){
   if(s.kind==='bone'){const ang=s.spin*22;drawBone(g,Math.round(sx-Math.cos(ang)*3),Math.round(y-Math.sin(ang)*3),ang,6)}
   else if(s.kind==='arrow'){R(g,'#c9a36a',sx-4,y,8,1);R(g,'#dfe6ee',sx+4,y-1,2,3);R(g,'#e0715a',sx-5,y-1,2,1);R(g,'#e0715a',sx-5,y+1,2,1)}   // 양말 궁수의 화살
   else if(s.kind==='snow'){const f=Math.floor(s.spin*10)%2;R(g,'rgba(160,220,255,.4)',sx-3,y-3,6,6);R(g,'#eaf6ff',sx-1,y-2,3,5);R(g,'#eaf6ff',sx-2,y-1,5,3);R(g,'#8fd0ee',sx,y-1+f,1,1)}   // 얼음 구슬
-  else if(s.kind==='note'){const f=Math.floor(s.spin*8)%2;R(g,'#f7d85a',sx-2,y+1-f,3,2);R(g,'#f7d85a',sx,y-4-f,1,6);R(g,'#f7d85a',sx+1,y-4-f,2,1);R(g,'#fff1b8',sx-1,y+1-f,1,1)}   // 다람쥐 바드의 음표
+  else if(s.kind==='note'||s.kind==='note_r'||s.kind==='note_y'||s.kind==='note_p'){   // 다람쥐 바드의 음표: 파랑 · 빨강 · 노랑 · (Lv4) 보라
+    const f=Math.floor(s.spin*8)%2,c=({note:['#4f9ae8','#bfe0ff'],note_r:['#e8504a','#ffb8a8'],note_y:['#f7d85a','#fff1b8'],note_p:['#a070e0','#e0c8ff']})[s.kind];
+    R(g,c[0],sx-2,y+1-f,3,2);R(g,c[0],sx,y-4-f,1,6);R(g,c[0],sx+1,y-4-f,2,1);R(g,c[1],sx-1,y+1-f,1,1)}
   else if(s.kind==='star'){   // 야광별 마법사: 빙글빙글 도는 별
     g.save();g.translate(sx,y);g.rotate(s.spin*9);
     g.fillStyle='rgba(255,230,140,.32)';g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.fill();

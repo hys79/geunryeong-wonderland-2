@@ -33,7 +33,7 @@ const UNITS=[
   {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:220,atk:6,  cost:12,cd:5,  color:'#f2b84b',lv4:'체력 절반 이하에서 받는 피해 감소'},
   {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:70, atk:16, cost:10,cd:4,  color:'#e0715a',lv4:'관통 1회 (피해 50% 감소)'},
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:110,atk:8,  cost:15,cd:7,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
-  {id:'squirrel',name:'다람쥐 바드',    role:'아군 버퍼',  unlock:4,hp:160,atk:4,  cost:20,cd:10, color:'#c98a4a',lv4:'확률로 아군 회복 버프'},
+  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:160,atk:10,  cost:20,cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 낮은 확률로 작은 범위 피해 + 넉백'},
   {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:200,atk:100,cost:25,cd:14, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
   {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:180,atk:50, cost:30,cd:12, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
 ];
@@ -66,7 +66,7 @@ const UNIT_AI={
   cushion:  {range:12,spd:16,int:1.6,kind:'melee', flavor:'빵빵한 쿠션. 맞기만 해도 든든하다. 공격은 느리지만 전선을 오래 지킨다.'},
   slipper:  {range:70,spd:22,int:1.2,kind:'ranged',flavor:'서랍 속에서 짝을 잃은 양말. 활을 메고 후방에서 한 마리씩 정확하게 쏜다.'},
   icepack:  {range:55,spd:20,int:1.4,kind:'ranged',flavor:'여름밤의 아이스팩이 마법사 모자를 쓰고 깨어났다. 차가운 얼음 구슬로 적의 발을 묶는다.'},
-  squirrel: {range:55,spd:20,int:1.2,kind:'ranged',flavor:'류트를 켜는 다람쥐 인형. 노래로 아군의 공격 속도를 높이고, 지친 친구를 달래 준다.'},
+  squirrel: {range:55,spd:20,int:1.2,kind:'ranged',flavor:'류트를 켜는 다람쥐 인형. 음표마다 효과가 달라요. 파란 음표는 기본 피해, 빨간 음표는 작은 범위, 노란 음표는 잠깐 기절!'},
   hotpack:  {range:12,spd:40,int:1.0,kind:'bomb',  flavor:'겨울밤의 핫팩. 적진 한가운데로 달려가 펑! 한 번뿐인 폭탄병.'},
   star:     {range:90,spd:14,int:2.5,kind:'aoe',   flavor:'근령이가 제일 좋아하는 그 동글동글한 친구가 꿈속까지 놀러 왔나 보다. 천장 야광별의 빛을 모아 느린 별빛 구슬로 한꺼번에 쓸어버린다.'},
 };
@@ -122,8 +122,8 @@ const ENEMIES=[
    charge:{sight:95,wind:0.9,spd:110,r:22,mul:2.4},
    desc:'아군을 발견하면 잠깐 몸을 떨며 경고한 뒤 전속력으로 굴러와 폭발하는 바퀴 폭탄. 폭발하면 사라진다.',callout:'타이어가 부르르 떨고 있어... 굴러와서 터지려는 거야! 조심해!'},
   {id:'golem', name:'용암 골렘',   kind:'world',world:5,impl:true,hp:190,atk:12,range:14,spd:8,int:2.0,reward:10,rtype:'근접',kbResist:0.5,
-   lava:{r:22,t:4,dps:0.5},
-   desc:'폐품과 용암으로 만든 느리고 단단한 골렘. 쓰러지면 4초 동안 불타는 용암 웅덩이를 남겨 닿은 아군에게 화상을 입힌다.',callout:'저 골렘, 쓰러져도 바닥에 용암이 남아... 가까이 가면 뜨거울 거야!'},
+   deathBoom:{r:26,mul:0.7,burn:3,dps:0.15},
+   desc:'폐품과 용암으로 만든 느리고 단단한 골렘. 쓰러질 때 폭발해서 주변 아군에게 약한 피해와 화상을 입힌다.',callout:'저 골렘, 쓰러질 때 폭발하려는 것 같아... 가까이 있으면 뜨거울 거야!'},
   {id:'hook',  name:'갈고리 정비공',kind:'elite',world:5,impl:true,hp:300,atk:16,range:16,spd:10,int:1.7,reward:22,rtype:'근접',kbResist:0.4,
    hook:{every:10,range:100},
    desc:'커다란 갈고리를 든 정비공. 10초마다 가장 가까운 아군(베리 포함)을 앞으로 끌어당겨 집중 공격한다.',callout:'폭탄 던지는 광대? 이 아저씨는 정비공이잖아! 근령이가 총 게임에서 자주 보던 얘 같은데!'},
