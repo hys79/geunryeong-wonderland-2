@@ -68,13 +68,13 @@ UNITS.forEach(u=>Object.assign(u,UNIT_AI[u.id]));
    kind: generic(범용) | world(월드 특수) | elite(정예) | boss */
 const ENEMIES=[
   {id:'slime', name:'졸음 슬라임', kind:'generic',world:0,impl:true,hp:30, atk:5, range:12,spd:18,int:1.0,reward:3,rtype:'근접',
-   desc:'악몽에 물든 기본 졸음 몬스터. 느릿느릿 다가와 몸으로 부딪친다.',callout:'눈이 반쯤 감긴 슬라임이네. 쟤도 졸린가 봐!'},
+   desc:'악몽에 물든 기본 졸음 몬스터. 느릿느릿 다가와 몸으로 부딪친다. 월드가 깊어질수록 더 강해진다.',callout:'눈이 반쯤 감긴 슬라임이네. 쟤도 졸린가 봐!'},
   {id:'pillow',name:'베개 방패병', kind:'generic',world:1,impl:true,hp:150,atk:5, range:12,spd:10,int:1.4,reward:5,rtype:'근접',
-   desc:'악몽에 오염된 베개. 느리지만 아주 단단해서 전선을 막는다.',callout:'저 베개... 근령이 베개랑 똑같이 생겼잖아!'},
+   desc:'악몽에 오염된 베개. 느리지만 아주 단단해서 전선을 막는다. 월드가 깊어질수록 더 강해진다.',callout:'저 베개... 근령이 베개랑 똑같이 생겼잖아!'},
   {id:'yawn',  name:'하품 궁수',   kind:'generic',world:1,impl:true,hp:32, atk:7, range:80,spd:14,int:1.7,reward:4,rtype:'원거리',
-   desc:'커다랗게 하품하며 졸음 파동을 쏘는 원거리 적.',callout:'하암... 보기만 해도 하품이 나와!'},
+   desc:'커다랗게 하품하며 졸음 파동을 쏘는 원거리 적. 월드가 깊어질수록 더 강해진다.',callout:'하암... 보기만 해도 하품이 나와!'},
   {id:'quilt', name:'이불 돌격병', kind:'generic',world:1,impl:true,hp:40,atk:8,range:12,spd:36,int:1.0,reward:4,rtype:'근접',rush:true,
-   desc:'이불을 둘둘 만 돌격병. 아군을 무시하고 곧장 베리와 근령이를 노려 달려든다.',callout:'저 이불 돌격병... 우리를 지나쳐서 근령이한테 달려가잖아!'},
+   desc:'이불을 둘둘 만 돌격병. 아군을 무시하고 곧장 베리와 근령이를 노려 달려든다. 월드가 깊어질수록 더 강해진다.',callout:'저 이불 돌격병... 우리를 지나쳐서 근령이한테 달려가잖아!'},
   {id:'dog',   name:'멍덩이',      kind:'world',world:1,impl:true,hp:22,atk:5,range:12,spd:30,int:0.9,reward:2,rtype:'근접',
    desc:'둥근 기본 강아지 적. 3마리씩 몰려오고 저체력이지만 아주 빠르다.',callout:'어? 저건 근령이가 자주 하던 그 게임에 나오던 애랑 비슷하게 생겼잖아?'},
   {id:'snake', name:'구불뱀',      kind:'world',world:1,impl:true,hp:46,atk:9,range:70,spd:12,int:2.2,reward:4,rtype:'원거리',shot:'spit',
@@ -168,5 +168,12 @@ const ROUND_POOLS={
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */
 const WORLD_RATE={1:[1,1,1,1,0.8,1],2:[1,1,1,1,0.8,1],3:[1,1,1,1,0.8,1]};
+/* 스케일링을 데이터에 미리 반영: 도감에 적힌 체력/공격력 = 인게임 실제 값.
+   월드 특수/정예/보스 = 자기 월드 기준 (체력 ×(1.15+0.3·월드), 공격력 ×(1+0.15·월드)), 범용 적 = 월드 1 기준 (이후 월드에서는 런타임에 더 강해짐: battle.js enemyScale) */
+for(const e of ENEMIES){
+  if(!e.impl)continue;
+  const w=e.kind==='generic'?1:e.world;
+  e.hp=Math.round(e.hp*(1.15+0.3*w));e.atk=Math.round(e.atk*(1+0.15*w));
+}
 const ENEMY_BY_ID=Object.fromEntries(ENEMIES.map(e=>[e.id,e]));
 const ENEMY_KIND_NAME={generic:'범용 적',world:'월드 특수',elite:'정예',boss:'보스'};

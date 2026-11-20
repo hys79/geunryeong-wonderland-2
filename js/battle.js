@@ -188,18 +188,27 @@ function updateShots(dt){
 
 /* ---------- 적 스폰 ---------- */
 const poolFor=info=>(ROUND_POOLS[info.w]&&ROUND_POOLS[info.w][info.r])||(info.w===0?[{id:'slime',w:1}]:[{id:'slime',w:4},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2}]);
+/* 적 강도 등급 (0 약함 / 1 보통 / 2 강함): 라운드 초반엔 약한 적, 시간이 갈수록 강한 적 비중이 커짐 */
+function enemyTier(id){const D=ENEMY_BY_ID[id],p=Math.sqrt(D.hp*D.atk);return p<20?0:p<34?1:2}
+function progress(){const B=G.B;return clamp(B.t/(B.info.boss?150:170),0,1)+(B.wave&&B.wave.active>0?0.15:0)}
 function pickEnemy(info){
-  const B=G.B,pool=poolFor(info).filter(p=>(!p.max||(B.spawned[p.id]||0)<p.max)&&(!p.gap||B.t-(B.lastSp[p.id]===undefined?-999:B.lastSp[p.id])>=p.gap)),tot=pool.reduce((a,p)=>a+p.w,0);
+  const B=G.B,p0=progress(),pool=poolFor(info).filter(p=>(!p.max||(B.spawned[p.id]||0)<p.max)&&(!p.gap||B.t-(B.lastSp[p.id]===undefined?-999:B.lastSp[p.id])>=p.gap));
   if(!pool.length)return null;
-  let v=Math.random()*tot;for(const p of pool){v-=p.w;if(v<=0)return p}return pool[0];
+  const mul=[1.7-1.1*p0,0.75+0.5*p0,0.12+1.9*p0],wt=pool.map(p=>p.w*mul[enemyTier(p.id)]),tot=wt.reduce((a,c)=>a+c,0);
+  let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=wt[i];if(v<=0)return pool[i]}return pool[0];
 }
 function spawnFromPool(p){
   const B=G.B;
   for(let i=0;i<(p.group||1);i++)spawnEnemy(p.id,i*10);   // 멍덩이처럼 무리로 나오는 적
   B.spawned[p.id]=(B.spawned[p.id]||0)+1;B.lastSp[p.id]=B.t;
 }
+/* 런타임 스케일: 월드 특수/정예/보스는 데이터에 이미 반영(×1). 범용 적만 월드 1 기준값에서 월드가 깊어질수록 강해짐 (튜토리얼은 약간 약하게) */
+function enemyScale(D,w,k){
+  if(D.kind!=='generic')return 1;
+  return k==='hp'?(1+0.3*w+0.1)/1.45:(1+0.15*w)/1.15;
+}
 function spawnEnemy(id,dx=0){
-  const B=G.B,D=ENEMY_BY_ID[id],w=B.info.w,hs=1+0.3*w+0.05*B.info.r,as=1+0.15*w;
+  const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp'),as=enemyScale(D,B.info.w,'atk');
   const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
     brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
@@ -214,13 +223,21 @@ function spawnBoss(){
   B.banner={text:'보스 등장!',sub:ENEMY_BY_ID[bid].name,t:3};B.shake=Math.max(B.shake,3);sfx.crack();
   puff(e.x,-12,'#fff6d8',14);
 }
+/* 웨이브: 일정 시간마다 "적들이 몰려와요!" 배너 → 잠시 동안 스폰 간격이 크게 줄고(몰려옴), 끝나면 잠깐 숨 돌릴 틈(느린 스폰) */
+const WAVE={first:30,every:38,dur:7,calm:6,rush:0.3,breath:1.6};
 function updateSpawns(dt){
   const B=G.B,info=B.info;
   if(info.boss&&!B.boss&&B.t>=4)spawnBoss();
+  if(!B.wave)B.wave={next:WAVE.first,active:0,calm:0};
+  const W=B.wave;
+  if(W.active>0){W.active-=dt;if(W.active<=0){W.active=0;W.calm=WAVE.calm}}
+  else if(W.calm>0)W.calm-=dt;
+  else{W.next-=dt;if(W.next<=0&&!B.finale){W.active=WAVE.dur;W.next=WAVE.every;B.banner={text:'적들이 몰려와요!',sub:'잠시 동안 적이 빠르게 몰려와요',t:2.4};B.shake=Math.max(B.shake,1.6);sfx.crack();B.spawnT=Math.min(B.spawnT,0.4)}}
   B.spawnT-=dt;
   if(B.spawnT>0)return;
-  const ramp=Math.max(0.8,1-B.t/600),base=(info.w===0?7.5:7.2-0.45*info.r-0.3*info.w)*(info.boss?1.5:1)*((WORLD_RATE[info.w]&&WORLD_RATE[info.w][info.r])||1);   // 보스 라운드는 일반 적이 드물게
-  B.spawnT=Math.max(2.6,base*ramp);
+  const ramp=Math.max(0.85,1-B.t/700),base=(info.w===0?7.5:7.2-0.45*info.r-0.3*info.w)*(info.boss?1.5:1)*((WORLD_RATE[info.w]&&WORLD_RATE[info.w][info.r])||1);   // 보스 라운드는 일반 적이 드물게
+  const wm=W.active>0?(info.boss?WAVE.rush*1.5:WAVE.rush):(W.calm>0?WAVE.breath:1);
+  B.spawnT=Math.max(W.active>0?1.0:2.6,base*ramp*wm);
   const p=pickEnemy(info);
   if(p)spawnFromPool(p);
 }
