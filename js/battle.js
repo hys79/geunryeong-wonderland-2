@@ -210,7 +210,7 @@ function enemyScale(D,w,k){
 function spawnEnemy(id,dx=0){
   const B=G.B,D=ENEMY_BY_ID[id],hs=enemyScale(D,B.info.w,'hp')*((B.info.w===6&&D.kind!=='boss')?1.25:1),as=enemyScale(D,B.info.w,'atk')*((B.info.w===6&&D.kind!=='boss')?1.15:1);
   const e={side:'e',yo:D.kind==='boss'?3:nextYo(),id,x:SPAWN_X()+dx,hp:D.hp*hs,max:D.hp*hs,atk:D.atk*as,range:D.range,spd:D.spd,int:D.int,cdT:0.5,ph:Math.random()*5,atkT:0,hurt:0,reward:D.reward,sp:0.3,
-    hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss'&&id!=='shberry',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
+    hidden:!!D.ambush,leapCd:D.leap?D.leap.every*0.5:0,leapT:0,windT:0,dashing:false,hkCd:D.hook?D.hook.every*0.5:0,bombCd:D.bombs?D.bombs.every*0.6:0,dark:B.info.w===6&&D.kind!=='boss',brCd:D.breath?D.breath.every*0.6:0,aeCd:D.aegis?D.aegis.every*0.4:0,kbResist:D.kbResist||0,skillCd:D.slam?D.slam.every*0.6:0,sumCd:D.summon?D.summon.every*0.5:0,slamT:0,noReward:!!D.noReward};
   B.enemies.push(e);
   puff(SPAWN_X()+dx,-8,'#dfe6ff',5);   // 전구 탑에서 나올 때 간단한 스폰 효과 (살짝 올라오며 나타남)
   if(!G.seen[id]){   // 처음 만난 적: 도감 등록 + 베리 말풍선

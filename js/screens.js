@@ -282,7 +282,7 @@ function codexEntries(tab){
   if(tab===0)return UNITS.map((u,i)=>({tab:0,i,id:u.id,known:unitUnlocked(i),name:u.name,d:u}));
   const order=ENEMIES.filter(e=>e.kind==='generic');   // 범용 → 월드 1~5(일반·일반·정예·보스) → 월드 6(보스)
   for(let w=1;w<=5;w++)order.push(...ENEMIES.filter(e=>e.world===w&&(e.kind==='world'||e.kind==='elite')),...ENEMIES.filter(e=>e.world===w&&e.kind==='boss'));
-  order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='world'),...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
+  order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
   return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
 }
 const cdc=document.createElement('canvas');cdc.width=48;cdc.height=34;const cdg=cdc.getContext('2d');   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)

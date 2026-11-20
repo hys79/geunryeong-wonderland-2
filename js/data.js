@@ -9,13 +9,13 @@ const WORLDS=[
   {id:3,name:'서릿발 설원', sub:'얼음 왕국',    rounds:6, boss:'얼음망치 대왕',  sky:['#8fb8d9','#e5eef0'],ground:'#cfdde0',ground2:'#e5eef0'},
   {id:4,name:'몽환의 정글', sub:'마술 극장',    rounds:6, boss:'덩굴 가면술사',  sky:['#2f6b5a','#8fcf9a'],ground:'#3f7d4e',ground2:'#5a9b64'},
   {id:5,name:'잿불 폐품장', sub:'폐품장 용병단',rounds:6, boss:'폐품 폭탄 두더지',sky:['#5a2a2a','#e0715a'],ground:'#5a4540',ground2:'#7a5a50'},
-  {id:6,name:'어두운 골목',sub:'총집합',       rounds:6,boss:'어둠 베리',      sky:['#0b0f1a','#2a2440'],ground:'#2a2a38',ground2:'#363648'},
+  {id:6,name:'어두운 골목',sub:'총집합',       rounds:6,boss:'그림자 베리',      sky:['#0b0f1a','#2a2440'],ground:'#2a2a38',ground2:'#363648'},
 ];
 const TOTAL_ROUNDS=WORLDS.reduce((a,w)=>a+w.rounds,0);   // 37 (튜토리얼 1 + 월드 1~6 각 6라운드)
 
 /* 라운드 이름: 월드의 마지막 라운드는 보스전 */
 function roundInfo(w,r){
-  const W=WORLDS[w],boss=W.boss&&(w===6||r===W.rounds-1);   // 월드 6은 6-1~6-5 그림자 보스, 6-6 어둠 베리
+  const W=WORLDS[w],boss=W.boss&&(w===6||r===W.rounds-1);   // 월드 6은 6-1~6-5 그림자 보스, 6-6 그림자 베리
   return {w,r,boss,name:W.id===0?'꿈의 입구':`${w}-${r+1}`,label:boss?'보스':String(r+1)};
 }
 
@@ -134,8 +134,6 @@ const ENEMIES=[
   {id:'b5',    name:'폐품 폭탄 두더지',kind:'boss',world:5,impl:true,hp:1600,atk:26,range:28,spd:8,int:2.0,reward:100,rtype:'근접',kbResist:0.85,scale:2,barY:46,
    slam:{every:9,range:50,stun:0.8,mul:1.6},bombs:{every:7,n:3,r:20,mul:0.9,wind:1.0},summon:{every:13,id:'tire',n:2,nr:true},
    desc:'잿불 폐품장의 보스. 폭탄을 마구 던지는 광대 두더지. 아군 머리 위로 폭탄을 떨어뜨리고, 굴러 폭탄 타이어를 풀어놓는다.',callout:'폭탄 던지는 광대? 근령이가 총 게임에서 자주 보던 얘잖아!'},
-  {id:'shberry',name:'그림자 베리', kind:'world',world:6,impl:true,hp:70,atk:9,range:56,spd:16,int:1.5,reward:5,rtype:'근·원거리',shot:'bone',shotSpeed:110,shotH:8,shotX:8,melee:{range:16},
-   desc:'어둠에 물든 베리의 그림자 졸개. 가까우면 휘두르고 멀면 뼈다귀를 던지는, 베리 흉내를 내는 적.',callout:'저건... 나를 따라 한 그림자?! 뼈다귀까지 똑같이 던지잖아!'},
   {id:'s1',    name:'그림자 냥코 대장',   kind:'boss',world:6,impl:true,hp:1200,atk:24,range:22,spd:9,int:1.8,reward:50,rtype:'근접',kbResist:0.9,scale:2,barY:44,
    slam:{every:7,range:50,stun:1.6,mul:1.7},summon:{every:8,id:'dog',n:3},
    desc:'어두운 골목에서 힘을 되찾은 냥코 대장의 그림자. 원본보다 더 단단하고 더 빠르게 내려찍으며, 멍덩이 부하도 더 많이 불러온다.',callout:'저건... 냥코 대장의 그림자? 어두운 골목에서 훨씬 강해져서 돌아왔잖아!'},
@@ -151,9 +149,9 @@ const ENEMIES=[
   {id:'s5',    name:'그림자 폐품 폭탄 두더지',kind:'boss',world:6,impl:true,hp:1900,atk:32,range:30,spd:9,int:1.8,reward:60,rtype:'근접',kbResist:0.9,scale:2,barY:46,
    slam:{every:7.5,range:52,stun:0.8,mul:1.8},bombs:{every:6,n:3,r:22,mul:1.1,wind:0.9},summon:{every:11,id:'tire',n:3,nr:true},
    desc:'어둠에 잠긴 폐품 폭탄 두더지의 그림자. 폭탄이 더 많이, 더 자주 떨어진다.',callout:'폭탄 두더지의 그림자잖아! 폭탄이 비처럼 쏟아져!'},
-  {id:'b6',    name:'어둠 베리',   kind:'boss',world:6,impl:true,hp:2400,atk:32,range:60,spd:12,int:1.6,reward:150,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
-   shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:9,range:44,stun:1.0,mul:1.6},summon:{every:10,id:'shberry',n:2,nr:true},
-   desc:'어둠에 잠식된 베리. 근령이가 영영 일어나지 않을까 봐 두려워하는 베리의 마음이 만든 모습. 베리처럼 가까우면 휘두르고 멀면 뼈다귀를 던진다.',callout:'저건... 나?! ...근령이, 무서워서 이런 모습까지 꿈에 넣어둔 거야?'},
+  {id:'b6',    name:'그림자 베리', kind:'boss',world:6,impl:true,hp:2400,atk:32,range:60,spd:12,int:1.6,reward:150,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
+   shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:9,range:44,stun:1.0,mul:1.6},
+   desc:'어둠에 잠식된 베리의 그림자. 근령이가 영영 일어나지 않을까 봐 두려워하는 베리의 마음이 만든 모습. 베리처럼 가까우면 휘두르고 멀면 뼈다귀를 던진다.',callout:'저건... 나?! ...근령이, 무서워서 이런 모습까지 꿈에 넣어둔 거야?'},
 ];
 /* 월드 규칙: 악몽의 가호 (월드의 3·6번째 라운드. 12초마다 적 전체에 펄스 효과) */
 const WORLD_RULES={
@@ -210,12 +208,12 @@ const ROUND_POOLS={
     [{id:'tire',w:2},{id:'golem',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                                                         // 5-6 보스전 (폐품 폭탄 두더지 + 타이어)
   ],
   6:[   // 월드 6: 모두 보스전. 해당 월드의 졸개들이 어둠 색으로 섞여 나옴
-    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'shberry',w:1}],                // 6-1 그림자 냥코 대장
-    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1},{id:'shberry',w:1}],                  // 6-2 그림자 모래칼날 장군
-    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'shberry',w:1}],                       // 6-3 그림자 얼음망치 대왕
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'shberry',w:1}],                    // 6-4 그림자 덩굴 가면술사
-    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'shberry',w:1}],                       // 6-5 그림자 폐품 폭탄 두더지
-    [{id:'shberry',w:4},{id:'rabbit',w:2},{id:'tire',w:2},{id:'scorp',w:1},{id:'snowy',w:2},{id:'slime',w:1},{id:'quilt',w:1}],     // 6-6 어둠 베리 (총집합)
+    [{id:'dog',w:4,group:3},{id:'snake',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                // 6-1 그림자 냥코 대장
+    [{id:'scorp',w:3},{id:'emperor',w:2},{id:'slime',w:2},{id:'pillow',w:1},{id:'quilt',w:1}],                  // 6-2 그림자 모래칼날 장군
+    [{id:'snowy',w:3},{id:'eye',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                       // 6-3 그림자 얼음망치 대왕
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                    // 6-4 그림자 덩굴 가면술사
+    [{id:'tire',w:3},{id:'golem',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1}],                       // 6-5 그림자 폐품 폭탄 두더지
+    [{id:'rabbit',w:3},{id:'tire',w:3},{id:'scorp',w:2},{id:'snowy',w:2},{id:'dog',w:2,group:3},{id:'slime',w:1},{id:'quilt',w:1}],     // 6-6 그림자 베리 (총집합)
   ],
 };
 /* 라운드별 스폰 간격 배율 (작을수록 빠름). 1-7은 총정리라 촘촘하게 */

@@ -518,13 +518,7 @@ ENEMY_SPRITE.b5=function(g,x,gy,t,atk,k){   // 폐품 폭탄 두더지: 광대 �
   Q('#7a5a48',-14,-13+arm,4,6);Q('#2b2a30',-19,-19+arm,8,8);Q('#4a4a54',-19,-19+arm,8,1);Q('#8a6a4a',-16,-21+arm,2,2);Q(fl?'#ffe27a':'#f2c14e',-17,-24+arm,2,3);   // 앞 팔 + 큰 폭탄 + 심지
   Q('#7a5a48',10,-12,4,6);Q('#6a6474',13,-14,4,2);
 };
-ENEMY_SPRITE.shberry=function(g,x,gy,t,atk){   // 그림자 베리: 어둠에 물든 베리 (베리 흉내)
-  shg.clearRect(0,0,112,100);drawBerry(shg,56,88,'l',true,t*4,null,t);
-  shg.globalCompositeOperation='source-atop';shg.fillStyle='rgba(28,8,56,.7)';shg.fillRect(0,0,112,100);shg.globalCompositeOperation='source-over';
-  R(shg,'#ff4a4a',51,80,2,2);R(shg,'#ffd0d0',51,80,1,1);
-  g.drawImage(shc,Math.round(x)-56,gy-88);
-};
-ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 어둠 베리(최종보스): 크게 부풀고 붉은 눈이 번뜩이는 베리의 그림자
+ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 그림자 베리(최종보스): 크게 부풀고 붉은 눈이 번뜩이는 베리의 그림자
   k=k||1;
   shg.clearRect(0,0,112,100);shg.save();shg.translate(56,88);shg.scale(k,k);shg.translate(-56,-88);
   drawBerry(shg,56,88,'l',true,t*4,null,t);shg.restore();
