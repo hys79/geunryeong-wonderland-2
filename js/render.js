@@ -397,7 +397,7 @@ function drawBerryHp(ox,oy){
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];if(!D||D.kind!=='boss')continue;
-    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-(D.barY||30))*ZOOM+oy)-9,e.hp/e.max,'#e0715a',96,D.name);
+    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY-(D.barY||30))*ZOOM+oy)-9,e.hp/e.max,'#e0715a',96,D.name,true);   // % 는 바 오른쪽
   }
 }
 /* 떠오르는 데미지 숫자 */
