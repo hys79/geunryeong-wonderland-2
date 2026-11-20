@@ -385,7 +385,7 @@ function drawBerryHp(ox,oy){
   // 전구 얼음: 전구 바로 위
   if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-53)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
   // 근령이(침대): 침대 바로 위
-  {const v2=clamp(B.bed.hp/B.bed.max,0,1);floatHp(Math.round((40-cx)*ZOOM+ox),Math.round((BATTLE_GY-44)*ZOOM+oy)-9,v2,v2>0.5?'#7fcfb0':v2>0.25?'#f2b84b':'#e8504a',72,'근령이')}
+  {const v2=clamp(B.bed.hp/B.bed.max,0,1);floatHp(Math.round((40-cx)*ZOOM+ox),Math.round((BATTLE_GY-44)*ZOOM+oy)-9,v2,v2>0.5?'#7fcfb0':v2>0.25?'#f2b84b':'#e8504a',72)}
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];if(!D||D.kind!=='boss')continue;
