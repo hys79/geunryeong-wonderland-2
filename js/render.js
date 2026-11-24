@@ -231,8 +231,11 @@ function drawBattleWorld(){
     }else drawBed(wg,22-cx,gy,t,13,pn);
   }
   const jx=B.ice.hurt>0.04?(Math.floor(B.t*60)%2?1:-1):0,ir=B.ice.hp/B.ice.max;
-  drawBulb(wg,bulbFront()-cx,gy+6,ir,B.lit,t,jx);
-  if(B.ice.hurt>0.09){   // 맞은 순간 얼음이 하얗게 번쩍
+  if(!B.info.boss)drawBulb(wg,bulbFront()-cx,gy+6,ir,B.lit,t,jx);
+  else if(B.finale&&B.finale.bulbA>0){   // 보스 라운드: 보스가 변한 전구 (얼음 없음, 쓰러진 자리에 나타남)
+    wg.globalAlpha=B.finale.bulbA;drawBulb(wg,Math.round(B.bossPos-cx)-16,gy+6,0,B.lit,t,0);wg.globalAlpha=1;
+  }
+  if(!B.info.boss&&B.ice.hurt>0.09){   // 맞은 순간 얼음이 하얗게 번쩍
     bfg.clearRect(0,0,56,64);drawBulb(bfg,12,60,ir,0,t,jx);
     bfg.globalCompositeOperation='source-atop';bfg.fillStyle='rgba(255,255,255,.7)';bfg.fillRect(0,0,56,64);bfg.globalCompositeOperation='source-over';
     wg.drawImage(bfc,bulbFront()-cx-12,gy-54);
@@ -254,6 +257,14 @@ function drawBattleWorld(){
     wg.fillStyle=`rgba(255,238,150,${(0.16+0.1*pl)*Math.min(1,a*2)})`;wg.beginPath();wg.ellipse(zx,gy+4,z.r,Math.max(5,z.r*0.24),0,0,Math.PI*2);wg.fill();
     wg.strokeStyle=`rgba(255,250,200,${0.5*Math.min(1,a*2)})`;wg.lineWidth=1;wg.beginPath();wg.ellipse(zx,gy+4,z.r,Math.max(5,z.r*0.24),0,0,Math.PI*2);wg.stroke();
     for(let i=0;i<4;i++){const ph=(B.t*0.9+i*0.27)%1;R(wg,`rgba(255,250,210,${(1-ph).toFixed(2)})`,zx-z.r*0.6+i*z.r*0.4,gy+2-Math.floor(ph*14),1,1)}
+  }
+  if(B.finale&&B.finale.boss&&B.bossCorpse&&!B.corpseGone){   // 보스 쓰러짐: 번쩍이며 흔들리다 주저앉고, 빛으로 변해 사라짐
+    const c=B.bossCorpse,f=B.finale,D=ENEMY_BY_ID[c.id],gy=BATTLE_GY+c.yo,sh=f.t<1.5?(Math.floor(f.t*30)%2?1:-1):0,x=Math.round(c.x-cx)+sh;
+    const sq=f.t<1.5?1-0.15*Math.min(1,f.t/1.5):0.85-0.55*clamp((f.t-1.5)/1.3,0,1),al=f.t<1.5?1:1-clamp((f.t-1.5)/1.3,0,1);
+    wg.save();wg.globalAlpha=al;wg.translate(x,gy);wg.scale(1,sq);wg.translate(-x,-gy);
+    if(f.t<1.5&&Math.floor(f.t*12)%2===0)drawFlash((g,fx,fy)=>drawEnemy(g,c.id,fx,fy,c.ph,false,D.scale||1,c.dark),x,gy);
+    else drawEnemy(wg,c.id,x,gy,c.ph,false,D.scale||1,c.dark);
+    wg.restore();
   }
   for(const e of B.enemies.slice().sort((a,c)=>(a.yo||0)-(c.yo||0))){
     const gy=BATTLE_GY+(e.yo||0),x=e.x-cx;if(x<-20||x>VW+20)continue;

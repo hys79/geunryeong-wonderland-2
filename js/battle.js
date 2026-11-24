@@ -571,12 +571,30 @@ function startFinale(){
   for(const e of B.enemies){puff(e.x,-8,'#8e84d8',12);puff(e.x,-8,'#fff6d8',4)}
   B.enemies=[];B.shots=[];
   B.tClear=B.t;   // 보스를 쓰러뜨린 순간이 클리어 시간
-  B.finale={t:0,stage:iceStage(B.ice.hp/B.ice.max),shardT:0};
-  B.camFree=true;B.camTarget=clamp(bulbFront()+16-VW/2,0,CFG.LANE_LEN-VW);
+  B.finale={t:0,stage:iceStage(B.ice.hp/B.ice.max),shardT:0,boss:!!B.info.boss,fx:0,bulbA:0};
+  B.camFree=true;B.camTarget=clamp((B.info.boss&&B.bossPos!=null?B.bossPos:bulbFront()+16)-VW/2,0,CFG.LANE_LEN-VW);
   B.berry.atk=null;B.berry.moving=false;
+}
+/* 보스 라운드의 전구 위치: 보스가 쓰러진 자리에 전구가 생김 (보스 라운드에는 얼음·전구 탑이 없음) */
+const bulbCenterX=()=>{const B=G.B;return B.info.boss&&B.bossPos!=null?B.bossPos:bulbFront()+16};
+/* 보스 처치 연출: 흔들리며 번쩍이다 주저앉고(0~1.5초) → 빛으로 흩어지며 전구로 변함(1.5~2.8초) → 점등 */
+function updateBossFinale(dt){
+  const B=G.B,f=B.finale,bx=B.bossPos;
+  f.fx-=dt;
+  if(f.t<1.5){
+    if(f.fx<=0){f.fx=0.09;puff(bx+(Math.random()-.5)*16,-4-Math.random()*22,Math.random()<.5?'#fff6d8':'#8e84d8',4);sfx.hit()}
+    B.shake=Math.max(B.shake,1.8);
+    if(f.t-dt<=0)sfx.crack();
+  }else if(f.t<2.8){
+    const p=(f.t-1.5)/1.3;f.bulbA=clamp(p*1.3,0,1);
+    if(f.fx<=0){f.fx=0.05;for(let i=0;i<3;i++){const a=Math.random()*Math.PI*2,r=26+Math.random()*10;   // 빛 조각이 한 점으로 모여듦
+      B.parts.push({x:bx+Math.cos(a)*r,y:-18+Math.sin(a)*r*0.6,vx:-Math.cos(a)*r*2.2,vy:Math.sin(a)*-r*1.3,g:0,life:0.45,max:0.45,col:['#ffffff','#fff1b8','#ffe48a','#bfe9ff'][i%4],sz:i===0?2:1})}}
+    if(Math.floor((f.t-dt)*6)!==Math.floor(f.t*6))sfx.poof();
+  }else{f.bulbA=1;B.corpseGone=true;if(f.t>=3.2)finishRound(true)}
 }
 function updateFinale(dt){
   const B=G.B,f=B.finale;f.t+=dt;
+  if(f.boss){updateBossFinale(dt);return}
   if(f.t<1.0)return;   // 카메라가 전구 쪽으로 이동하는 동안 잠깐 대기
   const p=clamp((f.t-1.0)/2.0,0,1),ease=p*p*(3-2*p);
   B.ice.hp=B.ice.max*(1-ease);B.ice.idle=0;
@@ -592,7 +610,7 @@ function sweepDead(){
     puff(e.x,-6,'#8e84d8',12);B.shake=Math.max(B.shake,1.2);
     {const DD=ENEMY_BY_ID[e.id];if(DD.deathBoom){const b=DD.deathBoom;explode('e',e.x,b.r,e.atk*b.mul,{fx:['burn',b.burn,e.atk*b.dps],vfx:'bomb'});if(e.x<=BED_X+b.r)hurtBed(e.atk*b.mul)}}   // 용암 골렘: 죽을 때 폭발 (약한 범위 피해 + 화상)
     if(ENEMY_BY_ID[e.id].kind==='boss'&&B.bossQ&&B.bossQ.length){B.nextBossT=3.5;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.banner={text:'보스 격파!',sub:`${ENEMY_BY_ID[e.id].name} · 다음 보스가 곧 나타나요`,t:2.4}}   // 악몽 챌린지: 아직 남은 보스가 있음
-    else if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
+    else if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.bossCorpse={id:e.id,x:e.x,yo:e.yo||0,ph:e.ph,dark:e.dark};B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
     if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+e.reward});sfx.pop&&sfx.pop();
   }
   B.enemies=B.enemies.filter(e=>!e.gone);
@@ -690,9 +708,9 @@ function updateBerry(dt){
 function finishRound(win){
   const B=G.B;if(B.over)return;
   B.over=win?'win':'lose';B.overT=0;if(win&&B.tClear==null)B.tClear=B.t;   // 클리어 시간 기록
-  if(win){sfx.win();B.lit=0.01;for(let i=0;i<44;i++)B.parts.push({x:bulbFront()+16,y:-38,vx:(Math.random()-.5)*190,vy:-30-Math.random()*100,g:170,life:1.3,max:1.3,col:['#e8f9ff','#bfe9ff','#8fc9e8','#ffe48a'][i%4],sz:2+(i%3===0?1:0)});B.shake=3}
+  if(win){sfx.win();B.lit=0.01;for(let i=0;i<44;i++)B.parts.push({x:bulbCenterX(),y:-38,vx:(Math.random()-.5)*190,vy:-30-Math.random()*100,g:170,life:1.3,max:1.3,col:['#e8f9ff','#bfe9ff','#8fc9e8','#ffe48a'][i%4],sz:2+(i%3===0?1:0)});B.shake=3}
   else sfx.lose();
-  if(win)for(const e of B.enemies){e.vt=0;e.vd=clamp((bulbFront()-e.x)/500,0,0.4)+Math.random()*0.1}   // 전구가 켜지면 남은 적은 전구에서 먼 쪽부터 차례로 소멸
+  if(win)for(const e of B.enemies){e.vt=0;e.vd=clamp((bulbCenterX()-16-e.x)/500,0,0.4)+Math.random()*0.1}   // 전구가 켜지면 남은 적은 전구에서 먼 쪽부터 차례로 소멸
 }
 const VANISH_T=0.5;
 function updateVanish(dt){   // 소멸 연출: 대기 → 위로 떠오르며 투명해짐 + 반짝이는 빛 조각
