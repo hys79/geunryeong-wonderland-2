@@ -452,7 +452,7 @@ function drawBattleHUD(){
         txt(u.name,bx+w/2,by+46,12,C.ink,'center','','normal');
         energyIcon(bx+w/2-30,by+68);txt(String(u.cost),bx+w/2-22,by+69,15,ok?C.ink:C.sub,'left','');
         {const lf=stat.life(i);{   // 수명 (작게): 시계 아이콘 + 초
-          const cx2=bx+w-(lf>0?43:22),cy2=by+69;mg.save();mg.strokeStyle=C.sub;mg.lineWidth=1.5;mg.beginPath();mg.arc(cx2,cy2,4.5,0,Math.PI*2);mg.stroke();
+          const cx2=bx+w-43,cy2=by+69;mg.save();mg.strokeStyle=C.sub;mg.lineWidth=1.5;mg.beginPath();mg.arc(cx2,cy2,4.5,0,Math.PI*2);mg.stroke();
           mg.beginPath();mg.moveTo(cx2,cy2-3);mg.lineTo(cx2,cy2);mg.lineTo(cx2+2.5,cy2+1.5);mg.stroke();mg.restore();
           txt(lf>0?`${Math.round(lf)}초`:'-',bx+w-8,cy2+1,11,C.sub,'right','','normal');
         }}
