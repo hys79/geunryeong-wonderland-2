@@ -412,7 +412,7 @@ function drawBattleHUD(){
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,20,22,16,C.cream,'left',C.deep);   // 박스 없이 테두리 글자
-    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,78,24,11,tt<=par?C.cream:'#c9d3d0','left',C.deep,'normal')}
+    mg.save();mg.globalAlpha=0.6;txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,78,24,11,tt<=par?C.cream:C.sub,'left','','normal');mg.restore()}   // 목표 시간: 테두리 없이 흐릿하게
   {/* 지금 클리어하면 받을 별: 클리어(항상) · 베리 체력 80% 이상 · 목표 시간 이내. 조건이 깨지면 하나씩 꺼짐 */
     const tt=B.tClear!=null?B.tClear:B.t,par=parTime(B.info),okB=B.berry.hp>=B.berry.max*0.8,okT=Math.floor(tt)<=par,n=B.over==='lose'?0:1+(okB?1:0)+(okT?1:0);
     for(let i=0;i<3;i++)txt('★',26+i*18,42,15,i<n?'#f2c14e':'#3b4a52','center',C.deep);
