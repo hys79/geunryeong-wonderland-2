@@ -183,8 +183,8 @@ function statusMarks(g,x,gy,e,t,top){
   const BB=G.B,ar=BB&&nmRule();if(e.side==='e'&&ar&&ar.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
   if(e.haste>0){R(g,'#f7d85a',x+4,top-2,2,2);R(g,'#f7d85a',x+3,top,2,1);R(g,'#fff1b8',x+4,top+1,2,2)}
 }
-function hpBar(g,x,gy,hp,max,col,top=20,elite=false,ally=false){   // 미니 보스는 금색 + 더 굵은 바로 구분
-  if(hp>=max)return;
+function hpBar(g,x,gy,hp,max,col,top=20,elite=false,ally=false,force=false){   // 미니 보스는 금색 + 더 굵은 바로 구분
+  if(hp>=max&&!force)return;
   if(ally){   // 아군: 작고 외곽선 없는 반투명 바 (여러 명이 겹쳐도 구분되게)
     const w=8,v=Math.max(1,Math.round(w*hp/max));
     R(g,'rgba(20,38,44,.3)',x-w/2,gy-top+1,w,1);g.globalAlpha=0.8;R(g,col,x-w/2,gy-top+1,v,1);g.globalAlpha=1;return;
@@ -282,7 +282,7 @@ function drawBattleWorld(){
     if(flashing(u))drawFlash((g,fx,fy)=>drawPlush(g,{...u,x:fx,hurt:0},0,fy),x,gy);
     else drawPlush(wg,u,cx,gy);
     statusMarks(wg,Math.round(x),gy,u,B.t,gy-27);
-    hpBar(wg,Math.round(x),gy,u.hp,u.max,'#7fcfb0',26,false,true);
+    hpBar(wg,Math.round(x),gy,u.hp,u.max,'#7fcfb0',26,false,true,tutShowHp(B));
     if(u.lifeMax>0&&!u.dying){   // 체력바 아래의 가는 수명 줄
       const w=8,v=Math.max(1,Math.round(w*u.life/u.lifeMax)),lx=Math.round(x)-w/2,ly=gy-26+2;
       R(wg,'rgba(20,38,44,.3)',lx,ly,w,1);wg.globalAlpha=al*0.85;R(wg,lw?'#ffb06a':'#8fd0ee',lx,ly,v,1);
@@ -374,7 +374,7 @@ function drawBattleHUD(){
   const thin=(x,label,v,col)=>{txt(label,x,34,11,C.cream,'left','','normal');mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+34,30,72,8);mg.fillStyle=col;mg.fillRect(x+34,30,Math.round(72*clamp(v,0,1)),8);borderRect(x+34,30,72,8,1,C.deep);txt(pct(v),x+138,34,11,C.cream,'right','','normal')};
   thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
   drawMinimap(340,46,280,6);
-  if(B.camFree)button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
+  if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');

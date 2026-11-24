@@ -687,13 +687,14 @@ function updateParts(dt){
   B.parts=B.parts.filter(p=>p.life>0);
 }
 function updateBattle(dt){
-  const B=G.B;B.t+=dt;G.time+=dt;
+  const B=G.B;if(!(B.tut&&tutFrozen(B)))B.t+=dt;G.time+=dt;   // 튜토리얼 안내로 멈춰 있는 동안은 경과 시간도 멈춤
   if(B.bubble){B.bubble.t-=dt;if(B.bubble.t<=0)B.bubble=null}
   B.bed.hurt=Math.max(0,B.bed.hurt-dt);B.bed.pain=Math.max(0,B.bed.pain-dt);
   {const tgt=B.camFree?B.camTarget:clamp(B.berry.x-VW*CFG.CAM_BERRY,0,CFG.LANE_LEN-VW);B.camX+=(tgt-B.camX)*Math.min(1,dt*(B.finale?3.2:12))}   // 처치 연출 중에는 카메라를 천천히 이동   // 카메라: 베리를 따라가거나(기본) 휠/미니맵으로 자유 이동
   B.ice.hurt=Math.max(0,B.ice.hurt-dt);
   B.shake=Math.max(0,B.shake-dt*14);B.red=Math.max(0,B.red-dt);
   if(B.freeze>0){B.freeze-=dt;updateParts(dt*0.25);return}   // 히트스톱: 강타 순간 잠깐 멈춤
+  if(B.tut){tutUpdate(dt);if(tutFrozen(B))return}   // 튜토리얼: 시키는 대로 하기 전·안내를 읽는 동안에는 게임이 멈춤
   updateParts(dt);
   if(B.finale&&!B.over){updateFinale(dt);return}   // 보스 처치 연출 중에는 전투를 멈춤
   if(B.over){B.overT+=dt;if(B.over==='win')B.lit=Math.min(1,B.lit+dt*1.5);return}
@@ -701,7 +702,7 @@ function updateBattle(dt){
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
-  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);if(B.tut)tutUpdate(dt);sweepDead();
+  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);sweepDead();
   B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생
   if(B.ice.hp<=0){B.ice.hp=0;finishRound(true)}
   else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);
