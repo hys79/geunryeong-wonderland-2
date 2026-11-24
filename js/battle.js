@@ -446,7 +446,7 @@ function updateUnits(dt){
       u.hit=false;u.x=Math.min(locked?bulbFront()-40:bulbFront()-2,u.x+sp);   // 보스 라운드에서 적이 없으면 탑 앞에서 대기
       if(u.dash!=null)u.dash-=sp;
       if((u.dash!=null&&u.dash<=0)||(!locked&&u.x>=bulbFront()-2)){
-        u.exploded=true;explode('a',u.x+6,24,u.atk,{fx:u.lv>=4?['burn',4,u.atk*0.06]:null,ice:1,vfx:'bomb'});
+        u.exploded=true;explode('a',u.x+6,CFG.HOTPACK_R,u.atk,{fx:u.lv>=4?['burn',4,u.atk*0.06]:null,ice:1,vfx:'bomb'});
         u.atkT=0.2;u.hp=0;
       }
       continue;
@@ -641,7 +641,7 @@ function sweepDead(){
   B.enemies=B.enemies.filter(e=>!e.gone);
   if(B.bossDead&&!B.finale)startFinale();
   for(const u of B.units)if(u.hp<=0&&!u.gone){u.gone=true;
-    if(u.kind==='bomb'&&!u.exploded){u.exploded=true;explode('a',u.x+2,24,u.atk,{fx:u.lv>=4?['burn',4,u.atk*0.06]:null,ice:1,vfx:'bomb'})}   // 핫팩 폭탄병: 가는 도중 체력이 0이 되면 그 자리에서 폭발
+    if(u.kind==='bomb'&&!u.exploded){u.exploded=true;explode('a',u.x+2,CFG.HOTPACK_R,u.atk,{fx:u.lv>=4?['burn',4,u.atk*0.06]:null,ice:1,vfx:'bomb'})}   // 핫팩 폭탄병: 가는 도중 체력이 0이 되면 그 자리에서 폭발
     puff(u.x,-6,'#fbf8f3',9,true)}
   B.units=B.units.filter(u=>!u.gone);
 }
