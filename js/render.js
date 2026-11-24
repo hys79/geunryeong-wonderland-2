@@ -391,8 +391,12 @@ function drawMinimap(x,y,w,h=10){
   if(UI.mouse.x>=x&&UI.mouse.x<=x+w&&UI.mouse.y>=y-8&&UI.mouse.y<=y+h+8&&!UI.settingsOpen)UI.hover=true;
   mg.fillStyle='rgba(0,0,0,.45)';mg.fillRect(x,y,w,h);
   mg.fillStyle=C.mint;mg.fillRect(x,y,3,h);mg.fillStyle='#8fd0ee';mg.fillRect(x+w-3,y,3,h);
-  for(const e of B.enemies){mg.fillStyle='#b08ae8';mg.fillRect(px(e.x)-1,y+1,2,h-2)}
+  for(const e of B.enemies){if(ENEMY_BY_ID[e.id].kind==='boss'||ENEMY_BY_ID[e.id].kind==='elite')continue;mg.fillStyle='#b08ae8';mg.fillRect(px(e.x)-1,y+1,2,h-2)}
   for(const u of B.units){mg.fillStyle='#fbf8f3';mg.fillRect(px(u.x)-1,y+1,2,h-2)}
+  for(const e of B.enemies){   // 미니 보스(금색)와 보스(붉은색)는 더 굵고 눈에 띄게, 맨 위에 표시
+    const k=ENEMY_BY_ID[e.id].kind;if(k==='elite'){mg.fillStyle='#ffc83c';mg.fillRect(px(e.x)-1,y,3,h)}
+    else if(k==='boss'){mg.fillStyle='#ff4a3a';mg.fillRect(px(e.x)-2,y-1,5,h+2);mg.fillStyle='#ffd0c8';mg.fillRect(px(e.x),y-1,1,h+2)}
+  }
   mg.fillStyle=C.amber;mg.fillRect(px(B.berry.x)-1,y,3,h);
   const cx=camX();borderRect(px(cx),y,Math.max(6,Math.round(VW/L*w)),h,1,'rgba(255,255,255,.7)');
 }

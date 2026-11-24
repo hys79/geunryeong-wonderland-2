@@ -562,7 +562,9 @@ function updateEnemies(dt){
       }
     }else{
       e.hit=false;if(!(e.kbRec>0))e.combo=0;   // 밀린 직후에는 연속 공격 횟수를 유지
-      e.x-=e.spd*moveMul(e)*nmMul*dt;
+      let mv=e.spd*moveMul(e)*nmMul;
+      if(D.kind==='boss'){const BA=CFG.BOSS_ADVANCE;mv=allies().some(a=>a.hp>0&&Math.abs(a.x-e.x)<=BA.hold)?0:mv*BA.mul}   // 보스는 가까이에 아군이 없을 때만, 그것도 아주 천천히 전진
+      e.x-=mv*dt;
     }
   }
 }
