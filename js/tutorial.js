@@ -1,6 +1,6 @@
 'use strict';
 /* 튜토리얼 (월드 0 "꿈의 입구"): 전투 중에 단계별 안내를 띄우고, 직접 해 보면 다음 단계로 넘어감.
-   베리 이동 → 꿈 에너지로 친구 소환 → 친구의 수명 → 베리 스킬(우클릭) → 맵 둘러보기 → 목표 */
+   베리 이동 → 꿈 에너지로 친구 소환 → 친구의 체력 → 친구의 수명 → 베리 스킬(우클릭) → 맵 둘러보기 → 목표 */
 
 const TUT_STEPS=[
   {title:'베리 움직이기',hl:['berry'],
@@ -9,9 +9,12 @@ const TUT_STEPS=[
   {title:'꿈 에너지로 친구 소환',hl:['energy','card1'],
    text:'왼쪽 아래 꿈 에너지가 5 이상이면 [1] 키나 인형 병정 카드를 눌러 친구를 불러 보세요. 친구들은 앞으로 걸어가며 자동으로 싸워요.',
    done:(B,T)=>T.summoned||B.units.length>0},
+  {title:'꿈 친구의 체력',hl:['unithp'],
+   text:'친구 머리 위의 초록색 줄이 체력이에요. 적에게 맞으면 줄어들고, 0이 되면 쓰러져요. 쓰러진 친구는 에너지를 들여 다시 불러야 해요.',
+   done:(B,T)=>T.t>=8},
   {title:'꿈 친구의 수명',hl:['unitlife','energy'],
-   text:'베리는 근령이의 꿈 에너지를 빌려 친구들을 잠시 살아 움직이게 해요. 에너지가 오래가지 못해서, 머리 위 파란 수명 줄이 다 닳으면 친구는 스르르 사라져요. 필요하면 다시 불러 주세요!',
-   done:(B,T)=>T.t>=9},
+   text:'베리는 근령이의 꿈 에너지를 빌려 친구들을 잠시 살아 움직이게 해요. 체력줄 아래 가는 수명 줄이 다 닳으면 친구는 스르르 사라져요. 카드에 적힌 초가 그 친구의 수명이에요. 다시 불러 주세요!',
+   done:(B,T)=>T.t>=10},
   {title:'베리 스킬 (우클릭)',hl:['skillbar'],
    text:'마우스 오른쪽 버튼으로 땅의 노란 띠 안을 눌러 보세요! 베리가 달려가 휠윈드를 쓰고 돌아와요. 쿨타임은 베리 체력바 아래 줄에 나와요.',
    done:(B,T)=>T.skill},
@@ -48,10 +51,10 @@ function tutHighlights(B,list){
     else if(h==='minimap')tutBox(334,40,292,20);
     else if(h==='skillbar')tutBox(bx-40,(BATTLE_GY-14)*ZOOM-16,80,30);
     else if(h==='tower')tutBox((bulbFront()-4-cx)*ZOOM,(BATTLE_GY-60)*ZOOM,38*ZOOM,64*ZOOM);
-    else if(h==='unitlife'&&B.units.length){
+    else if((h==='unitlife'||h==='unithp')&&B.units.length){
       const u=B.units[0],ux=(u.x-cx)*ZOOM,uy=(BATTLE_GY+(u.yo||0)-26)*ZOOM;
-      tutBox(ux-26,uy-8,52,20);
-      txt('수명',Math.round(ux),Math.round(uy-18),13,'#ffe27a','center',C.deep);
+      tutBox(ux-26,uy-8,52,h==='unitlife'?22:12);
+      txt(h==='unitlife'?'수명':'체력',Math.round(ux),Math.round(uy-18),13,'#ffe27a','center',C.deep);
     }
   }
 }
