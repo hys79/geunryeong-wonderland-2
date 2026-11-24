@@ -80,9 +80,9 @@ function dmg(ent,d,dir=0,o={}){
     ent.hp-=d;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.55,max:0.55,num:Math.max(1,Math.round(d)),col:o.col||'#fff'});return;
   }
   ent.hp-=d;ent.hurt=0.16;
-  /* 적은 공격 동작(준비·연속타·도약·돌진·방금 공격) 중에는 밀리지 않아 공격이 끊기지 않음. 밀린 직후에도 잠시 공격 사거리를 넉넉히 봐 줌(kbRec) */
-  const busy=ent.side==='e'&&(ent.slamT>0||ent.shockT>0||ent.dblT>0||ent.leapT>0||ent.dashing||ent.atkT>0);
-  if(!busy){ent.kbv=(ent.kbv||0)+dir*(ent.side==='a'?Math.max(o.kb||0,CFG.ALLY_KB):(o.kb===undefined?45:o.kb))*(1-(ent.kbResist||0));if(ent.side==='e')ent.kbRec=0.5}   // 아군은 어떤 피해를 받아도 최소한 약한 넉백(CFG.ALLY_KB)을 받음
+  /* 적은 공격 중에도 밀리지만 공격은 끊기거나 지연되지 않음: 밀린 직후 0.5초 동안은 '밀리기 전 자리'에서 공격하는 것으로 사거리를 계산(kbFrom) */
+  ent.kbv=(ent.kbv||0)+dir*(ent.side==='a'?Math.max(o.kb||0,CFG.ALLY_KB):(o.kb===undefined?45:o.kb))*(1-(ent.kbResist||0));
+  if(ent.side==='e'){if(!(ent.kbRec>0))ent.kbFrom=ent.x;ent.kbRec=0.5}   // 아군은 어떤 피해를 받아도 최소한 약한 넉백(CFG.ALLY_KB)을 받음
   hitSfx(big);
   hitFx(ent.x,dir||1,d,ent.side==='e'?(big?'#ffd24a':'#fff6d0'):'#ff7a70',big,-9,!!o.nonum);
   if(o.shake)B.shake=Math.max(B.shake,o.shake);
@@ -509,6 +509,8 @@ function doSlam(e,D){
   for(let i=0;i<10;i++)B.parts.push({x:e.x-Math.random()*s.range,y:-2,vx:(Math.random()-.5)*60,vy:-15-Math.random()*30,g:90,life:0.4+Math.random()*0.3,max:0.7,col:i%2?'#d9c9a0':'#b8a77c',sz:2});
   B.shake=Math.max(B.shake,D.kind==='boss'?4.5:3);sfx.smack();
 }
+/* 공격 사거리: 방금 밀렸다면 밀린 거리만큼 더해 줌 (밀려도 공격 타이밍·횟수가 그대로) */
+const atkRange=e=>e.range+(e.kbRec>0?clamp(e.x-(e.kbFrom==null?e.x:e.kbFrom),0,70):0);
 function updateEnemies(dt){
   const B=G.B,ar=nmRule(),nmMul=(ar&&ar.mul)?ar.mul:1,nmRate=(ar&&ar.rate)?ar.rate:1;
   for(const e of B.enemies){
@@ -528,7 +530,7 @@ function updateEnemies(dt){
     if(D.leap){e.leapCd-=dt;if(e.leapCd<=0){const t=nearest(allies(),e.x,D.leap.range);if(t&&Math.abs(t.x-e.x)>18){e.leapCd=D.leap.every;e.leapT=0.45;e.leapDur=0.45;e.leapV=-(e.x-t.x-8)/0.45}else e.leapCd=1}}
     if(e.dblT>0){   // 전갈의 두 번째 타격
       e.dblT-=dt;
-      if(e.dblT<=0){const t2=nearest(allies(),e.x,e.range);e.atkT=0.2;if(t2)dmg(t2,atk,-1,{kb:40});else if(e.x<=BED_X+e.range)hurtBed(atk)}
+      if(e.dblT<=0){const t2=nearest(allies(),e.x,atkRange(e));e.atkT=0.2;if(t2)dmg(t2,atk,-1,{kb:40});else if(e.x<=BED_X+e.range)hurtBed(atk)}
     }
     if(e.slamT>0){e.slamT-=dt;if(e.slamT<=0){e.slamT=0;doSlam(e,D)}continue}   // 내려찍기 준비 중에는 제자리
     e.cdT-=dt*rateMul(e)*nmRate;
@@ -542,7 +544,7 @@ function updateEnemies(dt){
       e.sumCd-=dt;
       if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9;if(D.summon.nr)m.noReward=true}}
     }
-    const rg=e.range+(e.kbRec>0?16:0),tgt=D.rush?(Math.abs(B.berry.x-e.x)<=rg?B.berry:null):nearest(allies(),e.x,rg),atBed=e.x<=BED_X+rg;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
+    const rg=atkRange(e),tgt=D.rush?(Math.abs(B.berry.x-e.x)<=rg?B.berry:null):nearest(allies(),e.x,rg),atBed=e.x<=BED_X+rg;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
     if(tgt||atBed){
       e.hit=true;
       if(e.cdT<=0){
