@@ -56,6 +56,10 @@ function runSteps(){
       case 'bg':CUT.bg=a[0];break;
       case 'light':CUT.light=a[0];break;
       case 'actors':CUT.actors=makeActors(a[0]);break;
+      case 'bossfall':{   // 보스가 쓰러져 빛으로 흩어지며 공중에 뜬 전구로 변함: ['bossfall', 보스id, 전구id, 'soft'?]
+        const ac=cutActor(a[0]),bu=cutActor(a[1]);
+        if(ac&&bu){ac.fall=0;ac.soft=a[2]==='soft';ac.done=false;ac.hitT=0;bu.vis=false;bu.alpha=0;bu.lit=0;bu.rise=0;CUT.fallAc=ac;CUT.fallBulb=bu;CUT.block='fall';if(!ac.soft)sfx.crack();CUT.i++;return}
+        break}
       case 'vanish':{const ac=cutActor(a[0]);if(ac){ac.vanish=true;CUT.block='vanish';CUT.i++;return}break}
     }
     CUT.i++;
@@ -118,6 +122,13 @@ function updateCut(dt){
   else if(b==='title'){if(C.fade<0.25||C.title.t>=99)C.title.t+=dt;if(C.title.t>=2.6){C.title=null;C.block=null;C.i++;runSteps()}}
   else if(b==='move'){if(!cutMoving()){C.block=null;runSteps()}}
   else if(b==='vanish'){if(!C.actors.some(a=>a.vanish)){C.block=null;runSteps()}}
+  else if(b==='fall'){   // 실제 보스 라운드와 같은 흐름: 번쩍이며 주저앉음(1.5초) → 빛으로 흩어지며 전구로 변함(1.3초) → 점등
+    const ac=C.fallAc,bu=C.fallBulb;ac.fall+=dt;const f=ac.fall,T1=ac.soft?0.8:1.5,T2=T1+1.3;
+    if(f<T1){if(!ac.soft){C.shake=Math.max(C.shake,1.8);ac.hitT-=dt;if(ac.hitT<=0){ac.hitT=0.18;sfx.hit()}}}
+    else if(f<T2){const p=(f-T1)/1.3;ac.alpha=1-p;bu.vis=true;bu.alpha=Math.min(1,p*1.3);bu.rise=p}
+    else if(!ac.done){ac.done=true;ac.vis=false;bu.alpha=1;bu.rise=1;bu.lit=1;C.flash=1;sfx.win()}
+    if(f>=T2+0.6){ac.fall=null;C.block=null;runSteps()}
+  }
 }
 
 /* ---------- 배경 ---------- */
@@ -174,8 +185,8 @@ function storyThumb(id){
   const sc=STORY[id];if(!sc)return null;
   const cvs=document.createElement('canvas');cvs.width=THUMB_W;cvs.height=THUMB_H;
   let off=0;   // 화면 밖에서 걸어 들어오는 캐릭터는 보기 좋게 적당한 자리에 세움
-  const actors=makeActors(sc.actors).map(a=>{
-    a.vis=true;a.alpha=1;
+  const actors=makeActors(sc.actors).filter(a=>a.thumb!==false).map(a=>{
+    a.vis=true;a.alpha=1;if(a.kind==='fbulb'&&a.thumbLit){a.lit=1;a.rise=1}
     if(a.x>240){a.x=128;a.face='l'}
     else if(a.x<0){a.x=34+13*off++}
     return a;
@@ -204,7 +215,15 @@ function drawCutActor(a,t){
     case 'unit':{
       const fy=(UNITS[a.unit].id==='star')?-5+Math.round(Math.sin(t*2.4)*2):0;   // 야광별은 둥실 떠 있음
       withFlip(g,x,a.face==='l',()=>drawPlush(g,{i:a.unit,x,ph:a.ph,hit:!a.moving,atkT:0,hurt:0},0,gy+fy));break}
-    case 'enemy':withFlip(g,x,a.face==='r',()=>drawEnemy(g,a.enemy,x,gy,t,false,a.scale||1,false));break;
+    case 'enemy':{
+      if(a.fall!=null){   // 쓰러지는 중: 번쩍임 + 흔들림 + 점점 주저앉음
+        const T1=a.soft?0.8:1.5,sq=a.fall<T1?1-0.15*Math.min(1,a.fall/T1):0.85-0.55*clamp((a.fall-T1)/1.3,0,1),sh=(!a.soft&&a.fall<T1)?(Math.floor(a.fall*30)%2?1:-1):0,ex=x+sh;
+        g.save();g.translate(ex,gy);g.scale(1,sq);g.translate(-ex,-gy);
+        if(!a.soft&&a.fall<T1&&Math.floor(a.fall*12)%2===0)drawFlash((gg,fx,fy)=>drawEnemy(gg,a.enemy,fx,fy,t,false,a.scale||1,false),ex,gy);
+        else withFlip(g,ex,a.face==='r',()=>drawEnemy(g,a.enemy,ex,gy,t,false,a.scale||1,false));
+        g.restore();break}
+      withFlip(g,x,a.face==='r',()=>drawEnemy(g,a.enemy,x,gy,t,false,a.scale||1,false));break}
+    case 'fbulb':drawFloatBulb(g,x,gy,a.lit,t,a.rise==null?1:a.rise);break;   // 공중에 뜬 전구 (보스가 변한 모습)
     case 'bulb':drawBulb(g,x,gy,a.ratio,a.lit,t,0);break;
   }
   g.globalAlpha=1;

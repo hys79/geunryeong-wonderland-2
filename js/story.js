@@ -36,10 +36,12 @@ function clearScene(w,narr,lines){
     bg:{kind:'world',world:w},
     actors:[
       {id:'bed',kind:'bed',x:14},
-      {id:'berry',kind:'berry',x:96,face:'l'},
-      {id:'bulb',kind:'bulb',x:188,ratio:0,lit:1},
+      {id:'berry',kind:'berry',x:100,face:'r'},
+      {id:'boss',kind:'enemy',enemy:'b'+w,scale:2,x:196,face:'l',thumb:false},   // 섬네일에는 나오지 않음
+      {id:'fbulb',kind:'fbulb',x:196,vis:false,lit:0,thumbLit:1},
     ],
-    steps:[['title','월드 '+w+' 클리어',WORLDS[w].name],['narr',narr],...lines],
+    steps:[['title','월드 '+w+' 클리어',WORLDS[w].name],['wait',0.3],
+      ['bossfall','boss','fbulb'],['face','berry','l'],['narr',narr],...lines],
   };
 }
 
@@ -304,6 +306,7 @@ const STORY={
     bg:{kind:'world',world:6},
     actors:[
       {id:'shadow',kind:'enemy',enemy:'b6',scale:1.35,x:196,face:'l'},
+      {id:'fbulb',kind:'fbulb',x:196,vis:false,lit:0,thumb:false},
       {id:'berry',kind:'berry',x:120,face:'r'},
       ...UKEY.map((k,i)=>({id:k,kind:'unit',unit:i,x:-30,face:'r',vis:false})),
     ],
@@ -320,8 +323,7 @@ const STORY={
       ['emote','berry','♥'],
       ['say',UNAME[0],'대장님 곁엔 우리가 있습니다!'],
       ['say','그림자 베리','…그래. 혼자가 아니었구나.'],
-      ['vanish','shadow'],
-      ['flash'],['sfx','win'],
+      ['bossfall','shadow','fbulb','soft'],
       ['narr','마지막 전구가 켜지고, 꿈은 눈부신 아침빛으로 가득 찼어요.'],
       ['bg',{kind:'room',time:'morning'}],
       ['actors',[
@@ -346,7 +348,7 @@ const STORY={
     bg:{kind:'world',world:7},
     actors:[
       {id:'berry',kind:'berry',x:80,face:'r'},
-      {id:'bulb',kind:'bulb',x:176,ratio:1,lit:0},
+      {id:'fbulb',kind:'fbulb',x:176,lit:0},   // 불이 꺼진 채 공중에 떠 있는 전구
     ],
     steps:[
       ['narr','…그런데, 꿈의 가장 깊은 곳에서 불이 꺼진 전구가 다시 깜빡이기 시작했어요.'],
