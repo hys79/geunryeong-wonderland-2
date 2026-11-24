@@ -123,6 +123,14 @@ function withScenes(fn){
   const r=G.result,L=r&&r.scenes;
   if(L&&L.length){r.scenes=[];playScenes(L,fn)}else fn();
 }
+/* 꿈조각이 충분한데 아직 한 번도 강화하지 않았다면, 다음 라운드로 넘어가기 전에 최초 1회만 물어봄 */
+function askUpgradeFirst(go){
+  const never=Object.keys(G.up).every(k=>k==='bed'||G.up[k]<=1)&&G.unitLv.every(l=>l<=1);
+  if(G.sc.nudge||!never||G.coins<CFG.PRICE[0]){go();return}
+  G.sc.nudge=true;save();
+  UI.confirm={title:'업그레이드 없이 넘어갈까요?',warn:`꿈조각 ${G.coins}개로 강화할 수 있어요`,sub:'강화하면 다음 라운드가 한결 쉬워져요',
+    cancel:'업그레이드 하러 가기',yes:'그냥 넘어가기',onCancel:()=>withScenes(openShop),onYes:go};
+}
 /* ---------- 레벨 선택 ---------- */
 const worldTitle=(w,open)=>w===0?WORLDS[0].name:(w===7?(open?WORLDS[7].name:'???'):(open?`월드 ${w}  ${WORLDS[w].name}`:`월드 ${w}  ???`));   // 악몽 챌린지는 열리기 전까지 이름 비공개
 function drawLevels(){
@@ -291,8 +299,8 @@ function drawShop(){
   for(const ch of words){if(mg.measureText(line+ch).width>maxW){txt(line,px+pw/2,ly,12,C.ink,'center','','normal');line=ch;ly+=15}else line+=ch}
   if(line)txt(line,px+pw/2,ly,12,C.ink,'center','','normal');
   if(!it.locked){
-    /* 레벨 막대: 칸이 이어진 7칸, 레벨만큼 무지개색(보라→빨강, Lv7=빨강)으로 채움. Lv1에서도 1칸은 채워져 있음 */
-    const np=it.max,sw=18,w0=np*sw,x0=px+(pw-w0)/2-20,by=cy+ph-22,RB=['#9b59d6','#4a6fe3','#3fb6e0','#4cc46a','#f2d03b','#f28c38','#e8504a'];
+    /* 레벨 막대: 칸이 이어진 7칸, 레벨만큼 무지개색(청록→빨강, Lv7=빨강)으로 채움. Lv1에서도 1칸은 채워져 있음 */
+    const np=it.max,sw=18,w0=np*sw,x0=px+(pw-w0)/2-20,by=cy+ph-22,RB=['#17b3a3','#4cc46a','#9bd24a','#f2d03b','#f5a83a','#f07a38','#e8504a'];
     for(let k=0;k<np;k++){
       const on=k<it.lv;mg.fillStyle=on?RB[Math.round(k*(RB.length-1)/Math.max(1,np-1))]:C.line;mg.fillRect(x0+k*sw,by,sw,12);
       if(on){mg.fillStyle='rgba(255,255,255,.35)';mg.fillRect(x0+k*sw,by,sw,2)}
@@ -335,7 +343,7 @@ function drawResult(){
   const hasNext=win&&(r.info.r<W.rounds-1||r.info.w<WORLDS.length-1);
   const by=py+ph+18,x0=213;
   if(r.scenes&&r.scenes.length)txt('새로운 이야기가 열렸어요! 아래 버튼을 누르면 이어서 볼 수 있어요',480,by+108,15,C.amber,'center',C.deep,'normal');
-  if(hasNext)button(x0,by,170,44,'다음',()=>withScenes(nextRound),{style:'primary',size:18});
+  if(hasNext)button(x0,by,170,44,'다음',()=>askUpgradeFirst(()=>withScenes(nextRound)),{style:'primary',size:18});
   else button(x0,by,170,44,'다시 도전',()=>withScenes(()=>startRound(r.info.w,r.info.r)),{style:'primary',size:18});
   button(x0+182,by,170,44,'업그레이드',()=>withScenes(openShop),{style:'soft',size:17});
   button(x0+364,by,170,44,'레벨 선택',()=>withScenes(()=>{G.state='levels'}),{style:'soft',size:17});
