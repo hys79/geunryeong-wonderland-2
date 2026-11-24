@@ -245,7 +245,7 @@ ENEMY_SPRITE.snake=function(g,x,gy,t,atk){   // 구불뱀: 똬리를 튼 몸 + �
   R(g,'#ffe27a',x-4+sw+l,gy-17,2,2);R(g,'#2b2420',x-4+sw+l,gy-17,1,2);                      // 노란 눈
   R(g,'#e8504a',x-9+sw+l,gy-15,3,1);R(g,'#e8504a',x-10+sw+l,gy-16,1,1);R(g,'#e8504a',x-10+sw+l,gy-14,1,1);   // 갈라진 혀
 };
-ENEMY_SPRITE.hippo=function(g,x,gy,t,atk){   // 뚱하마(정예): 거대한 하마. 내려찍기 전에 머리를 번쩍 듦
+ENEMY_SPRITE.hippo=function(g,x,gy,t,atk){   // 뚱하마(미니 보스): 거대한 하마. 내려찍기 전에 머리를 번쩍 듦
   const w=Math.floor(t*3)%2,up=atk?3:0;
   R(g,'rgba(20,38,44,.25)',x-13,gy-1,28,2);
   R(g,'#6d6590',x-6,gy-4,4,4);R(g,'#6d6590',x+1,gy-4,4,4);R(g,'#6d6590',x+8,gy-4,4,4);

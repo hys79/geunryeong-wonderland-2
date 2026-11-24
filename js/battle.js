@@ -278,7 +278,7 @@ function spawnFromPool(p){
   for(let i=0;i<(p.group||1);i++)spawnEnemy(p.id,i*10);   // 멍덩이처럼 무리로 나오는 적
   B.spawned[p.id]=(B.spawned[p.id]||0)+1;B.lastSp[p.id]=B.t;
 }
-/* 런타임 스케일: 월드 특수/정예/보스는 데이터에 이미 반영(×1). 범용 적만 월드 1 기준값에서 월드가 깊어질수록 강해짐 (튜토리얼은 약간 약하게) */
+/* 런타임 스케일: 월드 특수/미니 보스/보스는 데이터에 이미 반영(×1). 범용 적만 월드 1 기준값에서 월드가 깊어질수록 강해짐 (튜토리얼은 약간 약하게) */
 function enemyScale(D,w,k){
   if(D.kind!=='generic')return 1;
   const A=k==='hp'?CFG.WORLD_HP:CFG.WORLD_ATK;
@@ -321,15 +321,15 @@ function updateSpawns(dt){
   if(p)spawnFromPool(p);
 }
 /* 악몽의 가호 타이머/발동 */
-/* 정예(중간 보스): 4라운드부터, 얼음 피해가 50%에 닿는 순간 1회 등장. 보스전에서는 보스 체력이 50%일 때 소환 */
+/* 미니 보스(중간 보스): 4라운드부터, 얼음 피해가 50%에 닿는 순간 1회 등장. 보스전에서는 보스 체력이 50%일 때 소환 */
 function updateElite(){
   const B=G.B,info=B.info;
-  if(info.w===7){   // 악몽 챌린지 7-2: 정예 5종이 차례로 (첫 정예는 시작 6초 뒤, 이후 얼음 체력 80·60·40·20%에서)
+  if(info.w===7){   // 악몽 챌린지 7-2: 미니 보스 5종이 차례로 (첫 미니 보스는 시작 6초 뒤, 이후 얼음 체력 80·60·40·20%에서)
     if(info.r!==1)return;
     const n=B.eliteN||0;
     if(n<CH_ELITES.length&&(n===0?B.t>=6:B.ice.hp<=B.ice.max*(1-n*0.2))){
       B.eliteN=n+1;const id=CH_ELITES[n];spawnEnemy(id);
-      B.banner={text:'정예 등장!',sub:`${ENEMY_BY_ID[id].name} (${n+1}/${CH_ELITES.length})`,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
+      B.banner={text:'미니 보스 등장!',sub:`${ENEMY_BY_ID[id].name} (${n+1}/${CH_ELITES.length})`,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
     }
     return;
   }
@@ -338,7 +338,7 @@ function updateElite(){
   const trig=info.boss?(B.boss&&!B.bossDead&&B.boss.hp<=B.boss.max*0.5):(B.ice.hp<=B.ice.max*0.5);
   if(!trig)return;
   B.eliteDone=true;spawnEnemy(id);
-  B.banner={text:'정예 등장!',sub:ENEMY_BY_ID[id].name,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
+  B.banner={text:'미니 보스 등장!',sub:ENEMY_BY_ID[id].name,t:2.6};B.shake=Math.max(B.shake,2.5);sfx.crack();
 }
 const nmRule=()=>{const n=G.B&&G.B.nm;return n&&n.active>0?(n.cur||n.rule):null};   // 지금 발동 중인 가호 (월드 6은 무작위로 뽑힌 월드 1~5의 가호)
 function updateNm(dt){

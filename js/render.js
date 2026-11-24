@@ -183,7 +183,7 @@ function statusMarks(g,x,gy,e,t,top){
   const BB=G.B,ar=BB&&nmRule();if(e.side==='e'&&ar&&ar.type!=='slow'){const f=Math.floor(t*8)%2;R(g,'#b08ae8',x-3,top-1+f,2,2);R(g,'#7a5fc0',x+1,top-2-f,2,2);R(g,'#d9c9ff',x-1,top-4,1,1)}
   if(e.haste>0){R(g,'#f7d85a',x+4,top-2,2,2);R(g,'#f7d85a',x+3,top,2,1);R(g,'#fff1b8',x+4,top+1,2,2)}
 }
-function hpBar(g,x,gy,hp,max,col,top=20,elite=false,ally=false){   // 정예는 금색 + 더 굵은 바로 구분
+function hpBar(g,x,gy,hp,max,col,top=20,elite=false,ally=false){   // 미니 보스는 금색 + 더 굵은 바로 구분
   if(hp>=max)return;
   if(ally){   // 아군: 작고 외곽선 없는 반투명 바 (여러 명이 겹쳐도 구분되게)
     const w=8,v=Math.max(1,Math.round(w*hp/max));
@@ -449,7 +449,7 @@ function drawBerryHp(ox,oy){
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];if(!D||(D.kind!=='boss'&&D.kind!=='elite'))continue;
     const el=D.kind==='elite',top=enemyTop(e.id,D.scale||1);   // 스프라이트 머리 바로 위에 붙임
-    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY+(e.yo||0)-top)*ZOOM+oy)-20,e.hp/e.max,el?'#ffc83c':'#e0715a',el?56:96,D.name,true,true);   // 정예: 금색·짧은 바 / 보스: 빨간색·긴 바
+    floatHp(Math.round((e.x-cx)*ZOOM+ox),Math.round((BATTLE_GY+(e.yo||0)-top)*ZOOM+oy)-20,e.hp/e.max,el?'#ffc83c':'#e0715a',el?56:96,D.name,true,true);   // 미니 보스: 금색·짧은 바 / 보스: 빨간색·긴 바
   }
 }
 /* 떠오르는 데미지 숫자 */

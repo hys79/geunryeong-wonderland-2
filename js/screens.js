@@ -349,7 +349,7 @@ function wrapText(s,x,y,maxW,lh,size,col,align='left'){
 }
 function codexEntries(tab){
   if(tab===0)return UNITS.map((u,i)=>({tab:0,i,id:u.id,known:unitUnlocked(i),name:u.name,d:u}));
-  const order=ENEMIES.filter(e=>e.kind==='generic');   // 범용 → 월드 1~5(일반·일반·정예·보스) → 월드 6(보스)
+  const order=ENEMIES.filter(e=>e.kind==='generic');   // 범용 → 월드 1~5(일반·일반·미니 보스·보스) → 월드 6(보스)
   for(let w=1;w<=5;w++)order.push(...ENEMIES.filter(e=>e.world===w&&(e.kind==='world'||e.kind==='elite')),...ENEMIES.filter(e=>e.world===w&&e.kind==='boss'));
   order.push(...ENEMIES.filter(e=>e.world===6&&e.kind==='boss'));
   return order.map(e=>({tab:1,id:e.id,known:!!(G.seen[e.id]&&e.impl),name:e.name,d:e}));
@@ -378,7 +378,7 @@ function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, �
   if(en.known)drawPlush(sg,{i:en.i,x:24,ph:t*0.6,hit:true,atkT:0,hurt:0},0,22);
   return {cv:spr,sx:8,sy:0,sw:32,sh:24};
 }
-/* 도감 줄 구성: 적 탭은 [범용 6 · 월드 1~5(각 일반2+정예1) · 보스 6]을 줄로 나눠 한눈에 보이게 */
+/* 도감 줄 구성: 적 탭은 [범용 6 · 월드 1~5(각 일반2+미니 보스1) · 보스 6]을 줄로 나눠 한눈에 보이게 */
 function codexRows(tab){
   if(tab===0)return [{label:'꿈 친구들',sub:'',start:0,len:7}];
   const names=['범용 적','월드 1','월드 2','월드 3','월드 4','월드 5','월드 6'];
