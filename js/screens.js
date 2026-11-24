@@ -291,9 +291,14 @@ function drawShop(){
   for(const ch of words){if(mg.measureText(line+ch).width>maxW){txt(line,px+pw/2,ly,12,C.ink,'center','','normal');line=ch;ly+=15}else line+=ch}
   if(line)txt(line,px+pw/2,ly,12,C.ink,'center','','normal');
   if(!it.locked){
-    const np=it.max-it.base,w0=np*18-5,x0=px+(pw-w0)/2-20;
-    for(let k=0;k<np;k++){mg.fillStyle=k<it.lv-it.base?C.teal:C.line;mg.fillRect(x0+k*18,cy+ph-22,13,12)}
-    txt(lvText(it.lv),x0+np*18+8,cy+ph-16,13,C.sub,'left','','normal');
+    /* 레벨 막대: 칸이 이어진 7칸, 레벨만큼 무지개색(보라→빨강, Lv7=빨강)으로 채움. Lv1에서도 1칸은 채워져 있음 */
+    const np=it.max,sw=18,w0=np*sw,x0=px+(pw-w0)/2-20,by=cy+ph-22,RB=['#9b59d6','#4a6fe3','#3fb6e0','#4cc46a','#f2d03b','#f28c38','#e8504a'];
+    for(let k=0;k<np;k++){
+      const on=k<it.lv;mg.fillStyle=on?RB[Math.round(k*(RB.length-1)/Math.max(1,np-1))]:C.line;mg.fillRect(x0+k*sw,by,sw,12);
+      if(on){mg.fillStyle='rgba(255,255,255,.35)';mg.fillRect(x0+k*sw,by,sw,2)}
+    }
+    borderRect(x0,by,w0,12,2,C.deep);
+    txt(lvText(it.lv),x0+w0+10,cy+ph-16,13,C.sub,'left','','normal');
   }
   const maxed=it.lv>=it.max,can=!it.locked&&!maxed&&G.coins>=it.price;
   button(SHOP_BUY_BTN.x,SHOP_BUY_BTN.y,SHOP_BUY_BTN.w,SHOP_BUY_BTN.h,'',shopBuy,{style:can?'primary':'soft',disabled:!!it.locked,
