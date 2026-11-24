@@ -93,6 +93,11 @@ addEventListener('wheel',e=>{
 /* ---------- 메인 루프 ---------- */
 /* 화면별 배경음악: 메뉴 / 월드 1~5 곡 / 보스 라운드 · 월드 6·7(boss battle) */
 function moodFor(){
+  if(G.state==='cutscene'&&typeof CUT!=='undefined'&&CUT){   // 컷신: 지금 배경이 속한 월드의 곡 (방 안은 메뉴 곡, 월드 6·7은 boss battle)
+    const bg=CUT.bg;
+    if(!bg||bg.kind==='room')return 'menu';
+    return bg.world>=6?'boss':'w'+Math.max(1,bg.world);
+  }
   if(G.state!=='play'||!G.B)return 'menu';
   const i=G.B.info;
   if(i.boss||i.w>=6)return 'boss';
