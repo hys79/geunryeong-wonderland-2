@@ -442,17 +442,30 @@ ENEMY_SPRITE.hatbox=function(g,x,gy,t,atk){   // 모자 상자 (마술사의 모
     R(g,'#b080e0',x-8,gy-17-hop,2,3);R(g,'#f2c14e',x-9,gy-18-hop,2,1);                                                          // 튀어나온 별 장식
   }else{R(g,'#2a2144',x-3,gy-11,6,1)}                                                                                           // 평범한 모자 (이음새만)
 };
-ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜털 파이터 (이어롭풍 실루엣): 긴 귀, 솜털 소매, 날렵한 다리 — 걸을 때 다리가 번갈아 움직이고 몸이 통통 튐
+ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜털 파이터 (이어롭풍): 갈색 털, 귀 끝·손목·발목·가슴의 솜털 뭉치, 길게 늘어진 귀, 가늘고 긴 다리 — 걸을 때 다리가 번갈아 움직이고 몸이 통통 튐
   const w=Math.floor(t*8)%4,s=[-1,0,1,0][w],lA=w===1?1:0,lB=w===3?1:0,b=(w===1||w===3)?1:0,gb=gy-b,ear=atk?2:0,sw=w<2?1:0;   // w: 걸음 4단계, s: 다리 벌어짐, l: 다리 들림, b: 몸 튀어오름
+  const BR='#a67c52',BL='#c39a6b',BD='#7c5a3a',CR='#f6ead2',CS='#e3d1ae',PK='#f0a8b0';
   R(g,'rgba(20,38,44,.2)',x-6,gy-1,13,2);
-  R(g,'#8a6a4a',x-4+s,gy-6,3,6-lA);R(g,'#8a6a4a',x+1-s,gy-6,3,6-lB);R(g,'#e8d8b8',x-5+s,gy-2-lA,5,2);R(g,'#e8d8b8',x+1-s,gy-2-lB,5,2);   // 날렵한 다리 + 솜털 발
-  R(g,'#d8b890',x-5,gb-14,10,9);R(g,'#ecd2a8',x-5,gb-14,10,1);R(g,'#b89870',x+3,gb-13,2,7);R(g,'#f4ecd8',x-3,gb-10,5,5);           // 몸 + 배
-  R(g,'#e8d8b8',x-9,gb-13+sw,4,4);R(g,'#f4ecd8',x-10,gb-14+sw,3,3);R(g,'#e8d8b8',x+5,gb-12-sw+1,4,4);R(g,'#f4ecd8',x+7,gb-13-sw+1,3,3);   // 솜털 소매 (걸을 때 팔이 번갈아 흔들림)
-  R(g,'#d8b890',x-5,gb-20,10,7);R(g,'#ecd2a8',x-5,gb-20,10,1);                                                                  // 머리
-  R(g,'#d8b890',x-5,gb-31+ear+(b?1:0),3,11);R(g,'#d8b890',x+1,gb-29-ear-(b?1:0),3,9);R(g,'#f0a8b0',x-4,gb-30+ear+(b?1:0),1,9);R(g,'#f0a8b0',x+2,gb-28-ear-(b?1:0),1,7);   // 길고 쫑긋한 귀 (걸을 때 살랑)
-  R(g,'#e0584a',x-6,gb-20,12,2);R(g,'#c0382a',x+4,gb-20,3,4);                                                                    // 붉은 머리띠
-  R(g,'#2b2420',x-4,gb-18,2,2);R(g,'#2b2420',x,gb-18,2,2);R(g,'#fbf8f3',x-4,gb-18,1,1);R(g,'#f0a8b0',x-2,gb-14,2,1);
+  // 다리: 가늘고 긴 갈색 다리 + 발목의 큼직한 솜털
+  R(g,BR,x-4+s,gy-9,3,9-lA);R(g,BR,x+1-s,gy-9,3,9-lB);R(g,BD,x-2+s,gy-9,1,9-lA);R(g,BD,x+3-s,gy-9,1,9-lB);
+  R(g,CR,x-6+s,gy-4-lA,6,4);R(g,CS,x-6+s,gy-2-lA,6,1);R(g,CR,x+0-s,gy-4-lB,6,4);R(g,CS,x+0-s,gy-2-lB,6,1);
+  R(g,CR,x+4,gb-13,4,5);R(g,CS,x+4,gb-10,4,1);                                                           // 꼬리 솜털
+  // 몸통: 날씬한 갈색 + 가슴의 크림색 솜털
+  R(g,BR,x-4,gb-17,9,9);R(g,BL,x-4,gb-17,9,1);R(g,BD,x+3,gb-16,2,7);
+  R(g,CR,x-5,gb-17,6,6);R(g,CS,x-5,gb-13,6,1);R(g,CR,x-3,gb-12,3,2);                                      // 가슴 솜털
+  // 팔: 가는 갈색 팔 + 손목의 큼직한 솜털 (걸을 때 번갈아 흔들림)
+  R(g,BR,x-8,gb-15+sw,4,2);R(g,CR,x-12,gb-17+sw,5,5);R(g,CS,x-12,gb-13+sw,5,1);                          // 앞팔
+  R(g,BR,x+5,gb-14-sw+1,4,2);R(g,CR,x+8,gb-16-sw+1,5,5);R(g,CS,x+8,gb-12-sw+1,5,1);                      // 뒷팔
+  // 머리
+  R(g,BR,x-5,gb-24,10,8);R(g,BL,x-5,gb-24,10,1);R(g,CR,x-4,gb-20,3,3);                                   // 머리 + 볼 쪽 크림 털
+  R(g,'#e0584a',x-6,gb-23,12,2);R(g,'#c0382a',x+4,gb-23,3,4);                                            // 붉은 머리띠
+  R(g,'#2b2420',x-4,gb-21,2,2);R(g,'#2b2420',x,gb-21,2,2);R(g,'#fbf8f3',x-4,gb-21,1,1);R(g,'#fbf8f3',x,gb-21,1,1);R(g,PK,x-2,gb-18,2,1);   // 눈 + 코
+  // 귀: 길게 올라갔다가 아래로 휘어 늘어지고, 끝에 크림색 솜털 뭉치
+  const eb=b?1:0;
+  R(g,BR,x-5,gb-35+ear+eb,3,12);R(g,PK,x-4,gb-34+ear+eb,1,9);R(g,BR,x-9,gb-35+ear+eb,5,2);R(g,BR,x-9,gb-33+ear+eb,2,7);R(g,CR,x-11,gb-28+ear+eb,5,6);R(g,CS,x-11,gb-24+ear+eb,5,1);   // 앞귀 (왼쪽으로 늘어짐)
+  R(g,BD,x+1,gb-33-ear-eb,3,10);R(g,BD,x+3,gb-33-ear-eb,4,2);R(g,BD,x+5,gb-31-ear-eb,2,6);R(g,CR,x+4,gb-26-ear-eb,5,5);R(g,CS,x+4,gb-22-ear-eb,5,1);   // 뒷귀
 };
+
 ENEMY_SPRITE.dancer=function(g,x,gy,t,atk){   // 몽환 무희 (가디안풍 실루엣): 하얀 드레스, 초록 단발머리, 가슴의 붉은 뿔, 붉은 눈, 가는 팔
   const hv=Math.round(Math.sin(t*2.4)),gb=gy+hv,arm=atk?-3:0,sway=Math.floor(t*2.4)%2;
   const W='#f6f4fb',WS='#c6cae2',WD='#a8aecb',GH='#3fb27a',GL='#6fd9a0',GD='#2a8a5a',RD='#e0404a';
