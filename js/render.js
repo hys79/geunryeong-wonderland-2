@@ -411,16 +411,16 @@ function drawBattleHUD(){
   if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
-    txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,24,12+BOX_H/2,24,C.cream,'left',C.deep);   // 박스 없이 테두리 글자
-    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,112,12+BOX_H/2+3,13,tt<=par?C.cream:'#c9d3d0','left',C.deep,'normal')}
+    txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,20,22,16,C.cream,'left',C.deep);   // 박스 없이 테두리 글자
+    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,78,24,11,tt<=par?C.cream:'#c9d3d0','left',C.deep,'normal')}
   {/* 지금 클리어하면 받을 별: 클리어(항상) · 베리 체력 80% 이상 · 목표 시간 이내. 조건이 깨지면 하나씩 꺼짐 */
     const tt=B.tClear!=null?B.tClear:B.t,par=parTime(B.info),okB=B.berry.hp>=B.berry.max*0.8,okT=Math.floor(tt)<=par,n=B.over==='lose'?0:1+(okB?1:0)+(okT?1:0);
-    for(let i=0;i<3;i++)txt('★',32+i*26,66,24,i<n?'#f2c14e':'#3b4a52','center',C.deep);
-    if(UI.mouse.x>=16&&UI.mouse.x<=112&&UI.mouse.y>=52&&UI.mouse.y<=76&&!UI.settingsOpen){
-      glass(16,82,250,58);
-      txt('★ 라운드 클리어',26,96,12,C.cream,'left','','normal');
-      txt(`★ 베리 체력 80% 이상으로 클리어${okB?'':'  (지금은 부족)'}`,26,112,12,okB?C.cream:C.sub,'left','','normal');
-      txt(`★ 목표 시간 이내 클리어${okT?'':'  (시간 초과)'}`,26,128,12,okT?C.cream:C.sub,'left','','normal');
+    for(let i=0;i<3;i++)txt('★',26+i*18,42,15,i<n?'#f2c14e':'#3b4a52','center',C.deep);
+    if(UI.mouse.x>=14&&UI.mouse.x<=80&&UI.mouse.y>=32&&UI.mouse.y<=52&&!UI.settingsOpen){
+      glass(16,58,250,58);
+      txt('★ 라운드 클리어',26,72,12,C.cream,'left','','normal');
+      txt(`★ 베리 체력 80% 이상으로 클리어${okB?'':'  (지금은 부족)'}`,26,88,12,okB?C.cream:C.sub,'left','','normal');
+      txt(`★ 목표 시간 이내 클리어${okT?'':'  (시간 초과)'}`,26,104,12,okT?C.cream:C.sub,'left','','normal');
     }
   }
   glass(16,430,330,34);  // 꿈 에너지
