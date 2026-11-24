@@ -50,7 +50,8 @@ function summon(i){
   if(B.cd[i]>0||B.energy<u.cost){sfx.no();return}
   B.energy-=u.cost;B.cd[i]=B.cdMax[i]=stat.unitCd(i);if(B.tut)B.tut.summoned=true;
   const k=stat.unitScale(i);
-  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0,life:stat.life(i),lifeMax:stat.life(i),dying:false,fade:0});   // life: 남은 수명(초)
+  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0,life:stat.life(i),lifeMax:stat.life(i),dying:false,fade:0,sp:0.35});   // life: 남은 수명(초)
+  puff(BED_X-4,-8,'#fff1b8',8);puff(BED_X-4,-8,'#bfe9ff',4);   // 소환: 반짝이는 빛 조각
   sfx.summon();
 }
 
@@ -417,7 +418,7 @@ function doUnitAttack(u){
 function updateUnits(dt){
   const B=G.B;
   for(const u of B.units){
-    u.ph+=dt;u.atkT=Math.max(0,u.atkT-dt);u.hurt=Math.max(0,u.hurt-dt);
+    u.ph+=dt;u.atkT=Math.max(0,u.atkT-dt);u.hurt=Math.max(0,u.hurt-dt);u.sp=Math.max(0,(u.sp||0)-dt);
     updateFx(u,dt);
     if(u.lifeMax>0){   // 수명: 다 되면 스르르 사라짐 (사라지는 동안은 행동·피격 없음)
       if(u.dying){u.fade-=dt;if(u.fade<=0)u.gone=true;continue}

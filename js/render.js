@@ -306,9 +306,11 @@ function drawBattleWorld(){
     const gy=BATTLE_GY+(u.yo||0),x=u.x-cx;if(x<-20||x>VW+20)continue;
     const lw=u.lifeMax>0&&!u.dying&&u.life<=CFG.LIFE_WARN;   // 수명이 얼마 안 남으면 점멸, 다 되면 서서히 투명해짐
     const al=u.dying?clamp(u.fade/CFG.LIFE_FADE,0,1):(lw?(Math.floor(B.t*(5+(CFG.LIFE_WARN-u.life)*1.6))%2?0.35:1):1);
-    wg.globalAlpha=al;
+    const spf=(u.sp||0)/0.35,spy=Math.round(spf*spf*7);   // 소환 연출: 위에서 살짝 내려오며 또렷해짐 (+소환 순간 번쩍)
+    wg.globalAlpha=al*(1-spf*0.85);
     if(flashing(u))drawFlash((g,fx,fy)=>drawPlush(g,{...u,x:fx,hurt:0},0,fy),x,gy);
-    else drawPlush(wg,u,cx,gy);
+    else drawPlush(wg,u,cx,gy-spy);
+    if(spf>0.5){const a=(spf-0.5)*2;wg.fillStyle=`rgba(255,246,200,${(0.55*a).toFixed(2)})`;wg.beginPath();wg.ellipse(Math.round(x),gy-6-spy,6+a*4,8,0,0,Math.PI*2);wg.fill()}   // 소환 순간의 빛 번쩍임
     statusMarks(wg,Math.round(x),gy,u,B.t,gy-27);
     hpBar(wg,Math.round(x),gy,u.hp,u.max,'#7fcfb0',26,false,true,tutShowHp(B));
     if(u.lifeMax>0&&!u.dying){   // 체력바 아래의 가는 수명 줄
