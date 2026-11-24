@@ -169,7 +169,8 @@ function explode(side,x,r,d,o={}){
     B.parts.push({x,y:-7,vx:0,vy:0,g:0,life:0.2,max:0.2,glow:true,r:r*1.7,col:'rgba(190,235,255,.5)'});
     for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*50;B.parts.push({x,y:-7,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.7-15,g:80,life:0.3+Math.random()*0.2,max:0.5,col:i%2?'#eaf6ff':'#9fd8ff',sz:1+(i%3===0?1:0)})}
   }
-  for(const e of foes)if(Math.abs(e.x-x)<=r&&!(e.protect>0)&&!e.dying){
+  for(const e of foes)if(Math.abs(e.x-x)<=r&&!(e.protect>0)&&!e.dying&&!(o.once&&e.onceT&&B.t-(e.onceT[o.once]===undefined?-99:e.onceT[o.once])<1.5)){   // o.once: 같은 종류의 폭발은 1.5초 안에 한 대상에게 한 번만 (폭탄 여러 개가 겹쳐 맞는 것 방지)
+    if(o.once)(e.onceT||(e.onceT={}))[o.once]=B.t;
     const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
     dmg(e,d*mul,e.x>=x?1:-1,{kb:o.kb||(o.soft?35:90),big:!o.soft});
     if(o.fx)applyFx(e,o.fx[0],o.fx[1],o.fx[2]||0);
@@ -291,6 +292,7 @@ function pickEnemy(info){
     if(open.length)pool=open;
   }
   if(!pool.length)return null;
+  if(info.boss){const BW=CFG.BOSS_ROUND_WEIGHT;pool=pool.map(p=>BW[p.id]?{...p,w:p.w*BW[p.id]}:p)}   // 보스전에서는 일부 적(용암 골렘)의 스폰 비중을 낮춤
   const mul=[1.7-1.1*p0,0.75+0.5*p0,0.12+1.9*p0],wt=pool.map(p=>p.w*mul[enemyTier(p.id)]),tot=wt.reduce((a,c)=>a+c,0);
   let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=wt[i];if(v<=0)return pool[i]}return pool[0];
 }
@@ -503,12 +505,13 @@ function hookPull(e,D){
 function dropBombs(e,D){
   const B=G.B,s=D.bombs,al=allies().filter(a=>a.hp>0);
   if(!al.length)return;
-  for(let i=0;i<s.n;i++){const a=al[Math.floor(Math.random()*al.length)];B.marks.push({x:clamp(a.x+(Math.random()-.5)*28,BED_X+s.r+8,CFG.LANE_LEN-20),t:s.wind,max:s.wind,r:s.r,dmg:e.atk*s.mul})}
+  const pickL=al.slice().sort(()=>Math.random()-.5);   // 서로 다른 아군을 노림 (한 명에게 몰리지 않게)
+  for(let i=0;i<Math.min(s.n,pickL.length);i++){const a=pickL[i];B.marks.push({x:clamp(a.x+(Math.random()-.5)*28,BED_X+s.r+8,CFG.LANE_LEN-20),t:s.wind,max:s.wind,r:s.r,dmg:e.atk*s.mul})}
   e.atkT=0.4;
 }
 function updateMarks(dt){
   const B=G.B;
-  for(const m of B.marks){m.t-=dt;if(m.t<=0){m.dead=true;explode('e',m.x,m.r,m.dmg,{vfx:'bomb'})}}   // 폭탄은 아군에게만 피해 (근령이를 직접 맞혀 즉시 패배하는 일이 없도록)
+  for(const m of B.marks){m.t-=dt;if(m.t<=0){m.dead=true;explode('e',m.x,m.r,m.dmg,{vfx:'bomb',once:'bomb'})}}   // 폭탄은 아군에게만 피해 (근령이를 직접 맞혀 즉시 패배하는 일이 없도록)
   B.marks=B.marks.filter(m=>!m.dead);
   for(const l of B.lines)l.life-=dt;B.lines=B.lines.filter(l=>l.life>0);
   for(const z of B.lava){z.t-=dt;z.tick-=dt;if(z.tick<=0){z.tick+=0.5;for(const a of allies())if(a.hp>0&&Math.abs(a.x-z.x)<=z.r)applyFx(a,'burn',2.5,z.dps)}}
