@@ -503,12 +503,12 @@ function hookPull(e,D){
 function dropBombs(e,D){
   const B=G.B,s=D.bombs,al=allies().filter(a=>a.hp>0);
   if(!al.length)return;
-  for(let i=0;i<s.n;i++){const a=al[Math.floor(Math.random()*al.length)];B.marks.push({x:clamp(a.x+(Math.random()-.5)*28,16,CFG.LANE_LEN-20),t:s.wind,max:s.wind,r:s.r,dmg:e.atk*s.mul})}
+  for(let i=0;i<s.n;i++){const a=al[Math.floor(Math.random()*al.length)];B.marks.push({x:clamp(a.x+(Math.random()-.5)*28,BED_X+s.r+8,CFG.LANE_LEN-20),t:s.wind,max:s.wind,r:s.r,dmg:e.atk*s.mul})}
   e.atkT=0.4;
 }
 function updateMarks(dt){
   const B=G.B;
-  for(const m of B.marks){m.t-=dt;if(m.t<=0){m.dead=true;explode('e',m.x,m.r,m.dmg,{vfx:'bomb'});if(m.x<=BED_X+m.r)hurtBed(m.dmg)}}
+  for(const m of B.marks){m.t-=dt;if(m.t<=0){m.dead=true;explode('e',m.x,m.r,m.dmg,{vfx:'bomb'})}}   // 폭탄은 아군에게만 피해 (근령이를 직접 맞혀 즉시 패배하는 일이 없도록)
   B.marks=B.marks.filter(m=>!m.dead);
   for(const l of B.lines)l.life-=dt;B.lines=B.lines.filter(l=>l.life>0);
   for(const z of B.lava){z.t-=dt;z.tick-=dt;if(z.tick<=0){z.tick+=0.5;for(const a of allies())if(a.hp>0&&Math.abs(a.x-z.x)<=z.r)applyFx(a,'burn',2.5,z.dps)}}
