@@ -551,7 +551,7 @@ function infoRowsUnit(i,known=true,withNext=false){
     ['레벨',lv>=CFG.UP_MAX?'Lv MAX':`Lv ${lv} / ${CFG.UP_MAX}`],
     ['체력',nx?`${hp} → ${hpN}`:hp,nx],
     ['공격력',bomb?`${atk}${nx?` → ${atkN}`:''} (폭발)`:(nx?`${atk} → ${atkN}`:atk),nx],
-    ['공격 속도',bomb?'-':`${u.int}초 (초당 ${f1(atk/u.int)})`],
+    ['공격 속도',bomb?'-':`${u.int}초 (${f1(atk/u.int)}dps)`],
     ['사거리',`${KIND_NAME[u.kind]} · ${bomb?'접촉':u.range}`],
     ['이동 속도',u.spd],
     ['비용',u.cost],
@@ -567,7 +567,7 @@ function infoRowsEnemy(d){
     ['분류',`${ENEMY_KIND_NAME[d.kind]}${d.world?` · 월드 ${d.world}`:''}`],
     ['체력',d.hp],
     ['공격력',d.atk],
-    ['공격 속도',`${d.int}초마다 (초당 ${f1(d.atk/d.int)})`],
+    ['공격 속도',`${d.int}초마다 (${f1(d.atk/d.int)}dps)`],
     ['사거리',`${d.rtype} · ${d.range}`],
     ['이동 속도',d.spd],
   ];
