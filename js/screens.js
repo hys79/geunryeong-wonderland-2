@@ -648,6 +648,19 @@ function mouseIcon(x,cy){   // 마우스 + 가운데 휠 (위아래 화살표는
   mg.beginPath();mg.moveTo(x+34,y+36);mg.lineTo(x+40,y+29);mg.lineTo(x+28,y+29);mg.closePath();mg.fill();       // ▼
   return 48;
 }
+function mouseRightIcon(x,cy){   // 마우스 그림에서 오른쪽 버튼만 강조 + 클릭 표시
+  const y=cy-19;
+  mg.fillStyle='#b9b09c';mg.fillRect(x,y+3,26,38);
+  mg.fillStyle='#fffdf7';mg.fillRect(x,y,26,38);borderRect(x,y,26,38,2,C.deep);
+  R(mg,'#ece6d6',x+2,y+16,22,20);
+  R(mg,C.teal,x+13,y+2,11,12);                                                              // 눌린 오른쪽 버튼
+  R(mg,'#ffffff',x+15,y+4,3,2);
+  R(mg,C.deep,x+2,y+14,22,2);R(mg,C.deep,x+12,y+2,2,12);                                   // 버튼 구분선
+  R(mg,C.amber,x+10,y+4,0,0);
+  mg.strokeStyle=C.teal;mg.lineWidth=2;                                                      // 클릭 효과선
+  for(const [dx,dy,ex,ey] of [[30,6,36,2],[31,12,38,12],[30,18,36,22]]){mg.beginPath();mg.moveTo(x+dx,y+dy);mg.lineTo(x+ex,y+ey);mg.stroke()}
+  return 44;
+}
 function minimapIcon(x,cy){   // 미니맵 클릭 아이콘
   const y=cy-8;
   mg.fillStyle='#2b3b44';mg.fillRect(x,y,60,16);borderRect(x,y,60,16,2,C.deep);
@@ -668,7 +681,7 @@ function drawHelp(){
   const rows=[
     {k:cy=>{let x=iconX;x+=keycap(x,cy,'A');x+=keycap(x,cy,'D');x+=8;x+=keycap(x,cy,'←');keycap(x,cy,'→')},h:'베리 이동',d:'베리를 좌우로 움직여요. 공격은 자동으로 해요.'},
     {k:cy=>{chip(iconX,cy,'자동',52)},h:'뼈다귀 공격',d:'가까우면 휘두르고, 멀면 던져서 공격해요'},
-    {k:cy=>{chip(iconX,cy,'우클릭',64)},h:'베리 스킬 (휠윈드)',d:'가까운 곳을 우클릭하면 달려가 휠윈드 후 복귀 (땅의 노란 띠 안)'},
+    {k:cy=>{mouseRightIcon(iconX,cy)},h:'베리 스킬 (휠윈드)',d:'가까운 곳을 우클릭하면 달려가 휠윈드 후 복귀 (땅의 노란 띠 안)'},
     {k:cy=>{let x=iconX;x+=keycap(x,cy,'1');x+=keycap(x,cy,'2');txt('···',x+2,cy,14,C.sub,'left','','normal');x+=30;keycap(x,cy,'7')},h:'꿈 친구 소환',d:'하단 버튼을 누르거나 숫자 키로 불러요. 꿈 에너지가 필요하고 쿨다운이 있어요.'},
     {k:cy=>{let x=iconX;x+=mouseIcon(x,cy);txt('또는',x+2,cy,12,C.sub,'left','','normal');x+=34;minimapIcon(x,cy)},h:'맵 둘러보기',d:'휠 또는 미니맵 클릭·드래그로 베리가 없는 곳도 볼 수 있어요.'},
     {k:cy=>{keycap(iconX,cy,'Space',92)},h:'베리 시점으로',d:'맵을 둘러본 뒤 스페이스 바를 누르면 바로 베리에게 돌아와요.'},
