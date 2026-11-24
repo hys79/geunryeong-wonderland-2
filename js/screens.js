@@ -65,7 +65,7 @@ function drawTitle(){
     const m=UI.mouse,inR=(y0,y1)=>m.x>=14&&m.x<=150&&m.y>=y0&&m.y<=y1&&!UI.settingsOpen&&!UI.confirm;
     const tip=(y,lines)=>{const w=Math.max(...lines.map(l=>{mg.font=fnt(13,'normal');return mg.measureText(l).width}))+28,h=lines.length*20+14;glass(16,y,w,h);lines.forEach((l,i)=>txt(l,30,y+17+i*20,13,C.cream,'left','','normal'))};
     if(inR(56,76))tip(100,['베리와 함께 켠 전구의 수예요!','라운드를 처음 클리어하면 전구가 하나 켜져요.']);
-    else if(inR(78,98))tip(100,['라운드를 클리어하며 모은 별이에요! (라운드당 최대 3개)','★ 라운드 클리어','★ 베리 체력이 70% 미만으로 내려가지 않고 클리어','★ 목표 시간 이내 클리어']);
+    else if(inR(78,98))tip(100,['라운드를 클리어하며 모은 별이에요! (라운드당 최대 3개)','★ 라운드 클리어','★ 베리 체력이 60% 미만으로 내려가지 않고 클리어','★ 목표 시간 이내 클리어']);
   }
 }
 
