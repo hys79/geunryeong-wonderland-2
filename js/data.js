@@ -128,7 +128,7 @@ const ENEMIES=[
    desc:'폭죽 다발을 들고 다니는 광대. 형형색색 폭죽이 터지면서 주변 모두를 날려 버린다.',callout:'폭죽 광대야! 화려하게 한꺼번에 터뜨린대!'},
   {id:'dancer',name:'몽환 무희',   kind:'elite',world:4,impl:true,hp:560,atk:10,range:72,spd:9,int:2.0,rtype:'원거리',kbResist:0.3,shot:'psy',shotSpeed:90,shotH:14,shotX:6,
    aegis:{every:10,range:64,pct:0.15,bossPct:0.05,one:true},
-   desc:'보라색 베일과 달 장식의 요정. 뒤에서 사이킥 구슬을 쏘고, 10초마다 가까운 적 하나에게 보호막을 씌워 준다.',callout:'저 보라색 적... 이것도 근령이가 좋아하던 포켓몬이랑 비슷하잖아!'},
+   desc:'하얀 드레스에 초록 단발머리, 가슴에 붉은 뿔이 난 요정. 뒤에서 사이킥 구슬을 쏘고, 10초마다 가까운 적 하나에게 보호막을 씌워 준다.',callout:'저 초록 머리 요정... 이것도 근령이가 좋아하던 포켓몬이랑 비슷하잖아!'},
   {id:'tire',  name:'고철 톱날병',kind:'world',world:5,impl:true,hp:40,atk:12,range:12,spd:20,int:1.0,rtype:'근접',
    frenzy:{step:0.08,max:0.5},
    desc:'팔에 둥근 톱날을 단 폐품 병정. 한 번 달라붙으면 톱날이 점점 빨라져, 오래 내버려 둘수록 공격 간격이 절반까지 줄어든다.',callout:'톱날이 점점 빨라지고 있어... 빨리 쓰러뜨려야 해!'},

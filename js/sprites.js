@@ -453,19 +453,31 @@ ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜털 파이터 (이어롭풍 
   R(g,'#e0584a',x-6,gb-20,12,2);R(g,'#c0382a',x+4,gb-20,3,4);                                                                    // 붉은 머리띠
   R(g,'#2b2420',x-4,gb-18,2,2);R(g,'#2b2420',x,gb-18,2,2);R(g,'#fbf8f3',x-4,gb-18,1,1);R(g,'#f0a8b0',x-2,gb-14,2,1);
 };
-ENEMY_SPRITE.dancer=function(g,x,gy,t,atk){   // 몽환 무희 (가디안풍 실루엣): 보라색 베일과 달 장식, 드레스 같은 몸
-  const hv=Math.round(Math.sin(t*2.4)),arm=atk?-3:0;
-  R(g,'rgba(20,38,44,.18)',x-8,gy-1,16,2);
-  R(g,'#6a3fa0',x-8,gy-12+hv,16,10);R(g,'#8a5ac8',x-7,gy-12+hv,14,1);R(g,'#4a2a7a',x-8,gy-3+hv,16,1);R(g,'#4a2a7a',x+5,gy-11+hv,3,8);   // 퍼지는 드레스
-  for(let i=0;i<4;i++)R(g,'#b890f0',x-7+i*4,gy-3+hv,2,2);                                                                       // 드레스 끝자락
-  R(g,'#f4ecff',x-4,gy-17+hv,8,6);R(g,'#ffffff',x-4,gy-17+hv,8,1);R(g,'#d8c8f0',x-4,gy-12+hv,8,1);                                // 몸통 (하얀 가슴)
-  R(g,'#f4ecff',x-5,gy-24+hv,10,7);R(g,'#ffffff',x-5,gy-24+hv,10,1);R(g,'#d8c8f0',x+3,gy-23+hv,2,5);                              // 머리
-  R(g,'#e84a8a',x-3,gy-21+hv,2,2);R(g,'#e84a8a',x+1,gy-21+hv,2,2);R(g,'#2b2420',x-3,gy-21+hv,1,1);R(g,'#2b2420',x+1,gy-21+hv,1,1);   // 눈
-  R(g,'#8a5ac8',x-6,gy-20+hv,12,3);R(g,'#a878e0',x-6,gy-20+hv,12,1);                                                              // 베일
-  R(g,'#f2c14e',x-4,gy-30+hv,6,2);R(g,'#f2c14e',x-4,gy-28+hv,2,3);R(g,'#f2c14e',x,gy-28+hv,2,3);R(g,'#ffe48a',x-3,gy-31+hv,2,1);   // 초승달 머리장식
-  R(g,'#6a3fa0',x-10,gy-17+hv+arm,3,6);R(g,'#8a5ac8',x-10,gy-17+hv+arm,1,6);R(g,'#6a3fa0',x+7,gy-17+hv,3,6);
-  if(atk){g.fillStyle='rgba(216,130,255,.5)';g.beginPath();g.arc(x-12,gy-16+hv,4,0,Math.PI*2);g.fill()}
+ENEMY_SPRITE.dancer=function(g,x,gy,t,atk){   // 몽환 무희 (가디안풍 실루엣): 하얀 드레스, 초록 단발머리, 가슴의 붉은 뿔, 붉은 눈, 가는 팔
+  const hv=Math.round(Math.sin(t*2.4)),gb=gy+hv,arm=atk?-3:0,sway=Math.floor(t*2.4)%2;
+  const W='#f6f4fb',WS='#c6cae2',WD='#a8aecb',GH='#3fb27a',GL='#6fd9a0',GD='#2a8a5a',RD='#e0404a';
+  R(g,'rgba(20,38,44,.18)',x-9,gy-1,18,2);
+  // 드레스: 아래로 갈수록 넓게 퍼지는 하얀 가운
+  R(g,W,x-9,gb-5,18,4);R(g,WS,x-9,gb-2,18,1);R(g,WD,x-9,gb-1,18,1);                                       // 치맛자락
+  R(g,W,x-7,gb-9,14,4);R(g,WS,x-7,gb-6,14,1);                                                             // 치마 중간
+  R(g,W,x-5,gb-13,10,4);R(g,WS,x+2,gb-12,3,6);                                                            // 허리
+  R(g,W,x-4,gb-17,8,5);R(g,WS,x+2,gb-16,2,4);                                                             // 가슴
+  R(g,RD,x-1,gb-16,2,3);R(g,'#ff7a80',x-1,gb-16,1,1);R(g,RD,x-1,gb-13,1,1);                              // 가슴의 붉은 뿔
+  for(let i=0;i<3;i++)R(g,W,x-8+i*6+sway,gb-1,3,1);                                                       // 치맛자락이 살랑
+  // 팔: 앞으로 내민 가늘고 긴 팔 (공격할 때 앞으로 쭉)
+  R(g,W,x-8,gb-16+arm,4,2);R(g,W,x-11,gb-15+arm,4,1);R(g,WS,x-8,gb-14+arm,4,1);R(g,GL,x-12,gb-16+arm,2,2);   // 앞팔 + 초록 손끝
+  R(g,W,x+4,gb-16,4,2);R(g,WS,x+4,gb-14,4,1);R(g,GL,x+7,gb-17,2,2);                                        // 뒷팔
+  // 머리: 초록 단발머리가 얼굴을 감싸고 한쪽으로 휘어짐
+  R(g,GD,x+2,gb-25,6,9);R(g,GH,x+3,gb-24,4,7);                                                            // 뒷머리
+  R(g,'#fdfbf8',x-3,gb-23,7,6);R(g,WS,x+2,gb-22,2,4);                                                    // 얼굴
+  R(g,GH,x-5,gb-27,11,5);R(g,GL,x-4,gb-27,9,1);R(g,GL,x-5,gb-25,2,1);                                    // 머리 윗부분
+  R(g,GH,x-6,gb-24,3,8);R(g,GD,x-6,gb-18,3,2);R(g,GH,x-8,gb-20,2,3);                                     // 앞머리 옆선 + 바깥으로 말린 끝
+  R(g,GH,x-2,gb-23,6,2);                                                                                  // 비스듬한 앞머리
+  R(g,RD,x-3,gb-20,2,2);R(g,'#ffd0d4',x-3,gb-20,1,1);R(g,RD,x+1,gb-20,2,2);                              // 붉은 눈
+  R(g,'#e88a9a',x-2,gb-17,2,1);                                                                           // 입
+  if(atk){g.fillStyle='rgba(255,120,200,.5)';g.beginPath();g.arc(x-14,gb-15,4,0,Math.PI*2);g.fill()}      // 사이킥 빛
 };
+
 ENEMY_SPRITE.tire=function(g,x,gy,t,atk){   // 고철 톱날병: 팔에 둥근 톱날을 단 폐품 병정 (연속 공격할수록 톱날이 빨라지고 눈이 밝아짐)
   const e=CUR_E,cb=e?Math.min(6,e.combo||0):0,f=Math.floor(t*8)%2,l=atk?-2:0,sp=t*(8+cb*4);
   R(g,'rgba(20,38,44,.25)',x-7,gy-1,14,2);
