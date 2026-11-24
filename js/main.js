@@ -44,7 +44,7 @@ addEventListener('keydown',e=>{
   }
   if(G.state==='play'){
     const m=e.code.match(/^Digit([1-7])$/);
-    if(m)summon(+m[1]-1);
+    if(m)orderUnit(+m[1]-1);
   }
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])K[KEYMAP[e.code]]=false});

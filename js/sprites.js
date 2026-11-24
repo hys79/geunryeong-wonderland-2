@@ -543,18 +543,7 @@ ENEMY_SPRITE.b6=function(g,x,gy,t,atk,k){   // 그림자 베리(최종보스): �
   g.drawImage(shc,Math.round(x)-56,gy-88);
 };
 ENEMY_SPRITE.s1=shadowOf('b1');ENEMY_SPRITE.s2=shadowOf('b2');ENEMY_SPRITE.s3=shadowOf('b3');ENEMY_SPRITE.s4=shadowOf('b4');ENEMY_SPRITE.s5=shadowOf('b5');
-/* ---------- 광역 딜 적 6종 (왼쪽을 보고 있음): 폭죽 요정(범용) · 고슴도치 포수(월드1) · 모래폭풍 마법사(월드2) · 눈덩이 투석기(월드3) · 폭죽 광대(월드4) · 고철 박격포(월드5) ---------- */
-ENEMY_SPRITE.spark=function(g,x,gy,t,atk){   // 폭죽 요정: 둥실 떠서 폭죽을 던지는 작은 요정
-  const b=Math.floor(t*3)%2,w=Math.floor(t*9)%2,l=atk?-2:0;
-  R(g,'rgba(20,38,44,.22)',x-5,gy-1,10,2);
-  R(g,'#bfe9ff',x+3,gy-15+b-w,4,5);R(g,'#eaf6ff',x+4,gy-15+b-w,2,2);
-  R(g,'#6a3fa8',x-4+l,gy-12+b,9,9);R(g,'#8a5fd0',x-3+l,gy-13+b,7,9);R(g,'#b894f0',x-2+l,gy-12+b,2,1);
-  R(g,'#fbf8f3',x-3+l,gy-9+b,2,2);R(g,'#fbf8f3',x+1+l,gy-9+b,2,2);R(g,'#1f1636',x-3+l,gy-9+b,1,2);R(g,'#1f1636',x+1+l,gy-9+b,1,2);
-  R(g,'#ff6ab8',x-1+l,gy-6+b,3,1);
-  R(g,'#ffd0f0',x-1+l,gy-15+b,3,2);R(g,'#ff6ab8',x+l,gy-17+b,1,2);
-  R(g,'#e8504a',x-10+l,gy-10+b,6,3);R(g,'#f7d85a',x-11+l,gy-10+b,1,3);R(g,'#fbf8f3',x-8+l,gy-10+b,1,3);
-  if(Math.floor(t*10)%2){R(g,'#fff1b8',x-12+l,gy-13+b,1,1);R(g,'#ff8ad8',x-13+l,gy-12+b,1,1);R(g,'#fff1b8',x-11+l,gy-14+b,1,1)}
-};
+/* ---------- 광역 딜 적 5종 (왼쪽을 보고 있음): 고슴도치 포수(월드1) · 모래폭풍 마법사(월드2) · 눈덩이 투석기(월드3) · 폭죽 광대(월드4) · 고철 박격포(월드5) ---------- */
 ENEMY_SPRITE.hedge=function(g,x,gy,t,atk){   // 고슴도치 포수: 등에 도토리 대포를 멘 고슴도치
   const f=Math.floor(t*6)%2,l=atk?-2:0;
   R(g,'rgba(20,38,44,.25)',x-8,gy-1,16,2);

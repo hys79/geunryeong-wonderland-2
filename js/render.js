@@ -384,10 +384,21 @@ function drawBattleHUD(){
   txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
   bar(108,439,170,16,B.energy/CFG.ENERGY_MAX,C.amber);
   txt(`${Math.floor(B.energy)}/${CFG.ENERGY_MAX}`,334,447,14,C.cream,'right','','normal');
+  {/* 소환 대기열: 꿈 에너지 오른쪽. 빈 칸이 아닌 아이콘을 누르면 취소, 맨 앞 칸이 다음 소환 차례 */
+    const qx=356,qw=64+CFG.QUEUE_MAX*36+4;
+    glass(qx,430,qw,34);txt('대기열',qx+10,447,13,C.cream,'left','','normal');
+    for(let k=0;k<CFG.QUEUE_MAX;k++){
+      const sx=qx+64+k*36,sy=432,ui=B.queue[k];
+      if(ui===undefined){mg.fillStyle='rgba(255,255,255,.08)';mg.fillRect(sx,sy,32,30);borderRect(sx,sy,32,30,1,'rgba(255,255,255,.18)');continue}
+      button(sx,sy,32,30,'',()=>cancelOrder(k),{style:'dark',border:k===0?C.amber:undefined,
+        draw:(bx,by)=>{drawUnitIcon(ui,bx+4,by+3,24,22);
+          if(k===0&&(B.cd[ui]>0||B.energy<UNITS[ui].cost)){mg.fillStyle='rgba(20,38,44,.45)';mg.fillRect(bx+1,by+1,30,28);txt(B.cd[ui]>0?String(Math.ceil(B.cd[ui])):'⚡',bx+16,by+15,13,C.cream,'center','')}}});
+    }
+  }
   const bw=112,gap=8,x0=(960-(bw*7+gap*6))/2,y0=476;   // 소환 버튼 7개
   UNITS.forEach((u,i)=>{
     const x=x0+i*(bw+gap),open=unitUnlocked(i),cd=B.cd[i],ok=open&&!cd&&B.energy>=u.cost&&!B.over;
-    button(x,y0,bw,86,'',()=>summon(i),{style:ok?'card':'soft',disabled:!open,
+    button(x,y0,bw,86,'',()=>orderUnit(i),{style:ok?'card':'soft',disabled:!open,
       draw:(bx,by,w,h)=>{
         txt(String(i+1),bx+10,by+13,11,C.sub,'left','','normal');
         if(!open){txt('???',bx+w/2,by+h/2,22,C.sub,'center','','normal');return}   // 잠긴 친구: 해금 조건은 비밀
