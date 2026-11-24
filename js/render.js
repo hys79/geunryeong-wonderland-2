@@ -390,7 +390,7 @@ function drawMinimap(x,y,w,h=10){
   UI.buttons.push({x,y:y-8,w,h:h+16,disabled:false,modal:false,onClick:()=>{lookAt(UI.mouse.x);G.mmDrag={x,w,L}}});
   if(UI.mouse.x>=x&&UI.mouse.x<=x+w&&UI.mouse.y>=y-8&&UI.mouse.y<=y+h+8&&!UI.settingsOpen)UI.hover=true;
   mg.fillStyle='rgba(0,0,0,.45)';mg.fillRect(x,y,w,h);
-  mg.fillStyle=C.mint;mg.fillRect(x,y,3,h);mg.fillStyle='#8fd0ee';mg.fillRect(x+w-3,y,3,h);
+  mg.fillStyle=B.warnOn&&Math.floor(G.time*6)%2?'#ff4a3a':C.mint;mg.fillRect(x,y,B.warnOn?5:3,h);   // 왼쪽 끝 = 근령이 (적이 가까우면 붉게 깜빡)mg.fillStyle='#8fd0ee';mg.fillRect(x+w-3,y,3,h);
   for(const e of B.enemies){if(ENEMY_BY_ID[e.id].kind==='boss'||ENEMY_BY_ID[e.id].kind==='elite')continue;mg.fillStyle='#b08ae8';mg.fillRect(px(e.x)-1,y+1,2,h-2)}
   for(const u of B.units){mg.fillStyle='#fbf8f3';mg.fillRect(px(u.x)-1,y+1,2,h-2)}
   for(const e of B.enemies){   // 미니 보스(금색)와 보스(붉은색)는 더 굵고 눈에 띄게, 맨 위에 표시
@@ -402,12 +402,13 @@ function drawMinimap(x,y,w,h=10){
 }
 function drawBattleHUD(){
   const B=G.B,W=WORLDS[B.info.w],pct=v=>Math.max(0,Math.ceil(clamp(v,0,1)*100))+'%';
-  glass(330,8,300,54);   // 가운데 UI (얇게): 라운드명 · 근령이/얼음 체력 · 미니맵
+  glass(330,8,300,50);   // 가운데 UI (얇게): 라운드명 · 얼음/보스 체력 · 미니맵 (근령이는 체력이 없고, 적이 닿으면 바로 패배)
   txt(B.info.w===0?W.name:`${W.name}  ${B.info.name}${B.info.boss?'  보스':''}`,480,19,12,C.cream,'center','','normal');
-  const gv=B.bed.hp/B.bed.max,iv=B.info.boss?(B.boss?B.boss.hp/B.boss.max:(B.bossDead?0:1)):B.ice.hp/B.ice.max;
-  const thin=(x,label,v,col)=>{txt(label,x,34,11,C.cream,'left','','normal');mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+34,30,72,8);mg.fillStyle=col;mg.fillRect(x+34,30,Math.round(72*clamp(v,0,1)),8);borderRect(x+34,30,72,8,1,C.deep);txt(pct(v),x+138,34,11,C.cream,'right','','normal')};
-  thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
-  drawMinimap(340,46,280,6);
+  const iv=B.info.boss?(B.boss?B.boss.hp/B.boss.max:(B.bossDead?0:1)):B.ice.hp/B.ice.max,bc=B.info.boss?'#e0715a':'#8fd0ee';
+  txt(B.info.boss?'보스':'얼음',346,33,11,C.cream,'left','','normal');
+  mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(380,29,196,8);mg.fillStyle=bc;mg.fillRect(380,29,Math.round(196*clamp(iv,0,1)),8);borderRect(380,29,196,8,1,C.deep);
+  txt(pct(iv),614,33,11,C.cream,'right','','normal');
+  drawMinimap(346,45,268,6);
   if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
@@ -504,8 +505,6 @@ function drawBerryHp(ox,oy){
   }
   // 전구 얼음: 전구 바로 위
   if(!B.info.boss)floatHp(Math.round((bulbFront()+16-cx)*ZOOM+ox),Math.round((BATTLE_GY-53)*ZOOM+oy)-9,B.ice.hp/B.ice.max,'#8fd0ee',72);
-  // 근령이(침대): 침대 바로 위
-  {const v2=clamp(B.bed.hp/B.bed.max,0,1);floatHp(Math.round((40-cx)*ZOOM+ox),Math.round((BATTLE_GY-44)*ZOOM+oy)-9,v2,v2>0.5?'#7fcfb0':v2>0.25?'#f2b84b':'#e8504a',72)}
   // 보스: 머리 위에 이름과 함께 (보스 적이 추가되면 자동 표시)
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];if(!D||(D.kind!=='boss'&&D.kind!=='elite'))continue;
@@ -540,6 +539,11 @@ function drawPlay(){
   drawBattleHUD();
   if(B.nm)drawNmHud(B);
   if(B.tut)drawTutorial();   // 튜토리얼 안내
+  if(B.warnOn&&!B.over){   // 적이 근령이에게 가까워짐: 화면 왼쪽이 붉게 깜빡이고 경고 문구
+    const al=0.16+0.14*Math.sin(G.time*8),gr=mg.createLinearGradient(0,0,330,0);gr.addColorStop(0,`rgba(255,40,30,${al.toFixed(2)})`);gr.addColorStop(1,'rgba(255,40,30,0)');
+    mg.fillStyle=gr;mg.fillRect(0,0,330,576);
+    if(Math.floor(G.time*3)%2===0)txt('근령이가 위험해요!',480,106,18,'#ff9a8a','center','#3b1010');
+  }
   if(B.banner&&B.banner.t>0&&!B.over){   // 중앙 배너 (악몽의 가호 / 보스 등장)
     mg.save();mg.globalAlpha=Math.min(1,B.banner.t*2);
     txt(B.banner.text,480,186,36,C.cream,'center','#3b2a66');txt(B.banner.sub,480,224,16,'#e8d8ff','center','#3b2a66');mg.restore();
@@ -550,6 +554,7 @@ function drawPlay(){
     if(B.overT>1.0){
       const win=B.over==='win';
       txt(win?'전구가 켜졌다!':'근령이를 깨우지 못했어...',480,230,40,win?C.amber:C.cream,'center',C.deep);
+      if(!win)txt(B.loseWhy==='bed'?'적이 근령이에게 닿았어요':'베리가 쓰러졌어요',480,262,16,C.cream,'center',C.deep,'normal');
       button(400,290,160,46,'결과 보기',openResult,{style:'primary',size:18});
     }
   }

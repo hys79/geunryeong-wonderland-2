@@ -578,7 +578,6 @@ function infoRowsBerry(up=null,withNext=false){   // up = 지금 고른 강화 �
   const ch=(id,cur,next)=>nx&&up===id?`${cur} → ${next}`:cur,hl=id=>nx&&up===id;
   return [
     ['최대 체력',ch('hp',stat.berryHp(),stat.berryHpAt(n)),hl('hp')],
-    ['근령이 체력',stat.bedHp()],
     ['근접 공격력',ch('weapon',stat.meleeDmg(),stat.meleeDmgAt(n)),hl('weapon')],
     ['원거리 사거리',stat.rangedRange()],
     ['원거리 공격력',ch('weapon',stat.rangedDmg(),stat.rangedDmgAt(n)),hl('weapon')],
@@ -685,5 +684,5 @@ function drawHelp(){
   const gy=py+ph-48;
   R(mg,C.deep,px+24,gy-14,pw-48,2);
   chip(px+30,gy+14,'목표',52,C.coral);
-  wrapText('전구를 덮은 얼음을 깨뜨려 불을 켜요! 근령이나 베리의 체력이 0이 되면 실패해요.',px+100,gy+10,pw-130,17,14,C.ink,'left');
+  wrapText('전구를 덮은 얼음을 깨뜨려 불을 켜요! 적이 근령이에게 닿거나 베리의 체력이 0이 되면 실패해요.',px+100,gy+10,pw-130,17,14,C.ink,'left');
 }

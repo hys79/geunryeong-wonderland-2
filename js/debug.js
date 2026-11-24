@@ -27,7 +27,7 @@ function drawDebug(){
   const B=G.B,play=G.state==='play'&&!!B&&!B.over;
   const on=v=>v?'ON':'OFF';
   pair('에너지 무한 '+on(DBG.infEnergy),()=>{DBG.infEnergy=!DBG.infEnergy},'에너지 가득',()=>{if(play)B.energy=CFG.ENERGY_MAX});
-  pair('베리 무적 '+on(DBG.godBerry),()=>{DBG.godBerry=!DBG.godBerry},'근령이 무적 '+on(DBG.godBed),()=>{DBG.godBed=!DBG.godBed});
+  pair('베리 무적 '+on(DBG.godBerry),()=>{DBG.godBerry=!DBG.godBerry},'근령이 보호 '+on(DBG.godBed),()=>{DBG.godBed=!DBG.godBed});
   pair('게임 속도 ×'+DBG.speed,()=>{DBG.speed=dbgCycle(DBG_SPEED,DBG.speed)},'적 전멸',()=>{if(play)for(const e of B.enemies)e.hp=0});
   pair('즉시 클리어',()=>{if(play)finishRound(true)},'즉시 실패',()=>{if(play)finishRound(false)});
   pair('얼음 -50%',()=>{if(play)B.ice.hp=Math.max(1,B.ice.hp*0.5)},'적 소환 ('+ENEMY_BY_ID[DBG_ENEMIES[dbgEnemyIdx]].name.slice(0,3)+')',()=>{if(play){spawnEnemy(DBG_ENEMIES[dbgEnemyIdx]);dbgEnemyIdx=(dbgEnemyIdx+1)%DBG_ENEMIES.length}});

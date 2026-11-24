@@ -28,7 +28,6 @@ const K={left:false,right:false};
 const stat={
   berryHpAt:lv=>CFG.BERRY_HP+CFG.UP.hp*(lv-1),
   berryHp:()=>stat.berryHpAt(G.up.hp),
-  bedHp:()=>CFG.BED_HP+60*(G.up.bed-1),
   energyRateAt:lv=>CFG.ENERGY_RATE+CFG.UP.energy*(lv-1),
   energyRate:()=>stat.energyRateAt(G.up.energy),
   unitScale:i=>1+CFG.UNIT_LV_STAT*(G.unitLv[i]-1),                       // 유닛 레벨당 체력·공격력 증가

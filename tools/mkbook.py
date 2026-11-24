@@ -69,7 +69,7 @@ val('ENEMY_HP_MUL', '적 체력 추가 배율 (보스 제외)', C['ENEMY_HP_MUL'
 val('ENEMY_SPEED', '적 이동 속도 배율', C['ENEMY_SPEED'], '맵 길이에 맞춰 줄여 침대까지 걸리는 시간 유지. 적 데이터의 이동 속도에 미리 곱함')
 val('CAM', '기본 시점에서 베리의 화면 위치', C['CAM_BERRY'], '0.5 = 중앙, 작을수록 왼쪽(앞이 더 보임)')
 sect('베리')
-val('BERRY_HP', '베리 기본 체력', C['BERRY_HP']); val('BED_HP', '근령이(침대) 체력', C['BED_HP'])
+val('BERRY_HP', '베리 기본 체력', C['BERRY_HP'])
 val('BERRY_MELEE', '기본 근접 공격력', C['BERRY_MELEE']); val('BERRY_RANGED', '기본 원거리 공격력', C['BERRY_RANGED'])
 val('BERRY_INT', '기본 공격 간격(초)', C['BERRY_INT']); val('BERRY_RANGE', '원거리 사거리(px)', C['BERRY_RANGE'], '업그레이드로 늘어나지 않는 고정값')
 val('BERRY_SPEED', '이동 속도', C['BERRY_SPEED']); val('ENERGY_RATE', '꿈 에너지 기본 생성량(초당)', C['ENERGY_RATE']); val('ENERGY_MAX', '꿈 에너지 최대', C['ENERGY_MAX'])

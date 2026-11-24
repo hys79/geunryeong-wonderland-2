@@ -1,7 +1,7 @@
 'use strict';
 /* 전투 (M1): 꿈 에너지 소환, 적 스폰, 유닛/적 교전, 투사체, 베리 자동 공격, 전구 얼음, 승패 */
 
-const BED_X=56;                                   // 근령이(침대) 앞쪽 끝 (적이 여기까지 오면 근령이를 때림)
+const BED_X=56;                                   // 근령이(침대) 앞쪽 끝 (적이 BED_LOSE_DIST 안으로 들어오면 즉시 패배)
 const bulbFront=()=>CFG.LANE_LEN-48;              // 전구 앞쪽 끝 (아군이 여기 닿으면 얼음을 때림)
 const SPAWN_X=()=>bulbFront()+4;                  // 적은 전구 탑 바로 앞에서 나타남 (탑 뒤에 아군이 닿지 않는 자리가 생기지 않도록)
 const iceHpFor=info=>Math.round((CFG.ICE.base+CFG.ICE.perWorld*info.w+CFG.ICE.perRound*info.r)*(info.boss?CFG.ICE.boss:1)*(info.w===0?CFG.ICE.tutorial:1));
@@ -15,7 +15,7 @@ function startRound(w,r){
   G.selWorld=w;G.selRound=r;G.focusW=w;   // 가장 최근에 플레이한 월드 (이어하기에서 열림)
   G.B={info,t:0,
     berry:{side:'a',x:90,hp:stat.berryHp(),max:stat.berryHp(),face:'r',moving:false,ph:0,cdT:0,atk:null,hurt:0,sk:null,skCd:0,skCdMax:1},
-    bed:{hp:stat.bedHp(),max:stat.bedHp(),hurt:0,pain:0},
+    bed:{hurt:0,pain:0},
     ice:{hp:ice,max:ice,idle:0,hurt:0},
     energy:5,queue:[],cd:UNITS.map(()=>0),cdMax:UNITS.map((u,i)=>stat.unitCd(i)),units:[],enemies:[],shots:[],parts:[],zones:[],
     spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW*CFG.CAM_BERRY,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
@@ -90,7 +90,12 @@ function dmg(ent,d,dir=0,o={}){
   if(o.stop)B.freeze=Math.max(B.freeze,o.stop);
   if(ent===B.berry){B.red=0.3;B.shake=Math.max(B.shake,2.2)}
 }
-function hurtBed(d){const B=G.B;B.bed.hp=Math.max(0,B.bed.hp-d);B.bed.hurt=0.16;B.bed.pain=0.9;hitSfx();B.red=Math.max(B.red,0.2);B.shake=Math.max(B.shake,1.8);hitFx(38,1,d,'#ff7a70',false,-16)}
+/* 적이 근령이에게 닿았다(접근했거나 공격·폭발이 닿음) → 즉시 패배 */
+function hurtBed(d){
+  const B=G.B;if(B.over||(DBG.enabled&&DBG.godBed))return;
+  B.bed.hurt=0.16;B.bed.pain=0.9;hitSfx(true);B.red=0.6;B.shake=Math.max(B.shake,3);hitFx(38,1,d||1,'#ff7a70',true,-16);
+  B.loseWhy='bed';finishRound(false);
+}
 const iceStage=r=>r<=0?5:Math.min(4,Math.floor((1-r)*5));   // 얼음 파손 단계 0~4 (5 = 완전히 깨짐)
 function iceShards(n,big){   // 얼음 조각이 튀어 나감
   const B=G.B;
@@ -262,7 +267,7 @@ function updateShots(dt){
         else dmg(a,s.dmg,-1,{kb:30});
         s.dead=true;break;
       }
-      if(!s.dead&&s.x<=BED_X){if(s.aoe)explode('e',s.x,s.aoe,s.dmg,{vfx:s.vfx||'bomb',kb:40});hurtBed(s.dmg);s.dead=true}
+      if(!s.dead&&s.x<=BED_X){if(s.aoe)explode('e',s.x,s.aoe,s.dmg,{vfx:s.vfx||'bomb',kb:40});s.dead=true;hurtBed(s.dmg)}
     }
     if(s.life<=0)s.dead=true;
   }
@@ -329,6 +334,7 @@ function updateSpawns(dt){
   else if(W.calm>0)W.calm-=dt;
   else{W.next-=dt;if(W.next<=0&&!B.finale){W.active=WAVE.dur;W.next=WAVE.every;B.banner={text:'적들이 몰려와요!',sub:'잠시 동안 적이 빠르게 몰려와요',t:2.4};B.shake=Math.max(B.shake,1.6);sfx.crack();B.spawnT=Math.min(B.spawnT,0.4)}}
   /* 시작 10초 뒤부터는 맵에 적이 최소 2마리 있도록: 1마리 이하면 타이머를 기다리지 않고 바로 다음 적을 내보냄 (튜토리얼 제외, 연속 스폰 방지로 0.7초 간격) */
+  {const near=B.enemies.some(e=>e.hp>0&&!e.dying&&e.x<=BED_X+CFG.BED_WARN_DIST);if(near&&!B.warnOn)sfx.no();B.warnOn=near}   // 근령이 위험 경고
   B.fillT=Math.max(0,(B.fillT||0)-dt);
   if(B.t>=10&&info.w!==0&&!B.finale&&!B.over&&B.fillT<=0&&B.enemies.filter(e=>e.hp>0&&!e.dying&&!e.gone).length<=1){
     B.fillT=0.7;const p=pickEnemy(info);if(p)spawnFromPool(p);
@@ -389,7 +395,7 @@ function doShockwave(x){
   if(B.berry.hp>0){B.berry.kbv=(B.berry.kbv||0)-SHOCK.kb;B.berry.hurt=0.12;B.berry.atk=null}   // 베리는 피해·기절 없이 넉백만
   B.parts.push({x,y:-2,vx:0,vy:0,g:0,life:0.9,max:0.9,wave:true,r:CFG.LANE_LEN*0.8,col:'#ffe9a8'});
   B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:26,col:'#ff9a4a',core:'#fff1b8'});
-  B.banner={text:'충격파!',sub:'아군이 밀려나고, 베리 외 아군은 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.shockBoom();
+  B.banner={text:'충격파!',sub:'아군이 밀려나고 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.shockBoom();
 }
 function updateShock(dt){
   const B=G.B,info=B.info;
@@ -521,6 +527,7 @@ function updateEnemies(dt){
   const B=G.B,ar=nmRule(),nmMul=(ar&&ar.mul)?ar.mul:1,nmRate=(ar&&ar.rate)?ar.rate:1;
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];
+    if(e.hp>0&&!e.dying&&e.x<=BED_X+CFG.BED_LOSE_DIST){hurtBed(e.atk);return}   // 적이 근령이에게 접근하면 즉시 패배
     e.ph+=dt;e.kbRec=Math.max(0,(e.kbRec||0)-dt);e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);e.protect=Math.max(0,(e.protect||0)-dt);
     updateFx(e,dt);
     if(e.shieldT>0){e.shieldT-=dt;if(e.shieldT<=0)e.shield=0}
@@ -536,7 +543,7 @@ function updateEnemies(dt){
     if(D.leap){e.leapCd-=dt;if(e.leapCd<=0){const t=nearest(allies(),e.x,D.leap.range);if(t&&Math.abs(t.x-e.x)>18){e.leapCd=D.leap.every;e.leapT=0.45;e.leapDur=0.45;e.leapV=-(e.x-t.x-8)/0.45}else e.leapCd=1}}
     if(e.dblT>0){   // 전갈의 두 번째 타격
       e.dblT-=dt;
-      if(e.dblT<=0){const t2=nearest(allies(),e.x,atkRange(e));e.atkT=0.2;if(t2)dmg(t2,atk,-1,{kb:40});else if(e.x<=BED_X+e.range)hurtBed(atk)}
+      if(e.dblT<=0){const t2=nearest(allies(),e.x,atkRange(e));e.atkT=0.2;if(t2)dmg(t2,atk,-1,{kb:40})}
     }
     if(e.slamT>0){e.slamT-=dt;if(e.slamT<=0){e.slamT=0;doSlam(e,D)}continue}   // 내려찍기 준비 중에는 제자리
     e.cdT-=dt*rateMul(e)*nmRate;
@@ -550,14 +557,14 @@ function updateEnemies(dt){
       e.sumCd-=dt;
       if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9;if(D.summon.nr)m.noReward=true}}
     }
-    const rg=atkRange(e),tgt=D.rush?(Math.abs(B.berry.x-e.x)<=rg?B.berry:null):nearest(allies(),e.x,rg),atBed=e.x<=BED_X+rg;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
-    if(tgt||atBed){
+    const rg=atkRange(e),tgt=D.rush?(Math.abs(B.berry.x-e.x)<=rg?B.berry:null):nearest(allies(),e.x,rg);   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
+    if(tgt){
       e.hit=true;
       if(e.cdT<=0){
         e.cdT=e.int*(D.frenzy?Math.max(1-D.frenzy.max,1-D.frenzy.step*(e.combo||0)):1);e.combo=(e.combo||0)+1;e.atkT=0.2;   // 고철 톱날병: 연속 공격할수록 간격이 줄어듦
         const A=e.first?(e.first=false,atk*(D.ambush?D.ambush.mul:1)):atk;
         if(e.range>20&&!(D.melee&&tgt&&Math.abs(tgt.x-e.x)<=D.melee.range))shoot('e',e.x-(D.shotX||(D.shot==='spit'?11:5)),-1,A,D.shot||'yawn',{speed:D.shotSpeed||(D.shot==='spit'?85:70),h:D.shotH||(D.shot==='spit'?13:7),life:D.shot==='beam'?0.55:(D.aoe?2.2:1.4),aoe:D.aoe?D.aoe.r:0,col:D.aoe&&D.aoe.col,vfx:D.aoe&&D.aoe.vfx});   // 구불뱀은 입에서 발사
-        else tgt?dmg(tgt,A,-1,{kb:40,big:e.first===false&&!!D.ambush}):hurtBed(A);
+        else dmg(tgt,A,-1,{kb:40,big:e.first===false&&!!D.ambush});
         if(D.double)e.dblT=0.25;
       }
     }else{
@@ -763,12 +770,12 @@ function updateBattle(dt){
     return}
   B.energy=Math.min(CFG.ENERGY_MAX,B.energy+stat.energyRate()*dt);
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
-  if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
+  if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
   runQueue();updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);sweepDead();
   B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생
   if(B.ice.hp<=0){B.ice.hp=0;finishRound(true)}
-  else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);
+  else if(B.berry.hp<=0){B.loseWhy='berry';finishRound(false)}
 }
 
 /* 보스를 처음 쓰러뜨렸을 때 열리는 이야기(월드 클리어 컷신·엔딩): 전구가 켜진 뒤 자동으로 재생 */
