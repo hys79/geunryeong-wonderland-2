@@ -292,7 +292,7 @@ function pickEnemy(info){
     if(open.length)pool=open;
   }
   if(!pool.length)return null;
-  if(info.boss){const BW=CFG.BOSS_ROUND_WEIGHT;pool=pool.map(p=>BW[p.id]?{...p,w:p.w*BW[p.id]}:p)}   // 보스전에서는 일부 적(용암 골렘)의 스폰 비중을 낮춤
+  if(info.boss){const BC=CFG.BOSS_ROUND_CAP,np=pool.filter(p=>!(BC[p.id]&&B.enemies.filter(e=>e.id===p.id&&e.hp>0).length>=BC[p.id]));if(np.length)pool=np}   // 보스전에서는 일부 적(용암 골렘)의 동시 최대 수를 제한
   const mul=[1.7-1.1*p0,0.75+0.5*p0,0.12+1.9*p0],wt=pool.map(p=>p.w*mul[enemyTier(p.id)]),tot=wt.reduce((a,c)=>a+c,0);
   let v=Math.random()*tot;for(let i=0;i<pool.length;i++){v-=wt[i];if(v<=0)return pool[i]}return pool[0];
 }
