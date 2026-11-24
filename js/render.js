@@ -161,8 +161,8 @@ function drawBulb(g,x,gy,ratio,lit,t=0,jx=0){
 }
 /* 보스가 변한 전구: 탑 없이 공중에 둥실 떠 있음 (까딱거리며 위아래로 흔들리고, 켜지면 따뜻하게 빛남) */
 function drawFloatBulb(g,x,gy,lit,t,rise=1){
-  const bob=Math.sin(t*2.2)*2,h=Math.round(34+10*rise+bob),cx=x,cy=gy-h,warm=lit>0?1:0.25+0.1*Math.sin(t*5);
-  const sd=Math.max(0.5,1-(h-34)/40);
+  const bob=Math.sin(t*2.2)*1.5,h=Math.round(20+2*rise+bob),cx=x,cy=gy-h,warm=lit>0?1:0.25+0.1*Math.sin(t*5);
+  const sd=Math.max(0.6,1-(h-20)/30);
   g.fillStyle=`rgba(20,38,44,${(0.22*sd).toFixed(2)})`;g.beginPath();g.ellipse(x,gy+3,10*sd,2.5*sd,0,0,Math.PI*2);g.fill();   // 바닥 그림자 (높이 따라 작아짐)
   const glow=Math.max(lit,warm*0.45);
   if(glow>0.03)for(let r=44;r>7;r-=6){g.fillStyle=`rgba(255,226,140,${(0.075*glow).toFixed(3)})`;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()}

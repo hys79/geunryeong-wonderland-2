@@ -84,7 +84,6 @@ function drawStory(){
         if(open){
           txt(e.ch,bx+10,by+THUMB_H+14,11,C.teal,'left','','normal');
           const z=fitSize(e.title,bw-20,14);txt(e.title,bx+10,by+THUMB_H+31,z,C.ink,'left','','normal');
-          txt('▶',bx+bw-12,by+THUMB_H+14,12,C.amber,'right','');
         }else txt('아직 만나지 못한 이야기',bx+bw/2,by+THUMB_H+26,12,C.sub,'center','','normal');
       }});
   });
