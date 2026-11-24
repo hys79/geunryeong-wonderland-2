@@ -415,8 +415,7 @@ function drawBattleHUD(){
     txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,120,12+BOX_H/2,12,tt<=par?C.cream:C.sub,'left','','normal')}
   {/* 지금 클리어하면 받을 별: 클리어(항상) · 베리 체력 80% 이상 · 목표 시간 이내. 조건이 깨지면 하나씩 꺼짐 */
     const tt=B.tClear!=null?B.tClear:B.t,par=parTime(B.info),okB=B.berry.hp>=B.berry.max*0.8,okT=Math.floor(tt)<=par,n=B.over==='lose'?0:1+(okB?1:0)+(okT?1:0);
-    glass(16,52,96,24);
-    for(let i=0;i<3;i++)txt('★',36+i*20,65,18,i<n?'#f2c14e':'#3b4a52','center',C.deep);
+    for(let i=0;i<3;i++)txt('★',32+i*26,66,24,i<n?'#f2c14e':'#3b4a52','center',C.deep);
     if(UI.mouse.x>=16&&UI.mouse.x<=112&&UI.mouse.y>=52&&UI.mouse.y<=76&&!UI.settingsOpen){
       glass(16,82,250,58);
       txt('★ 라운드 클리어',26,96,12,C.cream,'left','','normal');
