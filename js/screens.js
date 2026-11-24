@@ -224,11 +224,11 @@ function openShop(){G.shopFrom=(G.state==='levels'||G.state==='result')?G.state:
 /* 베리 강화 수치 미리보기: 현재 → 다음 레벨 */
 function upStats(id,lv){
   return ({
-    hp:()=>`${stat.berryHpAt(lv)} / 재생 ${stat.regenHpAt(lv).toFixed(1)}`,
+    hp:()=>`${stat.berryHpAt(lv)} / 재생 ${stat.regenHpAt(lv).toFixed(1)}/s`,
     weapon:()=>`${stat.meleeDmgAt(lv)} / ${stat.rangedDmgAt(lv)} / ${lv-1}`,
     skill:()=>`${stat.skillCdAt(lv).toFixed(1)}초 / ${stat.skillDmgAt(lv)}`,
     aspd:()=>`${stat.atkIntAt(lv).toFixed(2)}초`,
-    energy:()=>`${stat.energyRateAt(lv).toFixed(2)}/초`,
+    energy:()=>`${stat.energyRateAt(lv).toFixed(2)}/s`,
   })[id]();
 }
 function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upStats(id,lv)}  →  ${upStats(id,lv+1)}`}
@@ -578,14 +578,14 @@ function infoRowsBerry(up=null,withNext=false){   // up = 지금 고른 강화 �
   const ch=(id,cur,next)=>nx&&up===id?`${cur} → ${next}`:cur,hl=id=>nx&&up===id;
   return [
     ['최대 체력',ch('hp',stat.berryHp(),stat.berryHpAt(n)),hl('hp')],
-    ['체력 재생',ch('hp',`초당 ${stat.regenHpAt(G.up.hp).toFixed(1)}`,`초당 ${stat.regenHpAt(n).toFixed(1)}`),hl('hp')],
+    ['체력 재생',ch('hp',`${stat.regenHpAt(G.up.hp).toFixed(1)}/s`,`${stat.regenHpAt(n).toFixed(1)}/s`),hl('hp')],
     ['근접 공격력',ch('weapon',stat.meleeDmg(),stat.meleeDmgAt(n)),hl('weapon')],
     ['원거리 사거리',stat.rangedRange()],
     ['원거리 공격력',ch('weapon',stat.rangedDmg(),stat.rangedDmgAt(n)),hl('weapon')],
     ['원거리 관통',ch('weapon',`${stat.pierce()}마리`,`${n-1}마리`),hl('weapon')],
     ['공격 간격',ch('aspd',`${stat.atkInt().toFixed(2)}초`,`${stat.atkIntAt(n).toFixed(2)}초`),hl('aspd')],
     ['이동 속도',CFG.BERRY_SPEED],
-    ['꿈 에너지',ch('energy',`초당 ${stat.energyRate().toFixed(2)}`,`초당 ${stat.energyRateAt(n).toFixed(2)}`),hl('energy')],
+    ['꿈 에너지',ch('energy',`${stat.energyRate().toFixed(2)}/s`,`${stat.energyRateAt(n).toFixed(2)}/s`),hl('energy')],
     ['스킬 피해',ch('skill',stat.skillDmg(),stat.skillDmgAt(n)),hl('skill')],
     ['스킬 쿨다운',ch('skill',`${stat.skillCd().toFixed(1)}초`,`${stat.skillCdAt(n).toFixed(1)}초`),hl('skill')],
   ];
