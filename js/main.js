@@ -35,6 +35,7 @@ addEventListener('keydown',e=>{
     else if(e.code==='ArrowUp'||e.code==='KeyW')codexMoveRow(-1);
     else if(e.code==='ArrowDown'||e.code==='KeyS')codexMoveRow(1);
   }
+  if(G.state==='cutscene'&&(e.code==='Space'||e.code==='Enter'||e.code==='ArrowRight')){e.preventDefault();cutAdvance();return}
   if(G.state==='play'&&e.code==='Space'){e.preventDefault();if(G.B)G.B.camFree=false}   // 스페이스: 베리 시점으로 즉시 복귀
   if(G.state==='shop'){
     if(e.code==='ArrowLeft'||e.code==='KeyA')shopMove(-1);
@@ -72,6 +73,7 @@ cv.addEventListener('pointerdown',e=>{
     if((UI.settingsOpen||UI.confirm)&&!b.modal)continue;
     if(!b.disabled&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){sfx.click();b.onClick();return}
   }
+  if(G.state==='cutscene'&&!UI.settingsOpen&&!UI.confirm)cutAdvance();   // 버튼이 아닌 곳을 누르면 대사 넘기기
 });
 function pointerEnd(e){
   if(UI.drag){if(UI.drag.id==='sfx')sfx.coin();UI.drag=null;save()}
@@ -110,6 +112,7 @@ function frame(now){
     case 'codex':drawCodex();break;
     case 'help':drawHelp();break;
     case 'result':drawResult();break;
+    case 'cutscene':drawCutscene();break;
     case 'play':if(!UI.settingsOpen)updateBattle(dt*(DBG.enabled?DBG.speed:1));drawPlay();break;
   }
   drawSettingsButton();drawSettingsPanel();drawConfirm();

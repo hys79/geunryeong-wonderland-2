@@ -707,6 +707,7 @@ function updateBattle(dt){
 /* 결과 화면으로: 별 계산 + 보상 */
 function openResult(){
   const B=G.B,win=B.over==='win',info=B.info;
+  const newScenes=[];
   let stars=0,starFlags=[false,false,false];const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
   if(win){
     const tcs=B.tClear==null?B.t:B.tClear;
@@ -717,10 +718,14 @@ function openResult(){
     const old=G.prog[info.w][info.r];
     G.prog[info.w][info.r]=Math.max(old,stars);
     if(old===0)rewards.push({label:'첫 클리어 보너스',val:CFG.FIRST_CLEAR});
+    if(old===0&&info.w>=1&&info.w<=6){   // 처음 클리어한 라운드가 열어 주는 이야기: 월드 1라운드 = 새 꿈 친구가 찾아옴, 월드 보스 = 클리어 컷신 (6-6은 엔딩)
+      if(info.r===0)newScenes.push('u'+info.w);
+      if(info.r===WORLDS[info.w].rounds-1)newScenes.push(...(info.w<=5?['c'+info.w]:['ending','nightmare']));
+    }
   }
   const coins=rewards.reduce((a,r)=>a+r.val,0);
   G.coins+=coins;save();
-  G.result={win,stars,starFlags,coins,rewards,info,kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
+  G.result={win,stars,starFlags,coins,rewards,info,scenes:newScenes.filter(id=>!G.sc[id]),kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
 }
 function nextRound(){   // 결과 → 다음 라운드(있으면) 또는 레벨 선택
   const {w,r}=G.result.info,W=WORLDS[w];

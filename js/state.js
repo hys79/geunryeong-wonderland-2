@@ -18,6 +18,7 @@ const G={
   up:{hp:1,weapon:1,aspd:1,energy:1,skill:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 상점에는 없음)
   unitLv:UNITS.map(()=>1),                   // 유닛 레벨 (1~6)
   selWorld:0, selRound:0,                    // 레벨 선택 화면 / 현재 라운드
+  sc:{},                                     // 이미 본 컷신 id
   shopTab:0, seen:{}, codexTab:0, codexSel:[0,0], shopSel:[0,0], shopFrom:'title', shopMsg:'',
   B:null, result:null,                       // 전투 상태 / 결과
 };
@@ -54,7 +55,7 @@ const stat={
 
 /* ---------- 저장 ---------- */
 const SAVE_KEY='geunryeong2_save', SAVE_VER=2;   // v2: 베리·친구 레벨 1~7 (v1 베리 레벨은 0~6)
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,coins:G.coins,prog:G.prog,up:G.up,unitLv:G.unitLv,seen:G.seen,aud:AUD}))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,coins:G.coins,prog:G.prog,up:G.up,unitLv:G.unitLv,seen:G.seen,sc:G.sc,aud:AUD}))}catch(e){}}
 function load(){try{
   const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return;
   if(s.aud){for(const k of ['music','sfx'])if(typeof s.aud[k]==='number')AUD[k]=s.aud[k];
@@ -66,10 +67,11 @@ function load(){try{
   const su=Object.assign({},s.up);if(su.weapon==null)su.weapon=Math.max(su.melee|0,su.ranged|0);   // 예전 저장(근접/원거리 무기 따로): 둘 중 높은 레벨로 통합
   for(const k in G.up)G.up[k]=clamp((((su[k])|0)+mig)||1,1,CFG.UP_MAX);
   if(s.seen&&typeof s.seen==='object')G.seen=s.seen;
+  if(s.sc&&typeof s.sc==='object')G.sc=s.sc;
   if(Array.isArray(s.unitLv))UNITS.forEach((u,i)=>{G.unitLv[i]=clamp(s.unitLv[i]|0||1,1,CFG.UP_MAX)});
 }catch(e){}}
 function wipeAll(){
   G.coins=0;G.prog=newProg();for(const k in G.up)G.up[k]=1;G.unitLv=UNITS.map(()=>1);
-  G.seen={};G.selWorld=0;G.selRound=0;G.state='title';save();
+  G.seen={};G.sc={};G.selWorld=0;G.selRound=0;G.state='title';save();
 }
 load();

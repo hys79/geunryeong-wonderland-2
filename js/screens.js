@@ -52,7 +52,7 @@ function drawTitle(){
   else bubble(Math.floor(t/6.4)%2?'zzZ...':'5분만 더...',372,246);
 
   const prog=totalCleared()>0;
-  button(370,478,220,46,prog?'이어하기':'시작하기',()=>{G.state='levels';if(!worldUnlocked(G.selWorld))G.selWorld=0},{style:'primary',size:19});
+  button(370,478,220,46,prog?'이어하기':'시작하기',startGame,{style:'primary',size:19});
   button(320,532,100,36,'업그레이드',openShop,{style:'secondary',size:14});
   button(430,532,100,36,'도감',()=>{G.state='codex';codexFront()},{style:'secondary',size:15});
   button(540,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
@@ -60,6 +60,26 @@ function drawTitle(){
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
 }
 
+/* 시작하기 / 이어하기: 처음 시작하면 프롤로그 컷신부터 */
+function startGame(){
+  const go=()=>{G.state='levels';if(!worldUnlocked(G.selWorld))G.selWorld=0};
+  playScenes(missedScenes(),go);
+}
+/* 아직 안 본 이야기: 처음이면 프롤로그, 이미 깬 라운드가 열어 주는 장면(컷신 추가 전에 진행한 저장 데이터 포함)을 순서대로 */
+function missedScenes(){
+  const L=[];
+  if(!G.sc.intro)L.push('intro');
+  for(let w=1;w<=6;w++){
+    if(G.prog[w][0]>0)L.push('u'+w);
+    if(G.prog[w][WORLDS[w].rounds-1]>0)L.push(...(w<=5?['c'+w]:['ending','nightmare']));
+  }
+  return L.filter(id=>!G.sc[id]);
+}
+/* 결과 화면의 버튼: 이번에 처음 연 이야기(꿈 친구 합류·월드 클리어·엔딩)가 있으면 컷신을 먼저 보여 준 뒤 원래 동작 */
+function withScenes(fn){
+  const r=G.result,L=r&&r.scenes;
+  if(L&&L.length){r.scenes=[];playScenes(L,fn)}else fn();
+}
 /* ---------- 레벨 선택 ---------- */
 const worldTitle=(w,open)=>w===0?WORLDS[0].name:(w===7?(open?WORLDS[7].name:'???'):(open?`월드 ${w}  ${WORLDS[w].name}`:`월드 ${w}  ???`));   // 악몽 챌린지는 열리기 전까지 이름 비공개
 function drawLevels(){
@@ -266,14 +286,15 @@ function drawResult(){
   txt('합계',px+16,ty+2,16,C.cream,'left','');coinIcon(px+pw-82,ty+2,8);txt(`+ ${r.coins}`,px+pw-16,ty+2,19,C.amber,'right','');
   const hasNext=win&&(r.info.r<W.rounds-1||r.info.w<WORLDS.length-1);
   const by=py+ph+18,x0=213;
-  if(hasNext)button(x0,by,170,44,'다음',nextRound,{style:'primary',size:18});
-  else button(x0,by,170,44,'다시 도전',()=>startRound(r.info.w,r.info.r),{style:'primary',size:18});
-  button(x0+182,by,170,44,'업그레이드',openShop,{style:'soft',size:17});
-  button(x0+364,by,170,44,'레벨 선택',()=>{G.state='levels'},{style:'soft',size:17});
+  if(r.scenes&&r.scenes.length)txt('새로운 이야기가 열렸어요! 아래 버튼을 누르면 이어서 볼 수 있어요',480,by+108,15,C.amber,'center',C.deep,'normal');
+  if(hasNext)button(x0,by,170,44,'다음',()=>withScenes(nextRound),{style:'primary',size:18});
+  else button(x0,by,170,44,'다시 도전',()=>withScenes(()=>startRound(r.info.w,r.info.r)),{style:'primary',size:18});
+  button(x0+182,by,170,44,'업그레이드',()=>withScenes(openShop),{style:'soft',size:17});
+  button(x0+364,by,170,44,'레벨 선택',()=>withScenes(()=>{G.state='levels'}),{style:'soft',size:17});
   if(hasNext){
-    button(x0+91,by+52,170,36,'다시 도전',()=>startRound(r.info.w,r.info.r),{style:'secondary',size:15});
-    button(x0+273,by+52,170,36,'메인 메뉴',()=>{G.state='title'},{style:'secondary',size:15});
-  }else button(x0+182,by+52,170,36,'메인 메뉴',()=>{G.state='title'},{style:'secondary',size:15});
+    button(x0+91,by+52,170,36,'다시 도전',()=>withScenes(()=>startRound(r.info.w,r.info.r)),{style:'secondary',size:15});
+    button(x0+273,by+52,170,36,'메인 메뉴',()=>withScenes(()=>{G.state='title'}),{style:'secondary',size:15});
+  }else button(x0+182,by+52,170,36,'메인 메뉴',()=>withScenes(()=>{G.state='title'}),{style:'secondary',size:15});
 }
 
 /* ---------- 도감 (꿈 친구들 / 적) ---------- */
