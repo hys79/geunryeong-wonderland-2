@@ -233,8 +233,8 @@ function drawCutscene(){
     const t=C.title.t,a=Math.min(1,t*2.2,(2.6-t)*2.2);
     mg.fillStyle=`rgba(8,16,22,${(0.78*Math.max(0,a)).toFixed(2)})`;mg.fillRect(0,0,960,576);
     mg.save();mg.globalAlpha=Math.max(0,a);
-    txt(C.title.main,480,262,42,'#ffffff','center','#050b0f');R(mg,C.amber,438,292,84,4);
-    if(C.title.sub)txt(C.title.sub,480,328,19,'#f1f7f5','center','#050b0f','normal');
+    txt(C.title.main,480,262,42,'#ffffff','center','#1f5560');R(mg,C.amber,438,292,84,4);
+    if(C.title.sub)txt(C.title.sub,480,328,19,'#f1f7f5','center','#1f5560','normal');
     mg.restore();
   }
   if(C.say)drawCutDialogue(C.say);
