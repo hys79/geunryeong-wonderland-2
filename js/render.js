@@ -397,6 +397,8 @@ function drawBattleHUD(){
         draw:(bx,by)=>{drawUnitIcon(ui,bx+4,by+3,24,22);
           if(k===0&&(B.cd[ui]>0||B.energy<UNITS[ui].cost)){mg.fillStyle='rgba(20,38,44,.45)';mg.fillRect(bx+1,by+1,30,28);txt(B.cd[ui]>0?String(Math.ceil(B.cd[ui])):'⚡',bx+16,by+15,13,C.cream,'center','')}}});
     }
+    const has=B.queue.length>0;   // 대기열 전체 비우기 (X)
+    button(qx+qw+6,430,34,34,'X',()=>{if(B.queue.length){B.queue.length=0;sfx.click()}},{style:'dark',size:16,disabled:!has,...(has?{}:{color:'rgba(20,38,44,.5)',text:'#6b7d80'})});
   }
   const bw=112,gap=8,x0=(960-(bw*7+gap*6))/2,y0=476;   // 소환 버튼 7개
   UNITS.forEach((u,i)=>{
