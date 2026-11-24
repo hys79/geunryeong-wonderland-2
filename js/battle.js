@@ -783,7 +783,7 @@ function openResult(){
   let stars=0,starFlags=[false,false,false];const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
   if(win){
     const tcs=B.tClear==null?B.t:B.tClear;
-    starFlags=[true,B.bed.hp>=B.bed.max-0.001,Math.floor(tcs)<=parTime(info)];   // ★1 클리어 · ★2 근령이 체력 100% 보존 · ★3 목표 시간 이내 클리어
+    starFlags=[true,B.berry.hp>=B.berry.max*0.8,Math.floor(tcs)<=parTime(info)];   // ★1 클리어 · ★2 베리 체력 80% 이상으로 클리어 · ★3 목표 시간 이내 클리어
     stars=starFlags.filter(Boolean).length;
     const tc=Math.floor(B.tClear==null?B.t:B.tClear),tr=timeReward(info,tc),mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
     rewards.push({label:tr.val>0?`클리어 보상 (${mmss(tc)})`:`클리어 보상 (${mmss(tc)} · 시간 초과)`,val:tr.val,always:true});   // 빨리 클리어할수록 많이, 한계 시간 이후엔 0

@@ -413,7 +413,17 @@ function drawBattleHUD(){
   {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');
     txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,120,12+BOX_H/2,12,tt<=par?C.cream:C.sub,'left','','normal')}
-  // (오른쪽 위 처치 보상 표시는 없앰: 보상은 결과 화면에서 확인)
+  {/* 지금 클리어하면 받을 별: 클리어(항상) · 베리 체력 80% 이상 · 목표 시간 이내. 조건이 깨지면 하나씩 꺼짐 */
+    const tt=B.tClear!=null?B.tClear:B.t,par=parTime(B.info),okB=B.berry.hp>=B.berry.max*0.8,okT=Math.floor(tt)<=par,n=B.over==='lose'?0:1+(okB?1:0)+(okT?1:0);
+    glass(16,52,96,24);
+    for(let i=0;i<3;i++)txt('★',36+i*20,65,18,i<n?'#f2c14e':'#3b4a52','center',C.deep);
+    if(UI.mouse.x>=16&&UI.mouse.x<=112&&UI.mouse.y>=52&&UI.mouse.y<=76&&!UI.settingsOpen){
+      glass(16,82,250,58);
+      txt('★ 라운드 클리어',26,96,12,C.cream,'left','','normal');
+      txt(`★ 베리 체력 80% 이상으로 클리어${okB?'':'  (지금은 부족)'}`,26,112,12,okB?C.cream:C.sub,'left','','normal');
+      txt(`★ 목표 시간 이내 클리어${okT?'':'  (시간 초과)'}`,26,128,12,okT?C.cream:C.sub,'left','','normal');
+    }
+  }
   glass(16,430,330,34);  // 꿈 에너지
   txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
   bar(108,439,170,16,B.energy/CFG.ENERGY_MAX,C.amber);
