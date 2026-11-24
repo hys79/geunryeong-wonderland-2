@@ -95,6 +95,8 @@ sect('보상')
 RW = C['REWARD']
 val('RW_base', '처치 보상 상수', RW['base'], '보상 = round(상수 × 스테이지 번호 × 종류 배율), 최소 1')
 val('RW_normal', '일반·월드 특수 배율', RW['normal']); val('RW_elite', '미니 보스 배율', RW['elite']); val('RW_boss', '보스 배율', RW['boss'])
+KD = C['KILL_DECAY']
+val('KD_from', '처치 보상 감소 시작 (목표 시간 ×)', KD['from']); val('KD_to', '처치 보상이 최저가 되는 시점 (목표 시간 ×)', KD['to']); val('KD_min', '처치 보상 최저 배율', KD['min'], '시작~최저 시점 사이는 직선 감소')
 val('FIRST', '첫 클리어 보너스', C['FIRST_CLEAR']); val('PAR_LIMIT', '시간 보상 0이 되는 배수 (목표 시간 ×)', C['PAR_LIMIT'])
 sect('전구 얼음 체력')
 I = C['ICE']

@@ -410,6 +410,7 @@ function drawBattleHUD(){
     glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');
     txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,120,12+BOX_H/2,12,B.t<=par?C.cream:C.sub,'left','','normal')}
   glass(796,12,100,BOX_H);coinIcon(814,12+BOX_H/2,7);txt(String(B.earned),832,12+BOX_H/2+1,16,C.cream,'left','');   // 이번 라운드 처치 보상
+  {const km=killRewardMul();if(km<0.995)txt(`처치 보상 ×${km.toFixed(1)}`,896,12+BOX_H+9,11,km<0.5?'#ff9a8a':C.amber,'right','','normal')}   // 오래 끌면 처치 보상이 줄어드는 중
   glass(16,430,330,34);  // 꿈 에너지
   txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
   bar(108,439,170,16,B.energy/CFG.ENERGY_MAX,C.amber);

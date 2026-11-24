@@ -37,6 +37,7 @@ const CFG = {
   SPAWN: { base: 4.3, perRound: 0.36, perWorld: 0.29, tutorial: 4.9, boss: 1.6, min: 1.45, protect: 1.0, waveMin: 0.75, rampT: 700, rampMin: 0.85 },   // 일반 스폰 간격(초)
   WAVE: { first: 30, every: 38, dur: 7, calm: 6, rush: 0.3, breath: 1.6 },   // 웨이브 (몰려옴 중 간격 배율 rush, 직후 숨 돌리기 배율 breath)
   CLEAR_MAX: [20, 45, 70, 95, 120, 145, 170, 170],                                // 월드별 시간 보상(클리어 보상) 최대치
+  KILL_DECAY: { from: 1.5, to: 2.5, min: 0.1 },   // 처치 보상 감소: 목표 시간 × from 까지는 그대로, × to 에서 min 배까지 직선으로 줄어듦 (오래 끄는 라운드에서 처치 보상이 쌓이는 것 방지)
   FIRST_CLEAR: 40,                                                            // 첫 클리어 보너스
   PAR_LIMIT: 3,                                                               // 목표 시간 × 이 값을 넘기면 시간 보상 0
   PAR: [   // 라운드별 목표 시간(초) [월드][라운드]. 일반 라운드는 얼음 체력 60% 감소를 반영해 이전 값 ×0.8 (5초 단위 반올림), 보스 라운드는 0.045 × 보스 체력 + 20 (5초 단위 반올림)
