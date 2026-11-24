@@ -33,7 +33,7 @@ const CFG = {
   CAM_BERRY: 0.4,    // 기본 시점에서 베리가 화면 왼쪽에서 차지하는 위치 (0.5 = 중앙, 작을수록 왼쪽 → 앞쪽이 더 잘 보임)
   ALLY_KB: 60,   // 아군(유닛·베리)이 피해를 받을 때 최소 넉백 세기 (약한 넉백)
   SHOCK: { pct: 0.2, stun: 5, kb: 520, windup: 1.0 },   // 충격파(얼음·보스 체력 25%에서 1회): 베리 제외 아군 최대 체력 비례 피해(pct) + 기절(초), 베리 포함 아군 전체 강한 넉백(kb), 발동 전 예고 시간(초)
-  ICE: { base: 1429, perWorld: 238, perRound: 238, boss: 1.6, tutorial: 0.7 }, // 전구 얼음 체력 = (base + perWorld×월드 + perRound×라운드) × 보스 배율 × 튜토리얼 배율
+  ICE: { base: 1000, perWorld: 167, perRound: 167, boss: 1.6, tutorial: 0.7 }, // 전구 얼음 체력 = (base + perWorld×월드 + perRound×라운드) × 보스 배율 × 튜토리얼 배율
   SPAWN: { base: 4.3, perRound: 0.36, perWorld: 0.29, tutorial: 4.9, boss: 1.6, min: 1.45, protect: 1.0, waveMin: 0.75, rampT: 700, rampMin: 0.85 },   // 일반 스폰 간격(초)
   WAVE: { first: 30, every: 38, dur: 7, calm: 6, rush: 0.3, breath: 1.6 },   // 웨이브 (몰려옴 중 간격 배율 rush, 직후 숨 돌리기 배율 breath)
   CLEAR_MAX: [20, 45, 70, 95, 120, 145, 170, 170],                                // 월드별 시간 보상(클리어 보상) 최대치
