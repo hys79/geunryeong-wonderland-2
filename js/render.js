@@ -406,9 +406,9 @@ function drawBattleHUD(){
   drawMinimap(340,46,280,6);
   if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
-  {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
+  {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');
-    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,120,12+BOX_H/2,12,B.t<=par?C.cream:C.sub,'left','','normal')}
+    txt(`목표: ${String(Math.floor(par/60)).padStart(2,'0')}:${String(par%60).padStart(2,'0')}`,120,12+BOX_H/2,12,tt<=par?C.cream:C.sub,'left','','normal')}
   glass(796,12,100,BOX_H);coinIcon(814,12+BOX_H/2,7);txt(String(B.earned),832,12+BOX_H/2+1,16,C.cream,'left','');   // 이번 라운드 처치 보상
   {const km=killRewardMul();if(km<0.995)txt(`처치 보상 ×${km.toFixed(1)}`,896,12+BOX_H+9,11,km<0.5?'#ff9a8a':C.amber,'right','','normal')}   // 오래 끌면 처치 보상이 줄어드는 중
   glass(16,430,330,34);  // 꿈 에너지
