@@ -61,8 +61,9 @@ function drawTitle(){
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
 }
 
-/* ---------- 스토리 (본 장면 다시 보기): 장면마다 카드 하나, 10개씩 페이지 ---------- */
-const STORY_PER_PAGE=10;
+/* ---------- 스토리 (본 장면 다시 보기): 썸네일이 있는 카드 격자, 15개씩 페이지 ---------- */
+const STORY_PER_PAGE=15;
+function fitSize(s,maxW,size,min=11){for(let z=size;z>min;z--){mg.font=fnt(z,'normal');if(mg.measureText(s).width<=maxW)return z}return min}
 function drawStory(){
   menuBg(G.time);
   txt('스토리',480,42,36,C.cream,'center',C.deep);R(mg,C.amber,462,66,36,4);
@@ -71,21 +72,27 @@ function drawStory(){
   const n=STORY_ENTRIES.length,pages=Math.ceil(n/STORY_PER_PAGE),page=G.storyPage=clamp(G.storyPage|0,0,pages-1);
   const seen=STORY_ENTRIES.filter(e=>G.sc[e.id]).length;
   txt(`본 이야기 ${seen} / ${n}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
-  const cw=430,ch=70,gx=20,x0=(960-cw*2-gx)/2,y0=122;
+  const cols=5,cw=170,ch=124,gx=16,gy=8,x0=(960-cols*cw-(cols-1)*gx)/2,y0=118;
   STORY_ENTRIES.slice(page*STORY_PER_PAGE,(page+1)*STORY_PER_PAGE).forEach((e,i)=>{
-    const open=!!G.sc[e.id],x=x0+(i%2)*(cw+gx),y=y0+Math.floor(i/2)*(ch+10);
+    const open=!!G.sc[e.id],x=x0+(i%cols)*(cw+gx),y=y0+Math.floor(i/cols)*(ch+gy);
     button(x,y,cw,ch,'',()=>{if(open)replayScene(e.id)},{style:open?'card':'soft',disabled:!open,
-      draw:(bx,by,bw,bh)=>{
-        txt(open?e.ch:'???',bx+20,by+20,13,open?C.teal:C.sub,'left','','normal');
-        txt(open?e.title:'아직 만나지 못한 이야기예요',bx+20,by+46,19,open?C.ink:C.sub,'left','',open?'bold':'normal');
-        if(open)txt('▶',bx+bw-24,by+bh/2,18,C.amber,'right','');
+      draw:(bx,by,bw,bh,hov)=>{
+        const tx=bx+1,ty=by+1;   // 썸네일 (카드 안쪽 위)
+        if(open){mg.imageSmoothingEnabled=false;mg.drawImage(storyThumb(e.id),tx,ty,THUMB_W,THUMB_H);if(hov){mg.fillStyle='rgba(255,255,255,.18)';mg.fillRect(tx,ty,THUMB_W,THUMB_H)}}
+        else{mg.fillStyle='#8a8f98';mg.fillRect(tx,ty,THUMB_W,THUMB_H);mg.fillStyle='rgba(0,0,0,.18)';mg.fillRect(tx,ty,THUMB_W,THUMB_H);txt('?',bx+bw/2,ty+THUMB_H/2+2,40,'rgba(255,255,255,.55)','center','','normal')}
+        R(mg,C.deep,tx,ty+THUMB_H,THUMB_W,2);
+        if(open){
+          txt(e.ch,bx+10,by+THUMB_H+14,11,C.teal,'left','','normal');
+          const z=fitSize(e.title,bw-20,14);txt(e.title,bx+10,by+THUMB_H+31,z,C.ink,'left','','normal');
+          txt('▶',bx+bw-12,by+THUMB_H+14,12,C.amber,'right','');
+        }else txt('아직 만나지 못한 이야기',bx+bw/2,by+THUMB_H+26,12,C.sub,'center','','normal');
       }});
   });
   // 페이지 넘기기
-  const py=516;
-  button(396,py,60,40,'◀',()=>{G.storyPage=Math.max(0,page-1)},{style:'secondary',size:16,disabled:page===0});
-  txt(`${page+1} / ${pages}`,480,py+21,16,C.cream,'center',C.deep);
-  button(504,py,60,40,'▶',()=>{G.storyPage=Math.min(pages-1,page+1)},{style:'secondary',size:16,disabled:page>=pages-1});
+  const py=524;
+  button(396,py,60,36,'◀',()=>{G.storyPage=Math.max(0,page-1)},{style:'secondary',size:16,disabled:page===0});
+  txt(`${page+1} / ${pages}`,480,py+19,16,C.cream,'center',C.deep);
+  button(504,py,60,36,'▶',()=>{G.storyPage=Math.min(pages-1,page+1)},{style:'secondary',size:16,disabled:page>=pages-1});
 }
 /* 이미 본 장면 하나를 다시 재생하고, 끝나면 스토리 목록으로 */
 function replayScene(id){playScenes([id],()=>{G.state='story'})}

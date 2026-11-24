@@ -158,9 +158,29 @@ function cutBgRoom(time,t){
     R(wg,c,sx,sy,3,1);R(wg,c,sx+1,sy-1,1,3);
   }
 }
-function drawCutBg(){
-  const bg=CUT.bg;
-  if(bg.kind==='room')cutBgRoom(bg.time,CUT.t);else cutBgWorld(bg.world,CUT.t);
+function drawCutBgOf(bg,t){if(bg.kind==='room')cutBgRoom(bg.time,t);else cutBgWorld(bg.world,t)}
+function drawCutBg(){drawCutBgOf(CUT.bg,CUT.t)}
+
+/* ---------- 스토리 목록용 썸네일: 장면의 배경 + 등장 캐릭터를 한 장으로 그려 캐시 ---------- */
+const THUMB_W=168,THUMB_H=76,THUMB_CACHE={};
+function storyThumb(id){
+  if(THUMB_CACHE[id])return THUMB_CACHE[id];
+  const sc=STORY[id];if(!sc)return null;
+  const cvs=document.createElement('canvas');cvs.width=THUMB_W;cvs.height=THUMB_H;
+  let off=0;   // 화면 밖에서 걸어 들어오는 캐릭터는 보기 좋게 적당한 자리에 세움
+  const actors=makeActors(sc.actors).map(a=>{
+    a.vis=true;a.alpha=1;
+    if(a.x>240){a.x=128;a.face='l'}
+    else if(a.x<0){a.x=34+13*off++}
+    return a;
+  });
+  drawCutBgOf(sc.bg,1.2);
+  for(const a of actors)drawCutActor(a,1.2);
+  const g=cvs.getContext('2d');g.imageSmoothingEnabled=false;
+  g.drawImage(wc,0,22,VW,108,0,0,THUMB_W,THUMB_H);
+  if(sc.light==='night'){g.fillStyle='rgba(18,26,70,.32)';g.fillRect(0,0,THUMB_W,THUMB_H)}
+  else if(sc.light==='dark'){g.fillStyle='rgba(6,6,26,.45)';g.fillRect(0,0,THUMB_W,THUMB_H)}
+  return THUMB_CACHE[id]=cvs;
 }
 
 /* ---------- 캐릭터 ---------- */
