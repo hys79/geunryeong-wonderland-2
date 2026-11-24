@@ -124,7 +124,7 @@ function frame(now){
     case 'result':drawResult();break;
     case 'cutscene':drawCutscene();break;
     case 'story':drawStory();break;
-    case 'play':if(!UI.settingsOpen)updateBattle(dt*(DBG.enabled?DBG.speed:1));drawPlay();break;
+    case 'play':if(!UI.settingsOpen)updateBattle(dt*(DBG.enabled?DBG.speed:1));if(G.state==='play'&&G.B)drawPlay();break;
   }
   drawSettingsButton();drawSettingsPanel();drawConfirm();
   if(DBG.enabled)drawDebug();

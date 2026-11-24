@@ -710,6 +710,7 @@ function finishRound(win){
   B.over=win?'win':'lose';B.overT=0;if(win&&B.tClear==null)B.tClear=B.t;   // 클리어 시간 기록
   if(win){sfx.win();B.lit=0.01;for(let i=0;i<44;i++)B.parts.push({x:bulbCenterX(),y:-38,vx:(Math.random()-.5)*190,vy:-30-Math.random()*100,g:170,life:1.3,max:1.3,col:['#e8f9ff','#bfe9ff','#8fc9e8','#ffe48a'][i%4],sz:2+(i%3===0?1:0)});B.shake=3}
   else sfx.lose();
+  if(win&&bossCutIds(B.info).length)B.cutPending=true;   // 이야기가 있으면 결과 버튼 대신 자동으로 컷신으로 넘어감
   if(win)for(const e of B.enemies){e.vt=0;e.vd=clamp((bulbCenterX()-16-e.x)/500,0,0.4)+Math.random()*0.1}   // 전구가 켜지면 남은 적은 전구에서 먼 쪽부터 차례로 소멸
 }
 const VANISH_T=0.5;
@@ -738,7 +739,9 @@ function updateBattle(dt){
   if(B.tut){tutUpdate(dt);if(tutFrozen(B))return}   // 튜토리얼: 시키는 대로 하기 전·안내를 읽는 동안에는 게임이 멈춤
   updateParts(dt);
   if(B.finale&&!B.over){updateFinale(dt);return}   // 보스 처치 연출 중에는 전투를 멈춤
-  if(B.over){B.overT+=dt;if(B.over==='win'){B.lit=Math.min(1,B.lit+dt*1.5);updateVanish(dt)}return}
+  if(B.over){B.overT+=dt;if(B.over==='win'){B.lit=Math.min(1,B.lit+dt*1.5);updateVanish(dt);
+      if(B.cutPending&&B.overT>=2.0&&!B.cutRan){B.cutRan=true;openResult();withScenes(()=>{G.state='result';G.time=0})}}   // 불이 켜진 다음 컷신 자동 재생 → 끝나면 결과 화면
+    return}
   B.energy=Math.min(CFG.ENERGY_MAX,B.energy+stat.energyRate()*dt);
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
@@ -749,6 +752,11 @@ function updateBattle(dt){
   else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);
 }
 
+/* 보스를 처음 쓰러뜨렸을 때 열리는 이야기(월드 클리어 컷신·엔딩): 전구가 켜진 뒤 자동으로 재생 */
+function bossCutIds(info){
+  if(!info.boss||info.w<1||info.w>6||info.r!==WORLDS[info.w].rounds-1||G.prog[info.w][info.r]!==0)return [];
+  return (info.w<=5?['c'+info.w]:['ending','nightmare']).filter(id=>!G.sc[id]);
+}
 /* 결과 화면으로: 별 계산 + 보상 */
 function openResult(){
   const B=G.B,win=B.over==='win',info=B.info;

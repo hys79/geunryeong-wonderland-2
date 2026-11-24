@@ -159,6 +159,20 @@ function drawBulb(g,x,gy,ratio,lit,t=0,jx=0){
   R(g,lit>0?'#fff6c8':mixHex('#7d8da0','#fff6c8',warm),cx-7,cy-10,3,6);                   // 하이라이트
   if(ratio>0)drawIce(g,cx-14+jx,cy-20,ratio);
 }
+/* 보스가 변한 전구: 탑 없이 공중에 둥실 떠 있음 (까딱거리며 위아래로 흔들리고, 켜지면 따뜻하게 빛남) */
+function drawFloatBulb(g,x,gy,lit,t,rise=1){
+  const bob=Math.sin(t*2.2)*2,h=Math.round(34+10*rise+bob),cx=x,cy=gy-h,warm=lit>0?1:0.25+0.1*Math.sin(t*5);
+  const sd=Math.max(0.5,1-(h-34)/40);
+  g.fillStyle=`rgba(20,38,44,${(0.22*sd).toFixed(2)})`;g.beginPath();g.ellipse(x,gy+3,10*sd,2.5*sd,0,0,Math.PI*2);g.fill();   // 바닥 그림자 (높이 따라 작아짐)
+  const glow=Math.max(lit,warm*0.45);
+  if(glow>0.03)for(let r=44;r>7;r-=6){g.fillStyle=`rgba(255,226,140,${(0.075*glow).toFixed(3)})`;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()}
+  const glass=mixHex('#8fa0b4','#ffe48a',lit>0?Math.min(1,0.35+lit):warm*0.8);
+  R(g,glass,cx-9,cy-14,18,22);R(g,glass,cx-12,cy-10,24,14);R(g,glass,cx-6,cy+6,12,5);   // 유리
+  R(g,mixHex('#c7d3e0','#fff6c8',lit),cx-7,cy-10,3,6);                                      // 하이라이트
+  R(g,lit>0?'#ffb23c':'#6b7685',cx-1,cy-4,2,9);R(g,lit>0?'#ffb23c':'#6b7685',cx-4,cy-6,2,3);R(g,lit>0?'#ffb23c':'#6b7685',cx+2,cy-6,2,3);   // 필라멘트
+  R(g,'#868c99',cx-5,cy+11,10,3);R(g,'#a6acb8',cx-5,cy+11,10,1);R(g,'#6b717e',cx-4,cy+14,8,2);R(g,'#5a5f6b',cx-3,cy+16,6,2);   // 소켓 꼭지(밑부분)
+  if(lit>0)for(let i=0;i<4;i++){const a=t*1.6+i*1.57,r=17+Math.sin(t*3+i)*2;R(g,'#fff6c8',Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r*0.7),1,1)}   // 맴도는 빛알갱이
+}
 /* 꿈 친구들 (임시 도트): 단추 눈 + 지퍼 입 + 실밥. 유닛마다 몸집/소품만 조금씩 다르게 */
 function drawPlush(g,u,cx,gy){   // 꿈 친구 그리기 (유닛마다 다른 도트: unitsprites.js)
   const id=UNITS[u.i].id,x=Math.round(u.x-cx)+(u.atkT>0?2:0),bob=(Math.floor(u.ph*8)%2)&&!u.hit?1:0;
@@ -233,7 +247,7 @@ function drawBattleWorld(){
   const jx=B.ice.hurt>0.04?(Math.floor(B.t*60)%2?1:-1):0,ir=B.ice.hp/B.ice.max;
   if(!B.info.boss)drawBulb(wg,bulbFront()-cx,gy+6,ir,B.lit,t,jx);
   else if(B.finale&&B.finale.bulbA>0){   // 보스 라운드: 보스가 변한 전구 (얼음 없음, 쓰러진 자리에 나타남)
-    wg.globalAlpha=B.finale.bulbA;drawBulb(wg,Math.round(B.bossPos-cx)-16,gy+6,0,B.lit,t,0);wg.globalAlpha=1;
+    wg.globalAlpha=B.finale.bulbA;drawFloatBulb(wg,Math.round(B.bossPos-cx),gy,B.lit,t,B.finale.bulbA);wg.globalAlpha=1;
   }
   if(!B.info.boss&&B.ice.hurt>0.09){   // 맞은 순간 얼음이 하얗게 번쩍
     bfg.clearRect(0,0,56,64);drawBulb(bfg,12,60,ir,0,t,jx);
@@ -516,7 +530,7 @@ function drawPlay(){
     txt(B.banner.text,480,186,36,C.cream,'center','#3b2a66');txt(B.banner.sub,480,224,16,'#e8d8ff','center','#3b2a66');mg.restore();
   }
   if(B.bubble&&!B.over)bubble(B.bubble.text,(B.berry.x-camX())*ZOOM+ox,(BATTLE_GY-36)*ZOOM+oy,true);   // 처음 만난 적에 대한 베리의 한마디
-  if(B.over){
+  if(B.over&&!B.cutPending){
     mg.fillStyle='rgba(10,22,27,.5)';mg.fillRect(0,0,960,576);
     if(B.overT>1.0){
       const win=B.over==='win';
