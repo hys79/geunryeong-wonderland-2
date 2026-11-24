@@ -484,7 +484,7 @@ function doAegis(e,D){
   }
   puff(e.x,-10,'#eaf6ff',6);
 }
-/* 솜털토끼 격투가 도약 킥 착지: 범위 피해 + 짧은 기절 */
+/* 솜털 파이터 도약 킥 착지: 범위 피해 + 짧은 기절 */
 function leapLand(e,D){
   const B=G.B,s=D.leap;
   for(const a of allies())if(a.hp>0&&Math.abs(a.x-e.x)<=s.area){dmg(a,e.atk*s.mul,-1,{kb:70,big:true,shake:2});applyFx(a,'stun',s.stun)}
@@ -537,7 +537,7 @@ function updateEnemies(dt){
     if(hasFx(e,'stun')){e.slamT=0;e.dblT=0;e.windT=0;e.dashing=false;e.leapT=0;continue}
     if(e.shockT>0){e.shockT-=dt;e.atkT=Math.max(e.atkT,0.25);if(e.shockT<=0){e.shockT=0;doShockwave(e.x)}continue}   // 보스 충격파: 제자리에서 힘을 모은 뒤 발동
     if(e.hidden&&nearest(allies(),e.x,D.ambush.range)){e.hidden=false;e.first=true;puff(e.x,-8,'#d8b8ff',8);sfx.crack()}   // 모자 상자: 뚜껑이 열리며 기습
-    if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜털토끼 격투가: 도약 중
+    if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜털 파이터: 도약 중
     if(D.bombs){e.bombCd-=dt;if(e.bombCd<=0){e.bombCd=D.bombs.every;dropBombs(e,D)}}
     if(D.hook){e.hkCd-=dt;if(e.hkCd<=0){if(hookPull(e,D))e.hkCd=D.hook.every;else e.hkCd=1}}
     if(D.leap){e.leapCd-=dt;if(e.leapCd<=0){const t=nearest(allies(),e.x,D.leap.range);if(t&&Math.abs(t.x-e.x)>18){e.leapCd=D.leap.every;e.leapT=0.45;e.leapDur=0.45;e.leapV=-(e.x-t.x-8)/0.45}else e.leapCd=1}}

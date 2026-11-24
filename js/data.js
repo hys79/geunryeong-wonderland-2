@@ -34,7 +34,7 @@ const UNITS=[
   {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:10, cd:6,  color:'#f2b84b',lv4:'기절 및 넉백 면역'},
   {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:45, atk:14, cost:10, cd:5,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:12, cd:8,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
-  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:12, cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
+  {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:9.2, cost:12, cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
   {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:40, atk:160, cost:10, cd:14, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
   {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:50, atk:32, cost:25, cd:14, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
 ];
@@ -69,7 +69,7 @@ const UNIT_AI={
   cushion:  {range:8, spd:16,int:1.6,kind:'melee', flavor:'빵빵한 쿠션. 맞기만 해도 든든하다. 공격은 느리지만 전선을 오래 지킨다.'},
   slipper:  {range:70,spd:22,int:1.2,kind:'ranged',flavor:'서랍 속에서 짝을 잃은 양말. 활을 메고 후방에서 적을 정확하게 노린다.'},
   icepack:  {range:55,spd:20,int:1.4,kind:'ranged',flavor:'여름밤의 아이스팩이 마법사 모자를 쓰고 깨어났다. 차가운 얼음 구슬로 적의 발을 묶는다.'},
-  squirrel: {range:55,spd:20,int:1.2,kind:'ranged',flavor:'류트를 켜는 다람쥐 인형. 다양한 효과의 음표를 날린다. 파란 음표는 단일, 빨간 음표는 작은 범위, 노란 음표는 잠깐 기절!'},
+  squirrel: {range:55,spd:20,int:1.0,kind:'ranged',flavor:'류트를 켜는 다람쥐 인형. 다양한 효과의 음표를 날린다. 파란 음표는 단일, 빨간 음표는 작은 범위, 노란 음표는 잠깐 기절!'},
   hotpack:  {range:12,spd:40,int:1.0,kind:'bomb',  flavor:'겨울밤의 핫팩. 적진 한가운데로 달려가 펑! 돌진 도중에 쓰러지면 그 자리에서 터져 버린다.'},
   star:     {range:90,spd:14,int:2.5,kind:'aoe',   flavor:'근령이가 제일 좋아하는 그 동글동글한 친구가 꿈속에 찾아왔다. 느린 별빛 구슬로 적을 한꺼번에 쓸어버린다.'},
 };
@@ -121,7 +121,7 @@ const ENEMIES=[
    desc:'얼음망치 대왕을 지키는 펭귄 친위병. 9초마다 주변 적에게 얼음 보호막을 씌워 준다. 수명은 따로 없다.',callout:'펭귄 친위병들이 왕을 지키려고 모여들어! 보호막도 씌워 주고 있어!'},
   {id:'hatbox',name:'모자 상자',   kind:'world',world:4,impl:true,hp:40,atk:12,range:12,spd:16,int:1.3,rtype:'근접',ambush:{range:40,mul:2.2},
    desc:'평범한 모자인 척 서 있다가 아군이 가까이 오면 뚜껑을 열고 기습한다. 첫 공격은 훨씬 아프다.',callout:'어? 저 모자... 방금 움직이지 않았어? 입이 달렸잖아!'},
-  {id:'rabbit',name:'솜털토끼 격투가',   kind:'world',world:4,impl:true,hp:36,atk:9,range:12,spd:34,int:0.9,rtype:'근접',
+  {id:'rabbit',name:'솜털 파이터',   kind:'world',world:4,impl:true,hp:36,atk:9,range:12,spd:34,int:0.9,rtype:'근접',
    leap:{every:8,range:72,area:20,stun:0.6,mul:1.3},
    desc:'귀가 길고 솜털 소매를 두른 빠른 격투 토끼. 8초마다 도약 킥으로 날아와 착지 지점의 아군을 잠깐 기절시킨다.',callout:'저 토끼, 발차기가 장난 아니잖아... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
   {id:'clown', name:'폭죽 광대',kind:'world',world:4,impl:true,hp:40,atk:10,range:66,spd:10,int:2.8,rtype:'원거리',shot:'orb',shotSpeed:62,aoe:{r:20,col:'#ff6ad0',vfx:'confetti'},
@@ -217,7 +217,7 @@ const ROUND_POOLS={
   ],
   4:[
     [{id:'hatbox',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 4-1 모자 상자 첫 등장
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'clown',w:2}],                      // 4-2 솜털토끼 격투가 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'clown',w:2}],                      // 4-2 솜털 파이터 첫 등장
     [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'clown',w:2}],                      // 4-3 악몽의 가호 (꽃가루 마술)
     [{id:'hatbox',w:3},{id:'rabbit',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'clown',w:2}],                      // 4-4 미니 보스 첫 등장
     [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'clown',w:2}],                      // 4-5 총정리 + 악몽의 가호

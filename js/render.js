@@ -284,7 +284,7 @@ function drawBattleWorld(){
     const gy=BATTLE_GY+(e.yo||0),x=e.x-cx;if(x<-20||x>VW+20)continue;
     const D=ENEMY_BY_ID[e.id],sc=D.scale||1,atkF=e.atkT>0||e.slamT>0;
     if(e.slamT>0&&D.slam)R(wg,`rgba(255,70,50,${Math.floor(B.t*16)%2?0.4:0.22})`,Math.round(x-D.slam.range),gy-1,D.slam.range+4,5);   // 내려찍기 예고 (붉은 경고 구역)
-    const lp=e.leapT>0?Math.round(Math.sin(Math.PI*(1-e.leapT/0.45))*16):0;   // 솜털토끼 격투가 도약: 포물선
+    const lp=e.leapT>0?Math.round(Math.sin(Math.PI*(1-e.leapT/0.45))*16):0;   // 솜털 파이터 도약: 포물선
     CUR_E=e;
     if(e.leapT>0)R(wg,'rgba(20,38,44,.2)',Math.round(x)-6,gy-1,12,2);
     if(flashing(e))drawFlash((g,fx,fy)=>drawEnemy(g,e.id,fx,fy-lp,e.ph,atkF,sc,e.dark),x,gy);
