@@ -259,7 +259,7 @@ function drawBattleWorld(){
     const gy=BATTLE_GY+(e.yo||0),x=e.x-cx;if(x<-20||x>VW+20)continue;
     const D=ENEMY_BY_ID[e.id],sc=D.scale||1,atkF=e.atkT>0||e.slamT>0;
     if(e.slamT>0&&D.slam)R(wg,`rgba(255,70,50,${Math.floor(B.t*16)%2?0.4:0.22})`,Math.round(x-D.slam.range),gy-1,D.slam.range+4,5);   // 내려찍기 예고 (붉은 경고 구역)
-    const lp=e.leapT>0?Math.round(Math.sin(Math.PI*(1-e.leapT/0.45))*16):0;   // 솜귀 권사 도약: 포물선
+    const lp=e.leapT>0?Math.round(Math.sin(Math.PI*(1-e.leapT/0.45))*16):0;   // 솜털토끼 격투가 도약: 포물선
     CUR_E=e;
     if(e.leapT>0)R(wg,'rgba(20,38,44,.2)',Math.round(x)-6,gy-1,12,2);
     if(flashing(e))drawFlash((g,fx,fy)=>drawEnemy(g,e.id,fx,fy-lp,e.ph,atkF,sc,e.dark),x,gy);
@@ -393,7 +393,12 @@ function drawBattleHUD(){
         if(!open){txt('???',bx+w/2,by+h/2,22,C.sub,'center','','normal');return}   // 잠긴 친구: 해금 조건은 비밀
         drawUnitIcon(i,bx+w/2-18,by+5);
         txt(u.name,bx+w/2,by+46,12,C.ink,'center','','normal');
-        energyIcon(bx+w/2-14,by+68);txt(String(u.cost),bx+w/2-6,by+69,15,ok?C.ink:C.sub,'left','');
+        energyIcon(bx+w/2-30,by+68);txt(String(u.cost),bx+w/2-22,by+69,15,ok?C.ink:C.sub,'left','');
+        {const lf=stat.life(i);if(lf>0){   // 수명 (작게): 시계 아이콘 + 초
+          const cx2=bx+w-43,cy2=by+69;mg.save();mg.strokeStyle=C.sub;mg.lineWidth=1.5;mg.beginPath();mg.arc(cx2,cy2,4.5,0,Math.PI*2);mg.stroke();
+          mg.beginPath();mg.moveTo(cx2,cy2-3);mg.lineTo(cx2,cy2);mg.lineTo(cx2+2.5,cy2+1.5);mg.stroke();mg.restore();
+          txt(`${Math.round(lf)}초`,bx+w-8,cy2+1,11,C.sub,'right','','normal');
+        }}
         if(cd>0){mg.fillStyle='rgba(20,38,44,.6)';mg.fillRect(bx+2,by+2,w-4,Math.round((h-4)*cd/(B.cdMax[i]||u.cd)));txt(String(Math.ceil(cd)),bx+w/2,by+h/2,18,C.cream,'center','')}   // 쿨다운은 정수 초로 표기
       }});
   });

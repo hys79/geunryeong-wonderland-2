@@ -107,7 +107,13 @@ function updateCut(dt){
   }
   // 막힌 단계가 풀렸는지
   const b=C.block;
-  if(b==='say'){const s=C.say;if(s&&s.n<s.text.length)s.n=Math.min(s.text.length,s.n+dt*40)}
+  if(b==='say'){
+    const s=C.say;
+    if(s&&s.n<s.text.length){
+      const a=Math.floor(s.n);s.n=Math.min(s.text.length,s.n+dt*40);
+      for(let i=a;i<Math.floor(s.n);i++)if(i%2===0&&s.text[i]!==' ')blip(s.who);   // 두 글자마다 한 번, 공백은 쉼
+    }
+  }
   else if(b==='wait'){C.wait-=dt;if(C.wait<=0){C.block=null;C.i++;runSteps()}}
   else if(b==='title'){if(C.fade<0.25||C.title.t>=99)C.title.t+=dt;if(C.title.t>=2.6){C.title=null;C.block=null;C.i++;runSteps()}}
   else if(b==='move'){if(!cutMoving()){C.block=null;runSteps()}}

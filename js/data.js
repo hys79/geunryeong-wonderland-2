@@ -123,7 +123,7 @@ const ENEMIES=[
    desc:'얼음망치 대왕을 지키는 펭귄 친위병. 9초마다 주변 적에게 얼음 보호막을 씌워 준다. 수명은 따로 없다.',callout:'펭귄 친위병들이 왕을 지키려고 모여들어! 보호막도 씌워 주고 있어!'},
   {id:'hatbox',name:'모자 상자',   kind:'world',world:4,impl:true,hp:40,atk:12,range:12,spd:16,int:1.3,rtype:'근접',ambush:{range:40,mul:2.2},
    desc:'평범한 모자인 척 서 있다가 아군이 가까이 오면 뚜껑을 열고 기습한다. 첫 공격은 훨씬 아프다.',callout:'어? 저 모자... 방금 움직이지 않았어? 입이 달렸잖아!'},
-  {id:'rabbit',name:'솜귀 권사',   kind:'world',world:4,impl:true,hp:36,atk:9,range:12,spd:34,int:0.9,rtype:'근접',
+  {id:'rabbit',name:'솜털토끼 격투가',   kind:'world',world:4,impl:true,hp:36,atk:9,range:12,spd:34,int:0.9,rtype:'근접',
    leap:{every:8,range:72,area:20,stun:0.6,mul:1.3},
    desc:'귀가 길고 솜털 소매를 두른 빠른 격투 토끼. 8초마다 도약 킥으로 날아와 착지 지점의 아군을 잠깐 기절시킨다.',callout:'저 토끼, 발차기가 장난 아니잖아... 근령이가 좋아하던 포켓몬이랑 닮았는데?'},
   {id:'clown', name:'폭죽 광대',kind:'world',world:4,impl:true,hp:40,atk:10,range:66,spd:10,int:2.8,rtype:'원거리',shot:'orb',shotSpeed:62,aoe:{r:20,col:'#ff6ad0',vfx:'confetti'},
@@ -219,7 +219,7 @@ const ROUND_POOLS={
   ],
   4:[
     [{id:'hatbox',w:4},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1}],                                        // 4-1 모자 상자 첫 등장
-    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-2 솜귀 권사 첫 등장
+    [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:1},{id:'yawn',w:1},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-2 솜털토끼 격투가 첫 등장
     [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:1},{id:'quilt',w:2},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-3 악몽의 가호 (꽃가루 마술)
     [{id:'hatbox',w:3},{id:'rabbit',w:2},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:1},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-4 미니 보스 첫 등장
     [{id:'hatbox',w:3},{id:'rabbit',w:3},{id:'slime',w:2},{id:'pillow',w:2},{id:'yawn',w:2},{id:'quilt',w:2},{id:'spark',w:1},{id:'clown',w:2}],                      // 4-5 총정리 + 악몽의 가호

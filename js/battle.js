@@ -206,7 +206,7 @@ const BOOM_FX={
 };
 function boomFx(x,r,kind){
   const B=G.B;
-  if(BOOM_FX[kind]){BOOM_FX[kind](x,r);B.shake=Math.max(B.shake,2.6);return}
+  if(BOOM_FX[kind]){BOOM_FX[kind](x,r);B.shake=Math.max(B.shake,2.6);if(sfx['boom_'+kind])sfx['boom_'+kind]();return}
   const bomb=kind==='bomb';
   B.parts.push({x,y:-8,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:r*1.15,col:bomb?'#ff9a3a':'#ffe48a',core:bomb?'#ffe27a':'#fff6c8'});
   B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.3,max:0.3,glow:true,r:r*1.5,col:bomb?'rgba(255,170,70,.55)':'rgba(255,240,170,.5)'});
@@ -368,17 +368,17 @@ function doShockwave(x){
   if(B.berry.hp>0){B.berry.kbv=(B.berry.kbv||0)-SHOCK.kb;B.berry.hurt=0.12;B.berry.atk=null}   // 베리는 피해·기절 없이 넉백만
   B.parts.push({x,y:-2,vx:0,vy:0,g:0,life:0.9,max:0.9,wave:true,r:CFG.LANE_LEN*0.8,col:'#ffe9a8'});
   B.parts.push({x,y:-6,vx:0,vy:0,g:0,life:0.45,max:0.45,ring:true,r:26,col:'#ff9a4a',core:'#fff1b8'});
-  B.banner={text:'충격파!',sub:'아군이 밀려나고, 베리 외 아군은 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.crack();sfx.smack();
+  B.banner={text:'충격파!',sub:'아군이 밀려나고, 베리 외 아군은 기절했어요',t:2.0};B.shake=Math.max(B.shake,5);B.freeze=Math.max(B.freeze,0.07);sfx.shockBoom();
 }
 function updateShock(dt){
   const B=G.B,info=B.info;
   if(info.w===0||B.over||B.finale)return;   // 튜토리얼에는 없음
   if(info.boss){   // 보스 라운드: 보스 체력 25%가 되면 보스가 충격파를 준비 (모션 후 발동)
     const e=B.boss;
-    if(e&&e.hp>0&&!B.bossDead&&!e.shockDone&&e.hp<=e.max*0.25){e.shockDone=true;e.shockT=SHOCK.windup;B.banner={text:'충격파 준비!',sub:ENEMY_BY_ID[e.id].name+'이(가) 힘을 모으고 있어요',t:SHOCK.windup+0.3};sfx.crack()}
+    if(e&&e.hp>0&&!B.bossDead&&!e.shockDone&&e.hp<=e.max*0.25){e.shockDone=true;e.shockT=SHOCK.windup;B.banner={text:'충격파 준비!',sub:ENEMY_BY_ID[e.id].name+'이(가) 힘을 모으고 있어요',t:SHOCK.windup+0.3};sfx.shockWarn()}
   }else{   // 일반 라운드: 얼음 체력 25%가 되면 얼음탑이 충격파를 발사
     if(B.shockT>0){B.shockT-=dt;if(B.shockT<=0){B.shockT=0;doShockwave(bulbFront()+10)}}
-    else if(!B.shockDone&&B.ice.hp<=B.ice.max*0.25){B.shockDone=true;B.shockT=SHOCK.windup;B.banner={text:'충격파 준비!',sub:'얼음탑이 떨리고 있어요',t:SHOCK.windup+0.3};sfx.crack()}
+    else if(!B.shockDone&&B.ice.hp<=B.ice.max*0.25){B.shockDone=true;B.shockT=SHOCK.windup;B.banner={text:'충격파 준비!',sub:'얼음탑이 떨리고 있어요',t:SHOCK.windup+0.3};sfx.shockWarn()}
   }
 }
 
@@ -406,7 +406,7 @@ function updateUnits(dt){
     updateFx(u,dt);
     if(u.lifeMax>0){   // 수명: 다 되면 스르르 사라짐 (사라지는 동안은 행동·피격 없음)
       if(u.dying){u.fade-=dt;if(u.fade<=0)u.gone=true;continue}
-      u.life-=dt;if(u.life<=0){u.life=0;u.dying=true;u.fade=CFG.LIFE_FADE;u.atkT=0;u.hit=false;continue}
+      u.life-=dt;if(u.life<=0){u.life=0;u.dying=true;u.fade=CFG.LIFE_FADE;u.atkT=0;u.hit=false;sfx.poof();continue}
     }
     if(u.haste>0)u.haste-=dt;
     if(u.puff>0)u.puff-=dt;
@@ -457,7 +457,7 @@ function doAegis(e,D){
   }
   puff(e.x,-10,'#eaf6ff',6);
 }
-/* 솜귀 권사 도약 킥 착지: 범위 피해 + 짧은 기절 */
+/* 솜털토끼 격투가 도약 킥 착지: 범위 피해 + 짧은 기절 */
 function leapLand(e,D){
   const B=G.B,s=D.leap;
   for(const a of allies())if(a.hp>0&&Math.abs(a.x-e.x)<=s.area){dmg(a,e.atk*s.mul,-1,{kb:70,big:true,shake:2});applyFx(a,'stun',s.stun)}
@@ -507,7 +507,7 @@ function updateEnemies(dt){
     if(hasFx(e,'stun')){e.slamT=0;e.dblT=0;e.windT=0;e.dashing=false;e.leapT=0;continue}
     if(e.shockT>0){e.shockT-=dt;e.atkT=Math.max(e.atkT,0.25);if(e.shockT<=0){e.shockT=0;doShockwave(e.x)}continue}   // 보스 충격파: 제자리에서 힘을 모은 뒤 발동
     if(e.hidden&&nearest(allies(),e.x,D.ambush.range)){e.hidden=false;e.first=true;puff(e.x,-8,'#d8b8ff',8);sfx.crack()}   // 모자 상자: 뚜껑이 열리며 기습
-    if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜귀 권사: 도약 중
+    if(e.leapT>0){e.leapT-=dt;e.x+=e.leapV*dt;if(e.leapT<=0){e.leapT=0;leapLand(e,D)}continue}   // 솜털토끼 격투가: 도약 중
     if(D.bombs){e.bombCd-=dt;if(e.bombCd<=0){e.bombCd=D.bombs.every;dropBombs(e,D)}}
     if(D.hook){e.hkCd-=dt;if(e.hkCd<=0){if(hookPull(e,D))e.hkCd=D.hook.every;else e.hkCd=1}}
     if(D.leap){e.leapCd-=dt;if(e.leapCd<=0){const t=nearest(allies(),e.x,D.leap.range);if(t&&Math.abs(t.x-e.x)>18){e.leapCd=D.leap.every;e.leapT=0.45;e.leapDur=0.45;e.leapV=-(e.x-t.x-8)/0.45}else e.leapCd=1}}
@@ -600,7 +600,7 @@ function useSkill(wx){
   b.sk={phase:'dash',ox:b.x,tx,t:0,tick:0};
   if(B.tut)B.tut.skill=true;
   b.skCd=b.skCdMax=stat.skillCd();b.atk=null;b.face=tx>=b.x?'r':'l';
-  sfx.start();return true;
+  sfx.skillGo();return true;
 }
 function skillHit(b){
   const B=G.B,R=stat.skillRadius(),d=stat.skillHit(),acc=b.sk.acc||(b.sk.acc=new Map());
@@ -609,6 +609,7 @@ function skillHit(b){
     const a=acc.get(e)||{tot:0,x:e.x};a.tot+=d;a.x=e.x;acc.set(e,a);
   }
   B.parts.push({x:b.x,y:-6,vx:0,vy:0,g:0,life:0.28,max:0.28,wave:true,r:R*1.1,col:'#ffffff'});   // 타격 파동
+  sfx.skillSpin();
   B.shake=Math.max(B.shake,0.7);
 }
 function updateSkill(dt){
@@ -618,7 +619,7 @@ function updateSkill(dt){
     const iv=S.spinT/S.ticks;
     while(s.tick<=0&&(s.n||0)<S.ticks){s.tick+=iv;s.n=(s.n||0)+1;skillHit(b)}   // 정확히 ticks 번만 타격
     if(s.t>=S.spinT){
-      s.phase='back';
+      s.phase='back';sfx.skillBack();
       if(s.acc)for(const [e,a] of s.acc)B.parts.push({x:a.x+(Math.random()-.5)*6,y:-18,vx:0,vy:-26,g:30,life:1.0,max:1.0,num:Math.round(a.tot),col:'#fff6d0',big:true});   // 총 피해
       s.acc=null;
     }

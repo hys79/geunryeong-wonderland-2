@@ -76,7 +76,30 @@ const sfx={
   smack:()=>{noise(.1,.1,380,.8,160);beep(120,.12,'square',.09,-70)},   // 강타: 퍽
   crack:()=>{noise(.14,.1,2600,1.5,900);beep(1500,.05,'triangle',.05,-500);later(40,()=>beep(1100,.06,'triangle',.05,-400))},   // 얼음 금 가는 소리
   pop:()=>{beep(520,.05,'triangle',.05,-160)},
+  /* 베리 스킬(휠윈드): 달려감 · 회전 타격 · 복귀 */
+  skillGo:()=>{noise(.2,.08,500,1.2,2800);beep(260,.16,'sawtooth',.05,520)},
+  skillSpin:()=>{beep(430,.07,'square',.05,-140);noise(.07,.06,1900,1.5)},
+  skillBack:()=>{noise(.18,.07,2400,1.2,600);beep(520,.12,'triangle',.04,-260)},
+  /* 충격파: 예고(웅웅) → 폭발 */
+  shockWarn:()=>{noise(.55,.07,220,.8,110);beep(110,.5,'sawtooth',.05,-30)},
+  shockBoom:()=>{noise(.4,.15,320,.6,70);beep(70,.32,'square',.12,-40)},
+  /* 광역 적의 종류별 폭발 */
+  boom_firework:()=>{beep(1200,.05,'triangle',.06);later(45,()=>beep(1800,.06,'triangle',.05));noise(.14,.06,3600,2,1800)},
+  boom_spike:()=>{beep(230,.09,'square',.08,-130);noise(.1,.07,950,1)},
+  boom_sandstorm:()=>{noise(.45,.08,800,.7,260)},
+  boom_snow:()=>{noise(.16,.07,3000,2,1500);beep(900,.05,'triangle',.05)},
+  boom_confetti:()=>{beep(700,.05,'triangle',.06);later(40,()=>beep(1100,.05,'triangle',.05));noise(.12,.05,2200)},
+  boom_scrap:()=>{noise(.28,.13,420,.8,120);beep(110,.22,'square',.1,-60)},
+  poof:()=>{beep(640,.16,'sine',.04,-280)},   // 꿈 친구 수명이 다해 사라질 때
 };
+/* 컷신 대사 블립: 글자가 찍힐 때 나는 짧은 소리. 말하는 사람마다 높이·음색이 달라요 (효과음 크기 보정은 받지 않음) */
+const BLIP={'베리':[520,'square'],'근령이':[250,'triangle'],'그림자 베리':[150,'sawtooth'],'안내 방송':[340,'square'],
+  '인형 병정':[360,'square'],'푹신 방패':[180,'sine'],'양말 궁수':[440,'triangle'],'아이스팩 마법사':[610,'sine'],
+  '다람쥐 바드':[660,'triangle'],'핫팩 폭탄병':[300,'sawtooth'],'야광별 마법사':[800,'sine']};
+function blip(who){
+  const b=BLIP[who]||(who&&who.indexOf('근령이')===0?BLIP['근령이']:null),f=b?b[0]:300,type=b?b[1]:'triangle';
+  beep(f*(0.94+Math.random()*0.12),.045,type,who?.035:.02);
+}
 /* 꿈조각 줍기·구덩이 꿈조각 소리는 그대로 두고, 나머지 효과음은 크게 */
 const SFX_BOOST=2.4;
 for(const k of Object.keys(sfx)){if(k==='coin')continue;const f=sfx[k];sfx[k]=(...args)=>{const p=sfxBoost;sfxBoost=SFX_BOOST;try{f(...args)}finally{sfxBoost=p}}}

@@ -442,7 +442,7 @@ ENEMY_SPRITE.hatbox=function(g,x,gy,t,atk){   // 모자 상자 (마술사의 모
     R(g,'#b080e0',x-8,gy-17-hop,2,3);R(g,'#f2c14e',x-9,gy-18-hop,2,1);                                                          // 튀어나온 별 장식
   }else{R(g,'#2a2144',x-3,gy-11,6,1)}                                                                                           // 평범한 모자 (이음새만)
 };
-ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜귀 권사 (이어롭풍 실루엣): 긴 귀, 솜털 소매, 날렵한 다리
+ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜털토끼 격투가 (이어롭풍 실루엣): 긴 귀, 솜털 소매, 날렵한 다리
   const f=Math.floor(t*10)%2,ear=atk?2:0;
   R(g,'rgba(20,38,44,.2)',x-6,gy-1,13,2);
   R(g,'#8a6a4a',x-4,gy-6,3,6-f);R(g,'#8a6a4a',x+1,gy-6,3,5+f);R(g,'#e8d8b8',x-5,gy-2,5,2);R(g,'#e8d8b8',x+1,gy-2,5,2);                // 날렵한 다리 + 솜털 발
@@ -450,7 +450,7 @@ ENEMY_SPRITE.rabbit=function(g,x,gy,t,atk){   // 솜귀 권사 (이어롭풍 실
   R(g,'#e8d8b8',x-9,gy-13,4,4);R(g,'#f4ecd8',x-10,gy-14,3,3);R(g,'#e8d8b8',x+5,gy-12,4,4);R(g,'#f4ecd8',x+7,gy-13,3,3);           // 솜털 소매
   R(g,'#d8b890',x-5,gy-20,10,7);R(g,'#ecd2a8',x-5,gy-20,10,1);                                                                  // 머리
   R(g,'#d8b890',x-5,gy-31+ear,3,11);R(g,'#d8b890',x+1,gy-29-ear,3,9);R(g,'#f0a8b0',x-4,gy-30+ear,1,9);R(g,'#f0a8b0',x+2,gy-28-ear,1,7);   // 길고 쫑긋한 귀
-  R(g,'#e0584a',x-6,gy-17,12,2);R(g,'#c0382a',x+4,gy-17,3,4);                                                                    // 붉은 머리띠
+  R(g,'#e0584a',x-6,gy-20,12,2);R(g,'#c0382a',x+4,gy-20,3,4);                                                                    // 붉은 머리띠
   R(g,'#2b2420',x-4,gy-18,2,2);R(g,'#2b2420',x,gy-18,2,2);R(g,'#fbf8f3',x-4,gy-18,1,1);R(g,'#f0a8b0',x-2,gy-14,2,1);
 };
 ENEMY_SPRITE.dancer=function(g,x,gy,t,atk){   // 몽환 무희 (가디안풍 실루엣): 보라색 베일과 달 장식, 드레스 같은 몸

@@ -48,7 +48,12 @@ addEventListener('keydown',e=>{
   }
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])K[KEYMAP[e.code]]=false});
-addEventListener('blur',()=>{for(const k in K)K[k]=false});
+function autoPause(){   // 창을 벗어나거나 다른 탭으로 가면 전투·컷신을 자동으로 일시정지 (설정 창이 열린 상태)
+  for(const k in K)K[k]=false;
+  if((G.state==='play'||G.state==='cutscene')&&!UI.settingsOpen)UI.settingsOpen=true;
+}
+addEventListener('blur',autoPause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
 
 function toLogical(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*960,y:(e.clientY-r.top)/r.height*576}}
 addEventListener('pointermove',e=>{
