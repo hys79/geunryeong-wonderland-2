@@ -93,7 +93,7 @@ val('SP_tut', '튜토리얼 간격(초)', P['tutorial']); val('SP_boss', '보스
 val('SP_wmin', '웨이브 중 최소 간격(초)', P['waveMin']); val('SP_prot', '스폰 직후 무적(초)', P['protect'])
 sect('보상')
 RW = C['REWARD']
-val('RW_base', '처치 보상 상수', RW['base'], '보상 = round(상수 × 스테이지 번호 × 종류 배율), 최소 1')
+val('RW_base', '처치 보상 상수', RW['base'], '보상 = 상수 × 스테이지 번호 × 종류 배율 (소수 그대로 누적, 합계만 반올림)')
 val('RW_normal', '일반·월드 특수 배율', RW['normal']); val('RW_elite', '미니 보스 배율', RW['elite']); val('RW_boss', '보스 배율', RW['boss'])
 KD = C['KILL_DECAY']
 val('KD_from', '처치 보상 감소 시작 (목표 시간 ×)', KD['from']); val('KD_to', '처치 보상이 최저가 되는 시점 (목표 시간 ×)', KD['to']); val('KD_min', '처치 보상 최저 배율', KD['min'], '시작~최저 시점 사이는 직선 감소')

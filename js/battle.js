@@ -628,7 +628,7 @@ function sweepDead(){
     {const DD=ENEMY_BY_ID[e.id];if(DD.deathBoom){const b=DD.deathBoom;explode('e',e.x,b.r,e.atk*b.mul,{fx:['burn',b.burn,e.atk*b.dps],vfx:'bomb'});if(e.x<=BED_X+b.r)hurtBed(e.atk*b.mul)}}   // 용암 골렘: 죽을 때 폭발 (약한 범위 피해 + 화상)
     if(ENEMY_BY_ID[e.id].kind==='boss'&&B.bossQ&&B.bossQ.length){B.nextBossT=3.5;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.banner={text:'보스 격파!',sub:`${ENEMY_BY_ID[e.id].name} · 다음 보스가 곧 나타나요`,t:2.4}}   // 악몽 챌린지: 아직 남은 보스가 있음
     else if(ENEMY_BY_ID[e.id].kind==='boss'){B.bossDead=true;puff(e.x,-14,'#fff6d8',30);B.shake=4;B.freeze=0.12;B.bossPos=e.x;B.bossCorpse={id:e.id,x:e.x,yo:e.yo||0,ph:e.ph,dark:e.dark};B.banner={text:'보스 격파!',sub:ENEMY_BY_ID[e.id].name,t:2.2}}   // 보스가 부서지면 남은 적이 모두 쓰러지고, 카메라가 전구로 이동해 얼음이 깨짐
-    if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+(()=>{const v=e.reward*killRewardMul();return v>=1?Math.round(v):v.toFixed(1)})()});sfx.pop&&sfx.pop();
+    if(e.reward>0)B.parts.push({x:e.x,y:-14,vx:0,vy:-18,g:0,life:0.9,max:0.9,col:'#f2c14e',sz:1,coin:true,txt:'+'+(()=>{const v=e.reward*killRewardMul();return Math.round(v*10)/10})()});sfx.pop&&sfx.pop();
   }
   B.enemies=B.enemies.filter(e=>!e.gone);
   if(B.bossDead&&!B.finale)startFinale();

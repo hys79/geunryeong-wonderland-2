@@ -250,7 +250,7 @@ const WORLD_RATE={1:[0.68, 1.26, 1.02, 1.15, 1.26, 0.99],2:[0.77, 1.79, 1.59, 1.
 WORLD_RATE[7]=CFG.CHALLENGE.rate;   // 악몽 챌린지 스폰 간격 배율 (config.js)
 /* 처치 보상 (꿈조각): 적마다 따로 정하지 않고 [스테이지 번호 × 종류 배율 × 상수]로 계산 (CFG.REWARD) */
 const stageNo=info=>info.w===0?1:Math.min(36,(info.w-1)*6+info.r+1);   // 악몽 챌린지(월드 7)는 36 고정
-const enemyReward=(D,info)=>D.noReward?0:Math.max(1,Math.round(CFG.REWARD.base*stageNo(info)*CFG.REWARD[D.kind==='boss'?'boss':D.kind==='elite'?'elite':'normal']));
+const enemyReward=(D,info)=>D.noReward?0:CFG.REWARD.base*stageNo(info)*CFG.REWARD[D.kind==='boss'?'boss':D.kind==='elite'?'elite':'normal'];   // 소수 그대로 (전투 중 모아서 합계만 반올림)
 /* 스케일링을 데이터에 미리 반영: 도감에 적힌 체력/공격력 = 인게임 실제 값.
    월드 특수/미니 보스/보스 = 자기 월드 기준 (체력 ×CFG.WORLD_HP[월드], 공격력 ×CFG.WORLD_ATK[월드]),
    범용 적 = 월드 1 기준 (이후 월드에서는 런타임에 더 강해짐: battle.js enemyScale). 시뮬레이션이 수치를 바꾼 뒤 다시 부를 수 있게 원본값(raw*)을 보관 */
