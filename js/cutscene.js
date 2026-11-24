@@ -46,6 +46,9 @@ function runSteps(){
       case 'sync':if(cutMoving()){CUT.block='move';return}break;
       case 'enter':{const ac=cutActor(a[0]);if(ac){ac.vis=true;ac.x=a[1];cutMove(ac,a[2],a[3])}if(a[4]===true){CUT.block='move';CUT.i++;return}break}
       case 'move':{const ac=cutActor(a[0]);if(ac)cutMove(ac,a[1],a[2]);if(a[3]===true){CUT.block='move';CUT.i++;return}break}
+      case 'drop':{   // 위에서 아래로 내려오며 등장: ['drop', id, 도착x, 시작 높이, 속도, true?]
+        const ac=cutActor(a[0]);if(ac){ac.vis=true;ac.x=a[1];ac.dy=-a[2];ac.dm={spd:a[3]};sfx.summon&&sfx.summon()}
+        if(a[4]===true){CUT.block='move';CUT.i++;return}break}
       case 'face':{const ac=cutActor(a[0]);if(ac)ac.face=a[1];break}
       case 'pose':{const ac=cutActor(a[0]);if(ac)ac.pose=a[1];break}
       case 'set':{const ac=cutActor(a[0]);if(ac)Object.assign(ac,a[1]);break}
@@ -66,7 +69,7 @@ function runSteps(){
   }
 }
 function cutMove(ac,x,spd){ac.mv={to:x,spd:spd||(ac.kind==='berry'?60:46)}}
-const cutMoving=()=>CUT.actors.some(a=>a.mv&&a.vis);
+const cutMoving=()=>CUT.actors.some(a=>(a.mv||a.dm)&&a.vis);
 
 /* 클릭 / Space / Enter */
 function cutAdvance(){
@@ -75,7 +78,7 @@ function cutAdvance(){
     const s=CUT.say;
     if(s.n<s.text.length){s.n=s.text.length;return}
     sfx.click();CUT.say=null;CUT.block=null;CUT.i++;runSteps();
-  }else if(CUT.block==='move'){for(const a of CUT.actors)if(a.mv){a.x=a.mv.to;a.mv=null;a.moving=false}}
+  }else if(CUT.block==='move'){for(const a of CUT.actors){if(a.mv){a.x=a.mv.to;a.mv=null;a.moving=false}if(a.dm){a.dy=0;a.dm=null}}}
   else if(CUT.block==='wait')CUT.wait=0;
   else if(CUT.block==='title')CUT.title.t=99;
   else if(CUT.block==='vanish'){for(const a of CUT.actors)if(a.vanish){a.alpha=0}}
@@ -107,6 +110,7 @@ function updateCut(dt){
       a.face=d>=0?'r':'l';a.moving=true;
       if(Math.abs(d)<=st){a.x=a.mv.to;a.mv=null;a.moving=false}else a.x+=Math.sign(d)*st;
     }else a.moving=false;
+    if(a.dm){a.dy+=a.dm.spd*dt;if(a.dy>=0){a.dy=0;a.dm=null}}   // 내려오는 중
     if(a.vanish){a.alpha=Math.max(0,a.alpha-dt*0.8);if(a.alpha<=0){a.vis=false;a.vanish=false}}
   }
   // 막힌 단계가 풀렸는지
