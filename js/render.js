@@ -554,7 +554,7 @@ function drawPlay(){
     if(B.overT>1.0){
       const win=B.over==='win';
       txt(win?'전구가 켜졌다!':'근령이를 깨우지 못했어...',480,230,40,win?C.amber:C.cream,'center',C.deep);
-      if(!win)txt(B.loseWhy==='bed'?'적이 근령이에게 닿았어요':'베리가 쓰러졌어요',480,262,16,C.cream,'center',C.deep,'normal');
+      if(!win)txt(B.loseWhy==='bed'?'적이 근령이를 공격했어요':'베리가 쓰러졌어요',480,262,16,C.cream,'center',C.deep,'normal');
       button(400,290,160,46,'결과 보기',openResult,{style:'primary',size:18});
     }
   }
