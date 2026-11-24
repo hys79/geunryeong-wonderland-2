@@ -300,10 +300,12 @@ function drawShop(){
   if(line)txt(line,px+pw/2,ly,12,C.ink,'center','','normal');
   if(!it.locked){
     /* 레벨 막대: 칸이 이어진 7칸, 레벨만큼 무지개색(청록→빨강, Lv7=빨강)으로 채움. Lv1에서도 1칸은 채워져 있음 */
-    const np=it.max,sw=18,w0=np*sw,x0=px+(pw-w0)/2-20,by=cy+ph-22,RB=['#17b3a3','#4cc46a','#9bd24a','#f2d03b','#f5a83a','#f07a38','#e8504a'];
+    const np=it.max,sw=18,w0=np*sw,x0=Math.round(px+(pw-w0)/2-20),by=Math.round(cy+ph-22),RB=['#17b3a3','#4cc46a','#9bd24a','#f2d03b','#f5a83a','#f07a38','#e8504a'];
+    mg.fillStyle=C.deep;mg.fillRect(x0,by,w0,12);   // 테두리(바탕) 안쪽 2px 에만 색을 채워 밖으로 번지지 않게 함
     for(let k=0;k<np;k++){
-      const on=k<it.lv;mg.fillStyle=on?RB[Math.round(k*(RB.length-1)/Math.max(1,np-1))]:C.line;mg.fillRect(x0+k*sw,by,sw,12);
-      if(on){mg.fillStyle='rgba(255,255,255,.35)';mg.fillRect(x0+k*sw,by,sw,2)}
+      const on=k<it.lv,sx0=Math.max(x0+k*sw,x0+2),sx1=Math.min(x0+(k+1)*sw,x0+w0-2);
+      mg.fillStyle=on?RB[Math.round(k*(RB.length-1)/Math.max(1,np-1))]:C.line;mg.fillRect(sx0,by+2,sx1-sx0,8);
+      if(on){mg.fillStyle='rgba(255,255,255,.35)';mg.fillRect(sx0,by+2,sx1-sx0,2)}
     }
     borderRect(x0,by,w0,12,2,C.deep);
     txt(lvText(it.lv),x0+w0+10,cy+ph-16,13,C.sub,'left','','normal');
