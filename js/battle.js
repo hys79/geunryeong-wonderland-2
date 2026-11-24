@@ -692,6 +692,17 @@ function finishRound(win){
   B.over=win?'win':'lose';B.overT=0;if(win&&B.tClear==null)B.tClear=B.t;   // 클리어 시간 기록
   if(win){sfx.win();B.lit=0.01;for(let i=0;i<44;i++)B.parts.push({x:bulbFront()+16,y:-38,vx:(Math.random()-.5)*190,vy:-30-Math.random()*100,g:170,life:1.3,max:1.3,col:['#e8f9ff','#bfe9ff','#8fc9e8','#ffe48a'][i%4],sz:2+(i%3===0?1:0)});B.shake=3}
   else sfx.lose();
+  if(win)for(const e of B.enemies){e.vt=0;e.vd=clamp((bulbFront()-e.x)/500,0,0.4)+Math.random()*0.1}   // 전구가 켜지면 남은 적은 전구에서 먼 쪽부터 차례로 소멸
+}
+const VANISH_T=0.5;
+function updateVanish(dt){   // 소멸 연출: 대기 → 위로 떠오르며 투명해짐 + 반짝이는 빛 조각
+  const B=G.B;let boom=false;
+  for(const e of B.enemies){
+    if(e.vt==null)continue;e.vt+=dt;
+    if(e.vt>=e.vd&&!e.pf){e.pf=true;boom=true;const n=(ENEMY_BY_ID[e.id].kind==='boss'?20:7);
+      for(let i=0;i<n;i++)B.parts.push({x:e.x+(Math.random()-.5)*10,y:-4-Math.random()*14,vx:(Math.random()-.5)*20,vy:-18-Math.random()*30,g:-6,life:0.6+Math.random()*0.4,max:1,col:['#ffffff','#fff1b8','#bfe9ff','#e8d8ff'][i%4],sz:i%3===0?2:1})}
+  }
+  if(boom)sfx.poof();
 }
 function updateParts(dt){
   const B=G.B;
@@ -709,7 +720,7 @@ function updateBattle(dt){
   if(B.tut){tutUpdate(dt);if(tutFrozen(B))return}   // 튜토리얼: 시키는 대로 하기 전·안내를 읽는 동안에는 게임이 멈춤
   updateParts(dt);
   if(B.finale&&!B.over){updateFinale(dt);return}   // 보스 처치 연출 중에는 전투를 멈춤
-  if(B.over){B.overT+=dt;if(B.over==='win')B.lit=Math.min(1,B.lit+dt*1.5);return}
+  if(B.over){B.overT+=dt;if(B.over==='win'){B.lit=Math.min(1,B.lit+dt*1.5);updateVanish(dt)}return}
   B.energy=Math.min(CFG.ENERGY_MAX,B.energy+stat.energyRate()*dt);
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
