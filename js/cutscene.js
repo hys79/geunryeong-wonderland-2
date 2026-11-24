@@ -278,7 +278,8 @@ function drawCutDialogue(s){
     mg.fillStyle=col;mg.fillRect(x+22,y-18,tw,36);borderRect(x+22,y-18,tw,36,3,C.deep);
     txt(s.who,x+22+tw/2,y+1,20,C.ink,'center','');
   }
-  const shown=s.text.slice(0,Math.floor(s.n));
-  wrapText(shown,x+34,y+(s.who?58:42),w-68,34,22,s.who?C.cream:'#d9e8e4','left');
+  if(!s.lines)s.lines=wrapLines(s.text,w-68,22);   // 줄바꿈은 전체 글로 한 번만 계산 (끝에 한두 글자만 남지 않게 고르게)
+  const nShown=Math.floor(s.n);
+  s.lines.forEach((ln,i)=>{const part=ln.t.slice(0,Math.max(0,nShown-ln.st));if(part)txt(part,x+34,y+(s.who?58:42)+i*34,22,s.who?C.cream:'#d9e8e4','left','','normal')});
   if(s.n>=s.text.length&&Math.floor(G.time*3)%2===0)txt('▼',x+w-36,y+h-26,18,C.amber,'center','');
 }

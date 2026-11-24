@@ -365,6 +365,29 @@ function wrapText(s,x,y,maxW,lh,size,col,align='left'){
   if(line){txt(line,x,y+n*lh,size,col,align,'','normal');n++}
   return n;
 }
+/* 줄바꿈 계산(컷신 대사용): 낱말(띄어쓰기) 단위로 줄을 바꾸고, 마지막 줄에 한두 글자만 남는 경우엔 줄 길이를 고르게 맞춤.
+   글자가 하나씩 찍혀도 줄이 바뀌지 않도록 전체 글로 한 번만 계산. 반환: [{t:줄 글, st:원문에서의 시작 위치}] */
+function wrapLines(s,maxW,size){
+  mg.font=fnt(size,'normal');const mw=t=>mg.measureText(t).width;
+  const toks=[];for(const m of s.matchAll(/\S+/g)){   // 한 낱말이 한 줄보다 길면 글자 단위로 쪼갬
+    let a=m.index,w=m[0];
+    while(mw(w)>maxW){let k=1;while(k<w.length&&mw(w.slice(0,k+1))<=maxW)k++;toks.push({a,b:a+k});a+=k;w=w.slice(k)}
+    toks.push({a,b:a+w.length});
+  }
+  const fit=W=>{const L=[];let cur=null;
+    for(const k of toks){
+      if(cur&&mw(s.slice(cur.a,k.b))>W){L.push(cur);cur=null}
+      cur=cur?{a:cur.a,b:k.b}:{a:k.a,b:k.b};
+    }
+    if(cur)L.push(cur);return L};
+  let L=fit(maxW);
+  if(L.length>1&&mw(s.slice(L[L.length-1].a,L[L.length-1].b))<maxW*0.3){   // 마지막 줄이 너무 짧음 → 같은 줄 수로 가장 좁은 폭을 찾아 고르게
+    let lo=maxW*0.4,hi=maxW;
+    while(hi-lo>2){const mid=(lo+hi)/2;if(fit(mid).length<=L.length)hi=mid;else lo=mid}
+    L=fit(hi);
+  }
+  return L.map(r=>({t:s.slice(r.a,r.b),st:r.a}));
+}
 function codexEntries(tab){
   if(tab===0)return UNITS.map((u,i)=>({tab:0,i,id:u.id,known:unitUnlocked(i),name:u.name,d:u}));
   const order=ENEMIES.filter(e=>e.kind==='generic');   // 범용 → 월드 1~5(일반·일반·미니 보스·보스) → 월드 6(보스)
