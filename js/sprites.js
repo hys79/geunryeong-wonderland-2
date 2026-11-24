@@ -154,7 +154,7 @@ function drawBerrySpin(g,x,y,t,face){
     for(const r of [8,10,12,14])R(g,`rgba(255,255,255,${al})`,Math.round(mx+Math.cos(aa)*r),Math.round(my+Math.sin(aa)*r*0.8),1,1)}
   holdBone(g,mx,my,a,11);
 }
-function drawBerryAtk(g,x,y,kind,t){   // 반복 재생용 (상점 등)
+function drawBerryAtk(g,x,y,kind,t){   // 반복 재생용 (업그레이드 화면 등)
   const T=kind==='melee'?0.9:1.3;drawBerryAtkP(g,x,y,kind,(t%T)/T,t,'r',false);
 }
 

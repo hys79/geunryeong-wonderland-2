@@ -15,7 +15,7 @@ const G={
   state:'title', time:0, ui:1,
   coins:0,                                   // 꿈조각 (영구 재화)
   prog:newProg(),
-  up:{hp:1,weapon:1,aspd:1,energy:1,skill:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 상점에는 없음)
+  up:{hp:1,weapon:1,aspd:1,energy:1,skill:1,bed:1},   // 베리 강화 레벨 1~7 (bed = 근령이 체력, 현재 업그레이드 화면에는 없음)
   unitLv:UNITS.map(()=>1),                   // 유닛 레벨 (1~6)
   selWorld:0, selRound:0,                    // 레벨 선택 화면 / 현재 라운드
   sc:{},                                     // 이미 본 컷신 id

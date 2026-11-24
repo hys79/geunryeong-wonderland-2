@@ -1,5 +1,5 @@
 'use strict';
-/* 메뉴 화면: 메인 메뉴 · 레벨 선택 · 상점 · 결과 */
+/* 메뉴 화면: 메인 메뉴 · 레벨 선택 · 업그레이드 · 결과 */
 
 const clearedCount=w=>G.prog[w].filter(s=>s>0).length;
 const totalCleared=()=>WORLDS.reduce((a,_,i)=>a+clearedCount(i),0);
@@ -130,7 +130,7 @@ function drawLevels(){
   title('레벨 선택','월드를 고르고 전구를 켜러 가자');
   coinPill(16,12,130);
   button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
-  button(158,528,110,38,'상점',openShop,{style:'secondary',size:15});
+  button(158,528,110,38,'업그레이드',openShop,{style:'secondary',size:15});
   // 왼쪽: 월드 목록
   WORLDS.forEach((W,i)=>{
     const open=worldUnlocked(i),sel=G.selWorld===i,y=112+i*50;
@@ -174,7 +174,7 @@ function drawLevels(){
   if(!worldUnlocked(w))txt(w===7?'월드 6을 클리어하면 열려요':'이전 월드의 보스를 먼저 쓰러뜨리자',px+pw/2,py+ph-28,14,C.sub,'center','','normal');
 }
 
-/* ---------- 상점 (업그레이드) ---------- */
+/* ---------- 업그레이드 ---------- */
 const lvText=lv=>lv>=CFG.UP_MAX?'Lv MAX':`Lv ${lv}`;   // 최종 레벨(7)은 Lv MAX 로 표기
 function buyUp(id){
   const lv=G.up[id];if(lv>=CFG.UP_MAX){sfx.no();return}
@@ -202,7 +202,7 @@ function upStats(id,lv){
 }
 function upPreview(id,lv){return lv>=CFG.UP_MAX?upStats(id,lv)+'  (MAX)':`${upStats(id,lv)}  →  ${upStats(id,lv+1)}`}
 
-/* 상점 항목 목록: 탭 0 = 베리(강화 5종), 탭 1 = 꿈 친구들(유닛 7종) */
+/* 업그레이드 항목 목록: 탭 0 = 베리(강화 5종), 탭 1 = 꿈 친구들(유닛 7종) */
 function shopItems(tab){
   if(tab===0){
     const mk=(u,pose)=>({name:u.name,desc:u.desc,lv:G.up[u.id],max:CFG.UP_MAX,base:1,price:berryPrice(u.id,G.up[u.id]),buy:()=>buyUp(u.id),pose,pv:upPreview(u.id,G.up[u.id])});
@@ -484,7 +484,7 @@ function infoRowsUnit(i,known=true,withNext=false){
   if(!known)return [...LABELS,'특수 능력'].map(l=>[l,'???']);
   const u=UNITS[i],k=stat.unitScale(i),lv=G.unitLv[i],bomb=u.kind==='bomb';
   const hp=Math.round(u.hp*k),atk=Math.round(u.atk*k);
-  const nx=withNext&&lv<CFG.UP_MAX,k2=1+CFG.UNIT_LV_STAT*lv,hpN=Math.round(u.hp*k2),atkN=Math.round(u.atk*k2),cdN=u.cd*(1-CFG.UNIT_LV_CD*lv);   // 업그레이드 상점: 다음 레벨 수치 미리보기
+  const nx=withNext&&lv<CFG.UP_MAX,k2=1+CFG.UNIT_LV_STAT*lv,hpN=Math.round(u.hp*k2),atkN=Math.round(u.atk*k2),cdN=u.cd*(1-CFG.UNIT_LV_CD*lv);   // 업그레이드 화면: 다음 레벨 수치 미리보기
   const rows=[
     ['역할',u.role],
     ['레벨',lv>=CFG.UP_MAX?'Lv MAX':`Lv ${lv} / ${CFG.UP_MAX}`],
