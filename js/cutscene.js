@@ -109,7 +109,7 @@ function updateCut(dt){
   const b=C.block;
   if(b==='say'){const s=C.say;if(s&&s.n<s.text.length)s.n=Math.min(s.text.length,s.n+dt*40)}
   else if(b==='wait'){C.wait-=dt;if(C.wait<=0){C.block=null;C.i++;runSteps()}}
-  else if(b==='title'){C.title.t+=dt;if(C.title.t>=2.6){C.title=null;C.block=null;C.i++;runSteps()}}
+  else if(b==='title'){if(C.fade<0.25||C.title.t>=99)C.title.t+=dt;if(C.title.t>=2.6){C.title=null;C.block=null;C.i++;runSteps()}}
   else if(b==='move'){if(!cutMoving()){C.block=null;runSteps()}}
   else if(b==='vanish'){if(!C.actors.some(a=>a.vanish)){C.block=null;runSteps()}}
 }
@@ -177,7 +177,10 @@ function storyThumb(id){
   drawCutBgOf(sc.bg,1.2);
   for(const a of actors)drawCutActor(a,1.2);
   const g=cvs.getContext('2d');g.imageSmoothingEnabled=false;
-  g.drawImage(wc,0,22,VW,108,0,0,THUMB_W,THUMB_H);
+  const xs=actors.map(a=>a.x),mn=Math.min(...xs)-16,mx=Math.max(...xs)+36;   // 캐릭터가 모인 가로 범위 (전구·침대 폭 포함)
+  const cw=clamp(mx-mn,104,205),ch=cw*THUMB_H/THUMB_W;                          // 최소 104 → 캐릭터가 크게 보이도록 확대
+  const sx=clamp((mn+mx)/2-cw/2,0,VW-cw),sy=clamp(CUT_GY-ch*0.74,0,VH-ch);
+  g.drawImage(wc,sx,sy,cw,ch,0,0,THUMB_W,THUMB_H);
   if(sc.light==='night'){g.fillStyle='rgba(18,26,70,.32)';g.fillRect(0,0,THUMB_W,THUMB_H)}
   else if(sc.light==='dark'){g.fillStyle='rgba(6,6,26,.45)';g.fillRect(0,0,THUMB_W,THUMB_H)}
   return THUMB_CACHE[id]=cvs;
@@ -224,17 +227,17 @@ function drawCutscene(){
     mg.save();mg.globalAlpha=Math.min(1,(1.3-e.t)*3);txt(e.ch,Math.round(sx),Math.round(sy),30,EMOTE_COL[e.ch]||'#fff','center',C.deepStroke||'#14262c');mg.restore();
   }
   if(C.flash>0){mg.fillStyle=`rgba(255,255,255,${Math.min(1,C.flash*1.2).toFixed(2)})`;mg.fillRect(0,0,960,576)}
+  if(C.fade>0){mg.fillStyle=`rgba(4,8,12,${Math.min(1,C.fade).toFixed(2)})`;mg.fillRect(0,0,960,576)}   // 화면 페이드 (글자 아래)
   // 제목 카드
   if(C.title){
     const t=C.title.t,a=Math.min(1,t*2.2,(2.6-t)*2.2);
     mg.fillStyle=`rgba(8,16,22,${(0.78*Math.max(0,a)).toFixed(2)})`;mg.fillRect(0,0,960,576);
     mg.save();mg.globalAlpha=Math.max(0,a);
-    txt(C.title.main,480,262,42,C.cream,'center',C.deep);R(mg,C.amber,438,292,84,4);
-    if(C.title.sub)txt(C.title.sub,480,328,18,'#d9e8e4','center','#14262c','normal');
+    txt(C.title.main,480,262,42,'#ffffff','center','#050b0f');R(mg,C.amber,438,292,84,4);
+    if(C.title.sub)txt(C.title.sub,480,328,19,'#f1f7f5','center','#050b0f','normal');
     mg.restore();
   }
   if(C.say)drawCutDialogue(C.say);
-  if(C.fade>0){mg.fillStyle=`rgba(4,8,12,${Math.min(1,C.fade).toFixed(2)})`;mg.fillRect(0,0,960,576)}
   if(!C.closing){
     button(776,16,108,34,'건너뛰기',skipScene,{style:'secondary',size:14});
     if(C.queue.length>0)button(740,56,144,30,'모두 건너뛰기',skipAllScenes,{style:'secondary',size:13});
