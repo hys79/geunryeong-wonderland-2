@@ -23,7 +23,7 @@ addEventListener('keydown',e=>{
     if(UI.confirm)UI.confirm=null;
     else if(UI.settingsOpen)closeSettings();
     else if(G.state==='shop')G.state=G.shopFrom;
-    else if(G.state==='levels'||G.state==='codex'||G.state==='help')G.state='title';
+    else if(G.state==='levels'||G.state==='codex'||G.state==='help'||G.state==='story')G.state='title';
     else UI.settingsOpen=true;
     return;
   }
@@ -113,6 +113,7 @@ function frame(now){
     case 'help':drawHelp();break;
     case 'result':drawResult();break;
     case 'cutscene':drawCutscene();break;
+    case 'story':drawStory();break;
     case 'play':if(!UI.settingsOpen)updateBattle(dt*(DBG.enabled?DBG.speed:1));drawPlay();break;
   }
   drawSettingsButton();drawSettingsPanel();drawConfirm();

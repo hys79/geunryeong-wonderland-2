@@ -725,7 +725,9 @@ function openResult(){
   }
   const coins=rewards.reduce((a,r)=>a+r.val,0);
   G.coins+=coins;save();
-  G.result={win,stars,starFlags,coins,rewards,info,scenes:newScenes.filter(id=>!G.sc[id]),kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
+  const freshScenes=newScenes.filter(id=>!G.sc[id]),joinScenes=freshScenes.filter(id=>/^u\d$/.test(id));   // 꿈 친구 합류 장면은 클리어 직후 바로, 나머지는 결과 화면의 버튼을 누를 때
+  G.result={win,stars,starFlags,coins,rewards,info,scenes:freshScenes.filter(id=>!joinScenes.includes(id)),kills:B.kills,timeTip:win?(()=>{const tr=timeReward(info,0),m=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;return `만점 ${m(tr.par)} 이내 · ${m(tr.lim)} 넘으면 0`})():''};G.B=null;G.state='result';G.time=0;
+  if(joinScenes.length)playScenes(joinScenes,()=>{G.state='result';G.time=0});   // 컷신이 끝나면 결과 화면
 }
 function nextRound(){   // 결과 → 다음 라운드(있으면) 또는 레벨 선택
   const {w,r}=G.result.info,W=WORLDS[w];

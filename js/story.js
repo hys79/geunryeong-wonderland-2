@@ -43,6 +43,18 @@ function clearScene(w,narr,lines){
   };
 }
 
+/* 메인 메뉴 "스토리"에서 다시 볼 수 있는 장 목록 (장의 첫 장면을 한 번 보면 열림) */
+const STORY_CHAPTERS=[
+  {name:'프롤로그',sub:'근령이의 방',scenes:['intro']},
+  {name:'1장',sub:'낮잠 초원',scenes:['u1','c1']},
+  {name:'2장',sub:'모래시계 사막',scenes:['u2','c2']},
+  {name:'3장',sub:'서릿발 설원',scenes:['u3','c3']},
+  {name:'4장',sub:'몽환의 정글',scenes:['u4','c4']},
+  {name:'5장',sub:'잿불 폐품장',scenes:['u5','c5']},
+  {name:'6장',sub:'어두운 골목',scenes:['u6']},
+  {name:'엔딩',sub:'마지막 전구',scenes:['ending','nightmare']},
+];
+
 const STORY={
   /* ------------------------------------------------ 프롤로그 */
   intro:{

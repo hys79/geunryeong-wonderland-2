@@ -53,12 +53,35 @@ function drawTitle(){
 
   const prog=totalCleared()>0;
   button(370,478,220,46,prog?'이어하기':'시작하기',startGame,{style:'primary',size:19});
-  button(320,532,100,36,'업그레이드',openShop,{style:'secondary',size:14});
-  button(430,532,100,36,'도감',()=>{G.state='codex';codexFront()},{style:'secondary',size:15});
-  button(540,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
+  button(265,532,100,36,'업그레이드',openShop,{style:'secondary',size:14});
+  button(375,532,100,36,'도감',()=>{G.state='codex';codexFront()},{style:'secondary',size:15});
+  button(485,532,100,36,'스토리',()=>{G.state='story'},{style:'secondary',size:15});
+  button(595,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
   coinPill(16,12,140);
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
 }
+
+/* ---------- 스토리 (본 장면 다시 보기) ---------- */
+function drawStory(){
+  menuBg(G.time);
+  txt('스토리',480,42,36,C.cream,'center',C.deep);R(mg,C.amber,462,66,36,4);
+  coinPill(16,12,130);
+  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  const seen=STORY_CHAPTERS.filter(c=>G.sc[c.scenes[0]]).length;
+  txt(`본 이야기 ${seen} / ${STORY_CHAPTERS.length}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
+  const cw=420,ch=84,gx=24,x0=(960-cw*2-gx)/2,y0=124;
+  STORY_CHAPTERS.forEach((c,i)=>{
+    const open=!!G.sc[c.scenes[0]],x=x0+(i%2)*(cw+gx),y=y0+Math.floor(i/2)*(ch+16);
+    button(x,y,cw,ch,'',()=>{if(open)replayChapter(c)},{style:open?'card':'soft',disabled:!open,
+      draw:(bx,by,bw,bh)=>{
+        txt(open?c.name:'???',bx+24,by+30,24,open?C.ink:C.sub,'left','');
+        txt(open?c.sub:'아직 만나지 못한 이야기예요',bx+24,by+60,15,open?C.teal:C.sub,'left','','normal');
+        if(open){txt('▶ 다시 보기',bx+bw-22,by+bh/2,15,C.amber,'right','')}
+      }});
+  });
+}
+/* 이미 본 장면만 순서대로 다시 재생하고, 끝나면 스토리 목록으로 */
+function replayChapter(c){playScenes(c.scenes.filter(id=>G.sc[id]),()=>{G.state='story'})}
 
 /* 시작하기 / 이어하기: 처음 시작하면 프롤로그 컷신부터 */
 function startGame(){
