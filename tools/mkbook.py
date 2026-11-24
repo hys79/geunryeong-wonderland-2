@@ -64,6 +64,7 @@ def val(key, label, v, note='', fmt=None):
 head(ws, 3, ['항목', '값', '설명'])
 sect('맵 · 시점')
 val('LANE', '라운드 길이(px)', C['LANE_LEN'], '예전 480 → 336 → 400')
+val('ENEMY_HP_MUL', '적 체력 추가 배율 (보스 제외)', C['ENEMY_HP_MUL'], '일반·월드 특수·미니 보스 체력에 곱함. 보스는 목표 시간 공식과 묶여 제외')
 val('ENEMY_SPEED', '적 이동 속도 배율', C['ENEMY_SPEED'], '맵 길이에 맞춰 줄여 침대까지 걸리는 시간 유지. 적 데이터의 이동 속도에 미리 곱함')
 val('CAM', '기본 시점에서 베리의 화면 위치', C['CAM_BERRY'], '0.5 = 중앙, 작을수록 왼쪽(앞이 더 보임)')
 sect('베리')
@@ -195,7 +196,7 @@ for i, e in enumerate(ENEMIES):
     put(ws, rr, 1, e['id']); put(ws, rr, 2, e['name'], f_bold); put(ws, rr, 3, KIND[e['kind']]); put(ws, rr, 4, e['world'] if e['kind'] != 'generic' else '-')
     put(ws, rr, 5, e['rawHp'], f_in); put(ws, rr, 6, e['rawAtk'], f_in); put(ws, rr, 7, e['rawSpd'], f_in)
     put(ws, rr, 8, e['range'], f_in); put(ws, rr, 9, e['int'], f_in, '0.0')
-    hp = f"'월드 배율'!$C${wr}*E{rr}"; at = f"'월드 배율'!$D${wr}*F{rr}"
+    hp = f"'월드 배율'!$C${wr}*E{rr}" + ('' if e['kind'] == 'boss' else f"*{REF['ENEMY_HP_MUL']}"); at = f"'월드 배율'!$D${wr}*F{rr}"
     put(ws, rr, 10, f"=IF({hp}<10,MAX(1,ROUND({hp},0)),ROUND({hp}/5,0)*5)", fmt='#,##0')
     put(ws, rr, 11, f"=IF({at}<10,MAX(1,ROUND({at},0)),ROUND({at}/5,0)*5)", fmt='#,##0')
     put(ws, rr, 12, f"=ROUND(G{rr}*{REF['ENEMY_SPEED']},1)", fmt='0.0')

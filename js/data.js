@@ -260,7 +260,7 @@ function bakeEnemies(){
     if(!e.impl)continue;
     if(e.rawHp==null){e.rawHp=e.hp;e.rawAtk=e.atk;e.rawSpd=e.spd}
     const w=e.kind==='generic'?1:e.world;
-    e.hp=r5(e.rawHp*CFG.WORLD_HP[w]);e.atk=r5(e.rawAtk*CFG.WORLD_ATK[w]);e.spd=Math.round(e.rawSpd*CFG.ENEMY_SPEED*10)/10;   // 이동 속도는 맵 길이에 맞춰 줄임
+    e.hp=r5(e.rawHp*CFG.WORLD_HP[w]*(e.kind==='boss'?1:CFG.ENEMY_HP_MUL));e.atk=r5(e.rawAtk*CFG.WORLD_ATK[w]);e.spd=Math.round(e.rawSpd*CFG.ENEMY_SPEED*10)/10;   // 이동 속도는 맵 길이에 맞춰 줄임
   }
 }
 bakeEnemies();
