@@ -103,7 +103,11 @@ function enterRound(w,r){
 
 /* 시작하기 / 이어하기: 처음 시작하면 프롤로그 컷신부터 */
 function startGame(){
-  const go=()=>{G.state='levels';if(!worldUnlocked(G.selWorld))G.selWorld=0};
+  const go=()=>{   // 이어하기: 가장 최근에 플레이한 월드, 없으면(옛 저장) 가장 최근에 해금된 월드
+    let w=G.focusW;
+    if(!Number.isInteger(w)||!WORLDS[w]||!worldUnlocked(w)){w=0;for(let i=WORLDS.length-1;i>=0;i--)if(worldUnlocked(i)){w=i;break}}
+    G.selWorld=w;G.state='levels';
+  };
   playScenes(missedScenes(),go);
 }
 /* 아직 안 본 이야기: 처음이면 프롤로그, 이미 깬 라운드가 열어 주는 장면(컷신 추가 전에 진행한 저장 데이터 포함)을 순서대로 */

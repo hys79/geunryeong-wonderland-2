@@ -55,7 +55,7 @@ const stat={
 
 /* ---------- 저장 ---------- */
 const SAVE_KEY='geunryeong2_save', SAVE_VER=2;   // v2: 베리·친구 레벨 1~7 (v1 베리 레벨은 0~6)
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,coins:G.coins,prog:G.prog,up:G.up,unitLv:G.unitLv,seen:G.seen,sc:G.sc,aud:AUD}))}catch(e){}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,coins:G.coins,prog:G.prog,up:G.up,unitLv:G.unitLv,seen:G.seen,sc:G.sc,focusW:G.focusW,aud:AUD}))}catch(e){}}
 function load(){try{
   const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!s)return;
   if(s.aud){for(const k of ['music','sfx'])if(typeof s.aud[k]==='number')AUD[k]=s.aud[k];
@@ -68,10 +68,11 @@ function load(){try{
   for(const k in G.up)G.up[k]=clamp((((su[k])|0)+mig)||1,1,CFG.UP_MAX);
   if(s.seen&&typeof s.seen==='object')G.seen=s.seen;
   if(s.sc&&typeof s.sc==='object')G.sc=s.sc;
+  if(Number.isInteger(s.focusW))G.focusW=s.focusW;
   if(Array.isArray(s.unitLv))UNITS.forEach((u,i)=>{G.unitLv[i]=clamp(s.unitLv[i]|0||1,1,CFG.UP_MAX)});
 }catch(e){}}
 function wipeAll(){
   G.coins=0;G.prog=newProg();for(const k in G.up)G.up[k]=1;G.unitLv=UNITS.map(()=>1);
-  G.seen={};G.sc={};G.selWorld=0;G.selRound=0;G.state='title';save();
+  G.seen={};G.sc={};G.focusW=undefined;G.selWorld=0;G.selRound=0;G.state='title';save();
 }
 load();

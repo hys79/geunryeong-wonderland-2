@@ -12,7 +12,7 @@ function nmInit(info){const R=WORLD_RULES[info.w],rule=R&&R.nm;return rule&&rule
 function iceLocked(){const B=G.B;return !!(B.info.boss&&!B.bossDead)}
 function startRound(w,r){
   const info=roundInfo(w,r),ice=iceHpFor(info);
-  G.selWorld=w;G.selRound=r;
+  G.selWorld=w;G.selRound=r;G.focusW=w;   // 가장 최근에 플레이한 월드 (이어하기에서 열림)
   G.B={info,t:0,
     berry:{side:'a',x:90,hp:stat.berryHp(),max:stat.berryHp(),face:'r',moving:false,ph:0,cdT:0,atk:null,hurt:0,sk:null,skCd:0,skCdMax:1},
     bed:{hp:stat.bedHp(),max:stat.bedHp(),hurt:0,pain:0},
@@ -771,6 +771,7 @@ function openResult(){
     const old=G.prog[info.w][info.r];
     G.prog[info.w][info.r]=Math.max(old,stars);
     if(old===0)rewards.push({label:'첫 클리어 보너스',val:CFG.FIRST_CLEAR});
+    if(old===0&&info.r===WORLDS[info.w].rounds-1&&info.w<WORLDS.length-1&&worldUnlocked(info.w+1))G.focusW=info.w+1;   // 새로 해금된 월드가 가장 최근 기준이 됨
     if(old===0&&info.w>=1&&info.w<=6){   // 처음 클리어한 라운드가 열어 주는 이야기: 월드 1라운드 = 새 꿈 친구가 찾아옴, 월드 보스 = 클리어 컷신 (6-6은 엔딩)
       if(info.r===0)newScenes.push('u'+info.w);
       if(info.r===WORLDS[info.w].rounds-1)newScenes.push(...(info.w<=5?['c'+info.w]:['ending','nightmare']));
