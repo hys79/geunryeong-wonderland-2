@@ -73,7 +73,7 @@ const UNIT_AI={
   hotpack:  {range:12,spd:40,int:1.0,kind:'bomb',  flavor:'겨울밤의 핫팩. 적진 한가운데로 달려가 펑! 돌진 도중에 쓰러지면 그 자리에서 터져 버린다.'},
   star:     {range:90,spd:14,int:2.5,kind:'aoe',   flavor:'근령이가 제일 좋아하는 그 동글동글한 친구가 꿈속에 찾아왔다. 느린 별빛 구슬로 적을 한꺼번에 쓸어버린다.'},
 };
-UNITS.forEach(u=>Object.assign(u,UNIT_AI[u.id]));
+UNITS.forEach(u=>{Object.assign(u,UNIT_AI[u.id]);if(u.rawHp==null)u.rawHp=u.hp;u.hp=Math.round(u.rawHp*CFG.UNIT_HP_MUL)});
 
 /* 적 도감/전투 데이터. impl=전투에 구현됨(스탯 있음). 구현 안 된 적은 도감에서 ??? 로만 표시.
    kind: generic(범용) | world(월드 특수) | elite(미니 보스) | boss */
