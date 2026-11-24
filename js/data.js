@@ -106,7 +106,7 @@ const ENEMIES=[
    desc:'모래 폭풍을 뭉쳐 던지는 마법사. 떨어진 자리에서 모래 폭풍이 넓게 터진다.',callout:'모래 폭풍을 던지는 마법사야! 한 방에 여럿이 맞겠어!'},
   {id:'jackal',name:'자칼 수호자', kind:'elite',world:2,impl:true,hp:680,atk:18,range:16,spd:10,int:1.8,rtype:'근접',kbResist:0.4,
    rage:{hp:0.5,dur:10,mul:1.5},
-   desc:'황금 투구를 쓴 거대한 자칼 수호자. 체력이 절반 이하가 되면 분노해서 10초 동안 공격력이 50% 오른다.',callout:'저 자칼 머리... 근령이가 다른 게임에서 자주 보던 개 아저씨 같은데?'},
+   desc:'황금 투구를 쓴 거대한 자칼 수호자. 체력이 절반 이하가 되면 분노해서 10초 동안 공격력이 50% 오른다.',callout:'저 자칼 머리... 근령이가 하던 게임에서 가끔 본 개 아저씨 같은데?'},
   {id:'snowy', name:'눈뭉이',      kind:'world',world:3,impl:true,hp:46,atk:8,range:58,spd:15,int:1.9,rtype:'원거리',shot:'spear',shotSpeed:95,shotH:11,shotX:9,
    desc:'고드름 창을 던지는 동글동글한 눈덩이 병사. 중간 거리에서 꾸준히 창을 날린다.',callout:'저 동글동글한 창 든 친구... 근령이가 좋아하던 게임에 나오던 애랑 닮았어!'},
   {id:'eye',   name:'외눈 눈알이', kind:'world',world:3,impl:true,hp:26,atk:11,range:92,spd:12,int:3.1,rtype:'원거리',shot:'beam',shotSpeed:300,shotH:13,shotX:8,
