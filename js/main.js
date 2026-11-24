@@ -109,7 +109,16 @@ function moodFor(){
   return 'w'+Math.max(1,i.w);
 }
 let last=performance.now();
+let frameErr=0;
+/* 한 프레임에서 예외가 나도 루프가 멈추지 않게 보호: 다음 프레임을 먼저 예약하고, 연속으로 오류가 나면 안전하게 메인 화면으로 복귀 */
 function frame(now){
+  requestAnimationFrame(frame);
+  try{frameBody(now);frameErr=0}catch(e){
+    console.error(e);
+    if(++frameErr>=5){frameErr=0;UI.settingsOpen=false;UI.confirm=null;CUT=null;G.B=null;G.state='title'}
+  }
+}
+function frameBody(now){
   const dt=Math.min(0.05,(now-last)/1000);last=now;
   mg.setTransform(G.ui,0,0,G.ui,0,0);mg.imageSmoothingEnabled=false;
   UI.buttons.length=0;UI.sliders.length=0;UI.hover=false;
@@ -129,6 +138,5 @@ function frame(now){
   drawSettingsButton();drawSettingsPanel();drawConfirm();
   if(DBG.enabled)drawDebug();
   cv.style.cursor=UI.hover?'pointer':'default';
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -43,8 +43,11 @@ function ensureAudio(){
 
 /* ---------- 효과음 ---------- */
 let sfxBoost=1;   // 효과음 배율 (sfx 호출 동안만 적용)
+/* 0.1초 동안 동시에 울릴 수 있는 소리 수 제한 (난전에서 소리가 과하게 쌓여 끊기거나 지직거리는 것 방지) */
+let sfxWin=0,sfxCnt=0;
+function sfxOk(){const t=AC.currentTime;if(t-sfxWin>0.1){sfxWin=t;sfxCnt=0}return ++sfxCnt<=16}
 function beep(f,d,type='square',v=0.07,slide=0){
-  if(!AC)return;v*=sfxBoost;
+  if(!AC||!sfxOk())return;v*=sfxBoost;
   const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);
   if(slide)o.frequency.linearRampToValueAtTime(f+slide,t+d);
@@ -54,7 +57,7 @@ function beep(f,d,type='square',v=0.07,slide=0){
 /* 잡음(흙 긁는 소리 등): 필터를 거친 짧은 노이즈 */
 let noiseBuf=null;
 function noise(d,v=0.08,freq=900,q=1,slideTo=0){
-  if(!AC)return;v*=sfxBoost;
+  if(!AC||!sfxOk())return;v*=sfxBoost;
   if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
   s.buffer=noiseBuf;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(freq,t);

@@ -47,7 +47,6 @@ const BERRY_UPS=[
   {id:'energy',name:'꿈 에너지',   desc:'꿈 에너지 생성 속도'},
   {id:'skill', name:'스킬',        desc:'우클릭 휠윈드: 피해·쿨다운'},
 ];
-const BED_UP={id:'bed',name:'근령이',desc:'근령이 최대 체력 증가'};
 /* 강화 가격: 현재 레벨(1~6) → 다음 레벨. 베리·꿈 친구 모든 항목이 같은 가격표(CFG.PRICE) */
 const upgradePrice=lv=>CFG.PRICE[lv-1];
 const berryPrice=(id,lv)=>upgradePrice(lv);

@@ -136,16 +136,16 @@ function withScenes(fn){
 }
 /* 클리어 후 "다음": 지난번 "다음" 이후 강화를 하나도 안 했는데 살 수 있는 강화가 있으면, 강화 없이 넘어갈지 물어봄.
    한 번 물어본 뒤에는 강화를 한 번이라도 할 때까지 다시 묻지 않음 (G.nudge = {lv: 그때의 강화 총합, asked}) */
-const upgradeTotal=()=>Object.keys(G.up).reduce((a,k)=>a+(k==='bed'?0:G.up[k]),0)+G.unitLv.reduce((a,l)=>a+l,0);
+const upgradeTotal=()=>Object.keys(G.up).reduce((a,k)=>a+G.up[k],0)+G.unitLv.reduce((a,l)=>a+l,0);
 function cheapestUpgrade(){   // 지금 살 수 있는 가장 싼 강화 가격 (최대 레벨/잠긴 친구는 제외). 없으면 Infinity
   let m=Infinity;
-  for(const k of Object.keys(G.up))if(k!=='bed'&&G.up[k]<CFG.UP_MAX)m=Math.min(m,upgradePrice(G.up[k]));
+  for(const k of Object.keys(G.up))if(G.up[k]<CFG.UP_MAX)m=Math.min(m,upgradePrice(G.up[k]));
   UNITS.forEach((u,i)=>{if(unitUnlocked(i)&&G.unitLv[i]<CFG.UP_MAX)m=Math.min(m,upgradePrice(G.unitLv[i]))});
   return m;
 }
 function askUpgradeFirst(go){
   const tl=upgradeTotal();
-  if(!G.nudge)G.nudge={lv:UNITS.length+Object.keys(G.up).length-1,asked:false};   // 처음에는 모든 강화가 1레벨인 상태가 기준
+  if(!G.nudge)G.nudge={lv:UNITS.length+Object.keys(G.up).length,asked:false};   // 처음에는 모든 강화가 1레벨인 상태가 기준
   const N=G.nudge,upgraded=tl!==N.lv;
   if(upgraded)N.asked=false;
   N.lv=tl;save();
@@ -417,6 +417,7 @@ function codexEntries(tab){
 }
 const cdc=document.createElement('canvas');cdc.width=64;cdc.height=64;const cdg=cdc.getContext('2d',{willReadFrequently:true});   // 적 도감용 (키 큰 적도 안 잘리게 spr보다 크게)
 const CODEX_SC={b6:1.7},CODEX_BB={};
+const CODEX_TILE={};   // 도감 적 칸 정지 그림 캐시
 function codexSprite(en,t){   // 도감 항목 그림을 그리고 (캔버스, 잘라낼 영역 sx/sy/sw/sh)를 돌려줌. 적은 실제 그려진 영역만 잘라 정수 배율로 확대(번짐 없음)
   if(en.tab===1){
     cdg.clearRect(0,0,64,64);
@@ -476,8 +477,13 @@ function drawCodex(){
     button(x,y,ts,ts,'',()=>{G.codexSel[tab]=i;sfx.click()},{style:on?'primary':(en.known?'card':'soft'),
       draw:(bx,by,bw,bh)=>{
         if(!en.known){txt('?',bx+bw/2,by+bh/2+1,enemy?24:30,C.sub,'center','','normal');return}
-        const cs=codexSprite(en,G.time*0.8);
         mg.imageSmoothingEnabled=false;
+        if(enemy&&!on){   // 선택되지 않은 적 칸은 첫 프레임을 한 번만 만들어 두고 재사용 (매 프레임 37마리를 다시 그리지 않도록)
+          const key=en.id+(en.known?'':'?');let c=CODEX_TILE[key];
+          if(!c){const cs0=codexSprite(en,0.4);c=CODEX_TILE[key]=document.createElement('canvas');c.width=cs0.sw;c.height=cs0.sh;c.getContext('2d').drawImage(cs0.cv,cs0.sx,cs0.sy,cs0.sw,cs0.sh,0,0,cs0.sw,cs0.sh)}
+          const k=Math.min(2,46/c.width,46/c.height),dw=Math.round(c.width*k),dh=Math.round(c.height*k);mg.drawImage(c,Math.round(bx+bw/2-dw/2),Math.round(by+bh-3-dh),dw,dh);return;
+        }
+        const cs=codexSprite(en,G.time*0.8);
         if(enemy){const k=Math.min(2,46/cs.sw,46/cs.sh),dw=Math.round(cs.sw*k),dh=Math.round(cs.sh*k);mg.drawImage(cs.cv,cs.sx,cs.sy,cs.sw,cs.sh,Math.round(bx+bw/2-dw/2),Math.round(by+bh-3-dh),dw,dh)}
         else mg.drawImage(spr,12,1,24,22,bx+8,by+8,56,51);
       }});

@@ -98,7 +98,8 @@ function nextScene(){
 /* ---------- 갱신 ---------- */
 function updateCut(dt){
   const C=CUT;C.t+=dt;
-  if(C.holdT>0){C.holdT-=dt;C.fade=1;C.fadeTo=0;if(C.holdT<=0){C.holdT=0;runSteps()}return}   // 암전 뜸들이기 중
+  if(C.holdT>0){if(C.closing){C.holdT=0;nextScene();return}   // 암전 중 건너뛰기
+    C.holdT-=dt;C.fade=1;C.fadeTo=0;if(C.holdT<=0){C.holdT=0;runSteps()}return}   // 암전 뜸들이기 중
   // 화면 페이드 (검정)
   const fs=C.fastClose?4:1.6;
   if(C.fade<C.fadeTo)C.fade=Math.min(C.fadeTo,C.fade+dt*fs);else if(C.fade>C.fadeTo)C.fade=Math.max(C.fadeTo,C.fade-dt*fs);
