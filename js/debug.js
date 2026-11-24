@@ -14,7 +14,7 @@ function toggleDebug(){const on=!DBG.enabled;DBG.enabled=on;DBG.fold=false;if(!o
 function drawDebug(){
   if(!DBG.enabled)return;
   txt('DEBUG',10,562,12,'rgba(255,255,255,.6)','left','');
-  const x=690,y=52,w=254,h=DBG.fold?40:418;
+  const x=690,y=52,w=254,h=DBG.fold?40:451;
   glass(x,y,w,h);
   txt('개발자 모드',x+w/2-14,y+22,16,C.cream,'center','');
   button(x+6,y+6,28,26,DBG.fold?'+':'−',()=>{DBG.fold=!DBG.fold},{style:'soft',size:15});   // 접기/펴기 (게임 화면을 가릴 때)
@@ -34,6 +34,7 @@ function drawDebug(){
   pair('꿈조각 +1000',()=>{G.coins+=1000;save()},'꿈조각 0',()=>{G.coins=0;save()});
   pair('월드 전부 해금',()=>{for(const p of G.prog)for(let i=0;i<p.length;i++)if(!p[i])p[i]=1;save()},'진행 초기화',()=>{wipeAll()});
   pair('도감 전부 열기',()=>{for(const e of ENEMIES)G.seen[e.id]=1;for(let w=1;w<G.prog.length;w++)if(!G.prog[w][0])G.prog[w][0]=1;save()},'도감 초기화',()=>{G.seen={};save()});   // 친구는 월드 1번째 라운드 클리어 처리로 해금
+  pair('스토리 전부 해금',()=>{STORY_ORDER.forEach(id=>G.sc[id]=1);save()},'스토리 초기화',()=>{G.sc={};save()});   // 스토리 화면에서 모든 장면을 바로 확인
   pair('베리 강화 MAX',()=>{for(const k in G.up)G.up[k]=CFG.UP_MAX;save()},'친구 Lv MAX',()=>{G.unitLv=UNITS.map(()=>CFG.UP_MAX);save()});
   txt(`꿈조각 ${G.coins}  ·  전구 ${totalCleared()}/${TOTAL_ROUNDS}`,x+w/2,ry()+8,13,C.cream,'center','','normal');
   row++;

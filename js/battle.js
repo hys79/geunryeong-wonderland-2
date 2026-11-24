@@ -20,6 +20,7 @@ function startRound(w,r){
     energy:5,cd:UNITS.map(()=>0),cdMax:UNITS.map((u,i)=>stat.unitCd(i)),units:[],enemies:[],shots:[],parts:[],zones:[],
     spawnT:3.5,lit:0,over:null,earned:0,kills:0,bubble:null,sfxT:0,shake:0,freeze:0,red:0,camX:clamp(90-VW*CFG.CAM_BERRY,0,CFG.LANE_LEN-VW),camFree:false,camTarget:0,
     lava:[],marks:[],lines:[],spawned:{},lastSp:{},nm:nmInit(info),boss:null,bossDead:false,banner:null,eliteDone:false};
+  if(info.w===0)G.B.tut=tutNew();   // 월드 0: 단계별 튜토리얼 안내
   const nm=G.B.nm;if(nm)G.B.banner={text:'악몽의 가호',sub:nm.rule.type==='random'?`${nm.rule.every}초마다 월드 1~5의 가호가 무작위로 발동!`:`${nm.rule.every}초마다 ${nm.rule.name}! (${nm.rule.desc})`,t:3.2};
   G.state='play';G.time=0;
 }
@@ -35,7 +36,7 @@ function summon(i){
   const B=G.B;if(!B||B.over||!unitUnlocked(i))return;
   const u=UNITS[i];
   if(B.cd[i]>0||B.energy<u.cost){sfx.no();return}
-  B.energy-=u.cost;B.cd[i]=B.cdMax[i]=stat.unitCd(i);
+  B.energy-=u.cost;B.cd[i]=B.cdMax[i]=stat.unitCd(i);if(B.tut)B.tut.summoned=true;
   const k=stat.unitScale(i);
   B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0,life:stat.life(i),lifeMax:stat.life(i),dying:false,fade:0});   // life: 남은 수명(초)
   sfx.summon();
@@ -597,6 +598,7 @@ function useSkill(wx){
   if(B.over||B.finale||b.sk||b.skCd>0||b.hp<=0||hasFx(b,'stun')){if(b&&!b.sk&&b.skCd>0)sfx.no();return false}
   const tx=clamp(clamp(wx,b.x-CFG.SKILL.reach,b.x+CFG.SKILL.reach),16,bulbFront());   // 최대 사거리 밖을 누르면 최대 사거리 끝에서 시전
   b.sk={phase:'dash',ox:b.x,tx,t:0,tick:0};
+  if(B.tut)B.tut.skill=true;
   b.skCd=b.skCdMax=stat.skillCd();b.atk=null;b.face=tx>=b.x?'r':'l';
   sfx.start();return true;
 }
@@ -698,7 +700,7 @@ function updateBattle(dt){
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max;if(DBG.godBed)B.bed.hp=B.bed.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
-  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);sweepDead();
+  updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);if(B.tut)tutUpdate(dt);sweepDead();
   B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생
   if(B.ice.hp<=0){B.ice.hp=0;finishRound(true)}
   else if(B.berry.hp<=0||B.bed.hp<=0)finishRound(false);

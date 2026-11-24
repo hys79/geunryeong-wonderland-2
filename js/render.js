@@ -374,7 +374,7 @@ function drawBattleHUD(){
   const thin=(x,label,v,col)=>{txt(label,x,34,11,C.cream,'left','','normal');mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(x+34,30,72,8);mg.fillStyle=col;mg.fillRect(x+34,30,Math.round(72*clamp(v,0,1)),8);borderRect(x+34,30,72,8,1,C.deep);txt(pct(v),x+138,34,11,C.cream,'right','','normal')};
   thin(340,'근령이',gv,gv>0.5?C.mint:gv>0.25?C.amber:'#e8504a');thin(486,B.info.boss?'보스':'얼음',iv,B.info.boss?'#e0715a':'#8fd0ee');
   drawMinimap(340,46,280,6);
-  if(B.camFree)button(395,94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
+  if(B.camFree)button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const mm=Math.floor(B.t/60),ss=Math.floor(B.t%60),par=parTime(B.info);   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     glass(16,12,96,BOX_H);txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,64,12+BOX_H/2,17,C.cream,'center','');
@@ -478,6 +478,7 @@ function drawPlay(){
   if(!B.over)drawBerryHp(ox,oy);
   drawBattleHUD();
   if(B.nm)drawNmHud(B);
+  if(B.tut)drawTutorial();   // 튜토리얼 안내
   if(B.banner&&B.banner.t>0&&!B.over){   // 중앙 배너 (악몽의 가호 / 보스 등장)
     mg.save();mg.globalAlpha=Math.min(1,B.banner.t*2);
     txt(B.banner.text,480,186,36,C.cream,'center','#3b2a66');txt(B.banner.sub,480,224,16,'#e8d8ff','center','#3b2a66');mg.restore();
