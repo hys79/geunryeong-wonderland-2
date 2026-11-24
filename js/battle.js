@@ -79,7 +79,10 @@ function dmg(ent,d,dir=0,o={}){
     if(o.kb&&ent.side==='a')ent.kbv=(ent.kbv||0)+dir*Math.max(o.kb,CFG.ALLY_KB)*(1-(ent.kbResist||0));
     ent.hp-=d;B.parts.push({x:ent.x+(Math.random()-.5)*8,y:-16,vx:0,vy:-24,g:30,life:0.55,max:0.55,num:Math.max(1,Math.round(d)),col:o.col||'#fff'});return;
   }
-  ent.hp-=d;ent.hurt=0.16;ent.kbv=(ent.kbv||0)+dir*(ent.side==='a'?Math.max(o.kb||0,CFG.ALLY_KB):(o.kb===undefined?45:o.kb))*(1-(ent.kbResist||0));   // 아군은 어떤 피해를 받아도 최소한 약한 넉백(CFG.ALLY_KB)을 받음
+  ent.hp-=d;ent.hurt=0.16;
+  /* 적은 공격 동작(준비·연속타·도약·돌진·방금 공격) 중에는 밀리지 않아 공격이 끊기지 않음. 밀린 직후에도 잠시 공격 사거리를 넉넉히 봐 줌(kbRec) */
+  const busy=ent.side==='e'&&(ent.slamT>0||ent.shockT>0||ent.dblT>0||ent.leapT>0||ent.dashing||ent.atkT>0);
+  if(!busy){ent.kbv=(ent.kbv||0)+dir*(ent.side==='a'?Math.max(o.kb||0,CFG.ALLY_KB):(o.kb===undefined?45:o.kb))*(1-(ent.kbResist||0));if(ent.side==='e')ent.kbRec=0.5}   // 아군은 어떤 피해를 받아도 최소한 약한 넉백(CFG.ALLY_KB)을 받음
   hitSfx(big);
   hitFx(ent.x,dir||1,d,ent.side==='e'?(big?'#ffd24a':'#fff6d0'):'#ff7a70',big,-9,!!o.nonum);
   if(o.shake)B.shake=Math.max(B.shake,o.shake);
@@ -510,7 +513,7 @@ function updateEnemies(dt){
   const B=G.B,ar=nmRule(),nmMul=(ar&&ar.mul)?ar.mul:1,nmRate=(ar&&ar.rate)?ar.rate:1;
   for(const e of B.enemies){
     const D=ENEMY_BY_ID[e.id];
-    e.ph+=dt;e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);e.protect=Math.max(0,(e.protect||0)-dt);
+    e.ph+=dt;e.kbRec=Math.max(0,(e.kbRec||0)-dt);e.atkT=Math.max(0,e.atkT-dt);e.hurt=Math.max(0,e.hurt-dt);e.sp=Math.max(0,(e.sp||0)-dt);e.protect=Math.max(0,(e.protect||0)-dt);
     updateFx(e,dt);
     if(e.shieldT>0){e.shieldT-=dt;if(e.shieldT<=0)e.shield=0}
     if(D.rage&&!e.rageUsed&&e.hp<=e.max*D.rage.hp){e.rageUsed=true;e.rageT=D.rage.dur;puff(e.x,-8,'#ff6a4a',12);B.shake=Math.max(B.shake,2)}   // 자칼 수호자: 체력 50% 이하에서 1회 분노
@@ -539,7 +542,7 @@ function updateEnemies(dt){
       e.sumCd-=dt;
       if(e.sumCd<=0){e.sumCd=D.summon.every;for(let i=0;i<D.summon.n;i++){const m=spawnEnemy(D.summon.id);m.x=e.x+6+i*9;if(D.summon.nr)m.noReward=true}}
     }
-    const tgt=D.rush?(Math.abs(B.berry.x-e.x)<=e.range?B.berry:null):nearest(allies(),e.x,e.range),atBed=e.x<=BED_X+e.range;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
+    const rg=e.range+(e.kbRec>0?16:0),tgt=D.rush?(Math.abs(B.berry.x-e.x)<=rg?B.berry:null):nearest(allies(),e.x,rg),atBed=e.x<=BED_X+rg;   // 돌격병은 아군 유닛을 무시하고 베리와 근령이만 노림
     if(tgt||atBed){
       e.hit=true;
       if(e.cdT<=0){
@@ -550,7 +553,7 @@ function updateEnemies(dt){
         if(D.double)e.dblT=0.25;
       }
     }else{
-      e.hit=false;e.combo=0;
+      e.hit=false;if(!(e.kbRec>0))e.combo=0;   // 밀린 직후에는 연속 공격 횟수를 유지
       e.x-=e.spd*moveMul(e)*nmMul*dt;
     }
   }
