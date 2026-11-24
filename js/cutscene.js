@@ -25,6 +25,7 @@ function loadScene(){
   G.sc[id]=1;save();
   Object.assign(CUT,{id,sc,i:0,bg:sc.bg,light:sc.light||null,say:null,block:null,wait:0,flash:0,shake:0,title:null,emotes:[],closing:false,fade:1,fadeTo:0,t:0});
   CUT.actors=makeActors(sc.actors);
+  if(sc.hold){CUT.holdT=sc.hold;return}   // 장면 시작 전에 화면을 잠시 암전 상태로 뜸들임 (끝나면 페이드인과 함께 시작)
   runSteps();
 }
 function makeActors(list){
@@ -97,6 +98,7 @@ function nextScene(){
 /* ---------- 갱신 ---------- */
 function updateCut(dt){
   const C=CUT;C.t+=dt;
+  if(C.holdT>0){C.holdT-=dt;C.fade=1;C.fadeTo=0;if(C.holdT<=0){C.holdT=0;runSteps()}return}   // 암전 뜸들이기 중
   // 화면 페이드 (검정)
   const fs=C.fastClose?4:1.6;
   if(C.fade<C.fadeTo)C.fade=Math.min(C.fadeTo,C.fade+dt*fs);else if(C.fade>C.fadeTo)C.fade=Math.max(C.fadeTo,C.fade-dt*fs);

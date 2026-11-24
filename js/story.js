@@ -345,6 +345,7 @@ const STORY={
 
   /* ------------------------------------------------ 엔딩 이후: 악몽 챌린지 해금 */
   nightmare:{
+    hold:2.6,   // 엔딩 직후 화면이 한동안 완전히 어두운 채로 뜸들인 뒤 시작
     bg:{kind:'world',world:7},
     actors:[
       {id:'berry',kind:'berry',x:80,face:'r'},
