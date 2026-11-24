@@ -31,7 +31,7 @@ function timeReward(info,t){
 /* 아군 유닛 7종: 인형 병정은 처음부터, 나머지는 해당 월드(unlock)의 1번째 라운드를 클리어하면 합류 */
 const UNITS=[
   {id:'bear',  name:'인형 병정',      role:'근접 딜러',     unlock:0,hp:65, atk:13, cost:5, cd:2.5,  color:'#c98a52',lv4:'일정 확률로 2회 연속 공격'},
-  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:10, cd:6,  color:'#f2b84b',lv4:'기절 면역'},
+  {id:'cushion',name:'푹신 방패',     role:'탱커',          unlock:1,hp:300, atk:4, cost:10, cd:6,  color:'#f2b84b',lv4:'기절 및 넉백 면역'},
   {id:'slipper',name:'양말 궁수',      role:'원거리 딜러',   unlock:2,hp:45, atk:14, cost:10, cd:5,  color:'#6bbf74',lv4:'관통 1회 (피해 50% 감소)'},
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:12, cd:8,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
   {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:11, cost:12, cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
@@ -41,7 +41,7 @@ const UNITS=[
 
 /* 베리 영구 강화 5종 (꿈조각) */
 const BERRY_UPS=[
-  {id:'hp',    name:'체력',        desc:'최대 체력'},
+  {id:'hp',    name:'체력',        desc:'최대 체력 / 체력 재생'},
   {id:'weapon',name:'무기',       desc:'근접·원거리 공격력 / 관통 수'},
   {id:'aspd',  name:'공격 속도',   desc:'공격 간격 (근접·원거리 공통)'},
   {id:'energy',name:'꿈 에너지',   desc:'꿈 에너지 생성 속도'},
@@ -109,7 +109,7 @@ const ENEMIES=[
    desc:'황금 투구를 쓴 거대한 자칼 수호자. 체력이 절반 이하가 되면 분노해서 10초 동안 공격력이 50% 오른다.',callout:'저 자칼 머리... 근령이가 하던 게임에서 가끔 본 개 아저씨 같은데?'},
   {id:'snowy', name:'눈뭉이',      kind:'world',world:3,impl:true,hp:46,atk:8,range:58,spd:15,int:1.9,rtype:'원거리',shot:'spear',shotSpeed:95,shotH:11,shotX:9,
    desc:'고드름 창을 던지는 동글동글한 눈덩이 병사. 중간 거리에서 꾸준히 창을 날린다.',callout:'저 동글동글한 창 든 친구... 근령이가 좋아하던 게임에 나오던 애랑 닮았어!'},
-  {id:'eye',   name:'외눈 눈알이', kind:'world',world:3,impl:true,hp:26,atk:11,range:92,spd:12,int:3.1,rtype:'원거리',shot:'beam',shotSpeed:300,shotH:13,shotX:8,
+  {id:'eye',   name:'외눈 눈알이', kind:'world',world:3,impl:true,hp:26,atk:11,range:92,spd:12,int:3.1,rtype:'원거리',shot:'beam',shotSpeed:300,shotH:8,shotX:8,
    desc:'눈덩이 속에서 번쩍 뜬 외눈박이. 체력은 낮지만 한참 모은 뒤 빠른 직선 빔을 쏜다.',callout:'눈이 하나뿐인 친구가 빔을 쏘잖아! 눈이 번쩍했어!'},
   {id:'catapult', name:'눈덩이 투석기',kind:'world',world:3,impl:true,hp:50,atk:10,range:72,spd:8,int:3.2,rtype:'원거리',shot:'orb',shotSpeed:58,aoe:{r:22,col:'#eaf6ff',vfx:'snow'},
    desc:'거대한 눈덩이를 던지는 투석기. 아주 느리지만 눈덩이가 터지면 주변이 모두 휩쓸린다.',callout:'눈덩이 투석기다! 터지면 주변까지 날아가!'},

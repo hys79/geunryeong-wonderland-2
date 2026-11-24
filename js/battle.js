@@ -50,7 +50,7 @@ function summon(i){
   if(B.cd[i]>0||B.energy<u.cost){sfx.no();return}
   B.energy-=u.cost;B.cd[i]=B.cdMax[i]=stat.unitCd(i);if(B.tut)B.tut.summoned=true;
   const k=stat.unitScale(i);
-  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0,life:stat.life(i),lifeMax:stat.life(i),dying:false,fade:0,sp:0.35});   // life: 남은 수명(초)
+  B.units.push({side:'a',yo:nextYo(),i,uid:u.id,lv:G.unitLv[i],x:BED_X-4,hp:u.hp*k,max:u.hp*k,atk:u.atk*k,range:u.range,spd:u.spd,int:u.int,kind:u.kind,cdT:0.3,ph:Math.random()*5,atkT:0,hurt:0,skillCd:4,haste:0,puff:0,extraT:0,life:stat.life(i),lifeMax:stat.life(i),dying:false,fade:0,sp:0.35,kbResist:(u.id==='cushion'&&G.unitLv[i]>=4)?1:0});   // life: 남은 수명(초)
   puff(BED_X-4,-8,'#fff1b8',8);puff(BED_X-4,-8,'#bfe9ff',4);   // 소환: 반짝이는 빛 조각
   sfx.summon();
 }
@@ -124,7 +124,7 @@ function allies(){   // 아군(유닛 + 베리) 목록. 프레임마다 여러 �
 function hasFx(e,t){const s=e.fx&&e.fx[t];return !!(s&&s.t>0)}
 function applyFx(e,type,dur,dps=0){
   if(e.protect>0||e.sk)return false;
-  if(type==='stun'&&e.uid==='cushion'&&e.lv>=4)return false;   // 푹신 방패 Lv4: 스턴 면역
+  if(type==='stun'&&e.uid==='cushion'&&e.lv>=4)return false;   // 푹신 방패 Lv4: 기절 면역 (넉백 면역은 소환 시 kbResist 로)
   const f=e.fx||(e.fx={}),s=f[type]||(f[type]={t:0,imm:0,tick:0,dps:0});
   if(s.t>0||s.imm>0)return false;
   s.t=dur;s.dps=dps;s.tick=0.5;
@@ -755,7 +755,8 @@ function updateParts(dt){
   B.parts=B.parts.filter(p=>p.life>0);
 }
 function updateBattle(dt){
-  const B=G.B;if(!(B.tut&&tutFrozen(B)))B.t+=dt;G.time+=dt;   // 튜토리얼 안내로 멈춰 있는 동안은 경과 시간도 멈춤
+  const B=G.B;if(!B.over)B.berryMin=Math.min(B.berryMin==null?1:B.berryMin,B.berry.hp/B.berry.max);   // 이번 라운드에서 베리 체력이 가장 낮았던 비율 (별 조건)
+  if(!(B.tut&&tutFrozen(B)))B.t+=dt;G.time+=dt;   // 튜토리얼 안내로 멈춰 있는 동안은 경과 시간도 멈춤
   if(B.bubble){B.bubble.t-=dt;if(B.bubble.t<=0)B.bubble=null}
   B.bed.hurt=Math.max(0,B.bed.hurt-dt);B.bed.pain=Math.max(0,B.bed.pain-dt);
   {const tgt=B.camFree?B.camTarget:clamp(B.berry.x-VW*CFG.CAM_BERRY,0,CFG.LANE_LEN-VW);B.camX+=(tgt-B.camX)*Math.min(1,dt*(B.finale?3.2:12))}   // 처치 연출 중에는 카메라를 천천히 이동   // 카메라: 베리를 따라가거나(기본) 휠/미니맵으로 자유 이동
@@ -769,7 +770,7 @@ function updateBattle(dt){
       if(B.cutPending&&B.overT>=2.0&&!B.cutRan){B.cutRan=true;openResult();withScenes(()=>{G.state='result';G.time=0})}}   // 불이 켜진 다음 컷신 자동 재생 → 끝나면 결과 화면
     return}
   B.energy=Math.min(CFG.ENERGY_MAX,B.energy+stat.energyRate()*dt);
-  if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*CFG.BERRY_REGEN*dt);   // 베리 체력 천천히 회복
+  if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*stat.regen()*dt);   // 베리 체력 천천히 회복
   if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
   runQueue();updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);sweepDead();
@@ -790,7 +791,7 @@ function openResult(){
   let stars=0,starFlags=[false,false,false];const rewards=[{label:'처치 보상',val:B.earned|0,always:true}];   // 보상 내역 (결과 화면에 항목별로 표시)
   if(win){
     const tcs=B.tClear==null?B.t:B.tClear;
-    starFlags=[true,B.berry.hp>=B.berry.max*0.8,Math.floor(tcs)<=parTime(info)];   // ★1 클리어 · ★2 베리 체력 80% 이상으로 클리어 · ★3 목표 시간 이내 클리어
+    starFlags=[true,(B.berryMin==null?1:B.berryMin)>=0.7,Math.floor(tcs)<=parTime(info)];   // ★1 클리어 · ★2 베리 체력이 70% 미만으로 내려간 적 없이 클리어(회복해도 불가) · ★3 목표 시간 이내 클리어
     stars=starFlags.filter(Boolean).length;
     const tc=Math.floor(B.tClear==null?B.t:B.tClear),tr=timeReward(info,tc),mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
     rewards.push({label:tr.val>0?`클리어 보상 (${mmss(tc)})`:`클리어 보상 (${mmss(tc)} · 시간 초과)`,val:tr.val,always:true});   // 빨리 클리어할수록 많이, 한계 시간 이후엔 0

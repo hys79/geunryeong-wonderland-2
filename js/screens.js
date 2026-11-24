@@ -65,7 +65,7 @@ function drawTitle(){
     const m=UI.mouse,inR=(y0,y1)=>m.x>=14&&m.x<=150&&m.y>=y0&&m.y<=y1&&!UI.settingsOpen&&!UI.confirm;
     const tip=(y,lines)=>{const w=Math.max(...lines.map(l=>{mg.font=fnt(13,'normal');return mg.measureText(l).width}))+28,h=lines.length*20+14;glass(16,y,w,h);lines.forEach((l,i)=>txt(l,30,y+17+i*20,13,C.cream,'left','','normal'))};
     if(inR(56,76))tip(100,['베리와 함께 켠 전구의 수예요!','라운드를 처음 클리어하면 전구가 하나 켜져요.']);
-    else if(inR(78,98))tip(100,['라운드를 클리어하며 모은 별이에요! (라운드당 최대 3개)','★ 라운드 클리어','★ 베리 체력 80% 이상으로 클리어','★ 목표 시간 이내 클리어']);
+    else if(inR(78,98))tip(100,['라운드를 클리어하며 모은 별이에요! (라운드당 최대 3개)','★ 라운드 클리어','★ 베리 체력이 70% 미만으로 내려가지 않고 클리어','★ 목표 시간 이내 클리어']);
   }
 }
 
@@ -224,7 +224,7 @@ function openShop(){G.shopFrom=(G.state==='levels'||G.state==='result')?G.state:
 /* 베리 강화 수치 미리보기: 현재 → 다음 레벨 */
 function upStats(id,lv){
   return ({
-    hp:()=>`${stat.berryHpAt(lv)}`,
+    hp:()=>`${stat.berryHpAt(lv)} / 재생 ${stat.regenHpAt(lv).toFixed(1)}`,
     weapon:()=>`${stat.meleeDmgAt(lv)} / ${stat.rangedDmgAt(lv)} / ${lv-1}`,
     skill:()=>`${stat.skillCdAt(lv).toFixed(1)}초 / ${stat.skillDmgAt(lv)}`,
     aspd:()=>`${stat.atkIntAt(lv).toFixed(2)}초`,
@@ -578,6 +578,7 @@ function infoRowsBerry(up=null,withNext=false){   // up = 지금 고른 강화 �
   const ch=(id,cur,next)=>nx&&up===id?`${cur} → ${next}`:cur,hl=id=>nx&&up===id;
   return [
     ['최대 체력',ch('hp',stat.berryHp(),stat.berryHpAt(n)),hl('hp')],
+    ['체력 재생',ch('hp',`초당 ${stat.regenHpAt(G.up.hp).toFixed(1)}`,`초당 ${stat.regenHpAt(n).toFixed(1)}`),hl('hp')],
     ['근접 공격력',ch('weapon',stat.meleeDmg(),stat.meleeDmgAt(n)),hl('weapon')],
     ['원거리 사거리',stat.rangedRange()],
     ['원거리 공격력',ch('weapon',stat.rangedDmg(),stat.rangedDmgAt(n)),hl('weapon')],

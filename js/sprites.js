@@ -576,6 +576,8 @@ ENEMY_SPRITE.catapult=function(g,x,gy,t,atk){   // 눈덩이 투석기: 눈덩�
   R(g,'#eaf6ff',x-10+l,gy-21+a,4,4);R(g,'#bfe9ff',x-9+l,gy-20+a,2,2);
   R(g,'#e8504a',x-2,gy-9,5,2);R(g,'#2b2420',x-1,gy-11,1,1);R(g,'#2b2420',x+1,gy-11,1,1);
 };
+{const _cat=ENEMY_SPRITE.catapult;   // 눈덩이 투석기: 좌우 반전
+  ENEMY_SPRITE.catapult=function(g,x,gy,t,atk){g.save();g.translate(x*2,0);g.scale(-1,1);_cat(g,x,gy,t,atk);g.restore()};}
 ENEMY_SPRITE.clown=function(g,x,gy,t,atk){   // 폭죽 광대: 알록달록 광대 + 폭죽 다발
   const f=Math.floor(t*5)%2,l=atk?-2:0;
   R(g,'rgba(20,38,44,.25)',x-7,gy-1,14,2);
