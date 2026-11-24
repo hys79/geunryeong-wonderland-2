@@ -328,6 +328,11 @@ function updateSpawns(dt){
   if(W.active>0){W.active-=dt;if(W.active<=0){W.active=0;W.calm=WAVE.calm}}
   else if(W.calm>0)W.calm-=dt;
   else{W.next-=dt;if(W.next<=0&&!B.finale){W.active=WAVE.dur;W.next=WAVE.every;B.banner={text:'적들이 몰려와요!',sub:'잠시 동안 적이 빠르게 몰려와요',t:2.4};B.shake=Math.max(B.shake,1.6);sfx.crack();B.spawnT=Math.min(B.spawnT,0.4)}}
+  /* 시작 10초 뒤부터는 맵에 적이 최소 2마리 있도록: 1마리 이하면 타이머를 기다리지 않고 바로 다음 적을 내보냄 (튜토리얼 제외, 연속 스폰 방지로 0.7초 간격) */
+  B.fillT=Math.max(0,(B.fillT||0)-dt);
+  if(B.t>=10&&info.w!==0&&!B.finale&&!B.over&&B.fillT<=0&&B.enemies.filter(e=>e.hp>0&&!e.dying&&!e.gone).length<=1){
+    B.fillT=0.7;const p=pickEnemy(info);if(p)spawnFromPool(p);
+  }
   B.spawnT-=dt;
   if(B.spawnT>0)return;
   const SP=CFG.SPAWN,ramp=Math.max(SP.rampMin,1-B.t/SP.rampT),base=(info.w===0?SP.tutorial:SP.base-SP.perRound*info.r-SP.perWorld*info.w)*(info.boss?SP.boss:1)*((WORLD_RATE[info.w]&&WORLD_RATE[info.w][info.r])||1);   // 보스 라운드는 일반 적이 드물게

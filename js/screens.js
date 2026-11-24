@@ -2,6 +2,7 @@
 /* 메뉴 화면: 메인 메뉴 · 레벨 선택 · 업그레이드 · 결과 */
 
 const clearedCount=w=>G.prog[w].filter(s=>s>0).length;
+const totalStars=()=>G.prog.reduce((a,w)=>a+w.reduce((b,s)=>b+s,0),0);   // 획득한 별 (최대 전구 수 × 3)
 const totalCleared=()=>WORLDS.reduce((a,_,i)=>a+clearedCount(i),0);
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
@@ -59,6 +60,7 @@ function drawTitle(){
   button(595,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
   coinPill(16,12,140);
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
+  txt(`별 ${totalStars()} / ${TOTAL_ROUNDS*3}`,22,86,14,SUBTXT,'left',SUBSTROKE,'normal');
 }
 
 /* ---------- 스토리 (본 장면 다시 보기): 썸네일이 있는 카드 격자, 15개씩 페이지 ---------- */
@@ -126,11 +128,23 @@ function withScenes(fn){
   const r=G.result,L=r&&r.scenes;
   if(L&&L.length){r.scenes=[];playScenes(L,fn)}else fn();
 }
-/* 꿈조각이 충분한데 아직 한 번도 강화하지 않았다면, 다음 라운드로 넘어가기 전에 최초 1회만 물어봄 */
+/* 클리어 후 "다음": 지난번 "다음" 이후 강화를 하나도 안 했는데 살 수 있는 강화가 있으면, 강화 없이 넘어갈지 물어봄.
+   한 번 물어본 뒤에는 강화를 한 번이라도 할 때까지 다시 묻지 않음 (G.nudge = {lv: 그때의 강화 총합, asked}) */
+const upgradeTotal=()=>Object.keys(G.up).reduce((a,k)=>a+(k==='bed'?0:G.up[k]),0)+G.unitLv.reduce((a,l)=>a+l,0);
+function cheapestUpgrade(){   // 지금 살 수 있는 가장 싼 강화 가격 (최대 레벨/잠긴 친구는 제외). 없으면 Infinity
+  let m=Infinity;
+  for(const k of Object.keys(G.up))if(k!=='bed'&&G.up[k]<CFG.UP_MAX)m=Math.min(m,upgradePrice(G.up[k]));
+  UNITS.forEach((u,i)=>{if(unitUnlocked(i)&&G.unitLv[i]<CFG.UP_MAX)m=Math.min(m,upgradePrice(G.unitLv[i]))});
+  return m;
+}
 function askUpgradeFirst(go){
-  const never=Object.keys(G.up).every(k=>k==='bed'||G.up[k]<=1)&&G.unitLv.every(l=>l<=1);
-  if(G.sc.nudge||!never||G.coins<CFG.PRICE[0]){go();return}
-  G.sc.nudge=true;save();
+  const tl=upgradeTotal();
+  if(!G.nudge)G.nudge={lv:UNITS.length+Object.keys(G.up).length-1,asked:false};   // 처음에는 모든 강화가 1레벨인 상태가 기준
+  const N=G.nudge,upgraded=tl!==N.lv;
+  if(upgraded)N.asked=false;
+  N.lv=tl;save();
+  if(upgraded||N.asked||G.coins<cheapestUpgrade()){go();return}
+  N.asked=true;save();
   UI.confirm={title:'업그레이드 없이 넘어갈까요?',warn:`꿈조각 ${G.coins}개로 강화할 수 있어요`,sub:'강화하면 다음 라운드가 한결 쉬워져요',
     cancel:'업그레이드 하러 가기',yes:'그냥 넘어가기',onCancel:()=>withScenes(openShop),onYes:go};
 }
