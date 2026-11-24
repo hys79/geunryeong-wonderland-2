@@ -134,7 +134,7 @@ const ENEMIES=[
    desc:'팔에 둥근 톱날을 단 폐품 병정. 한 번 달라붙으면 톱날이 점점 빨라져, 오래 내버려 둘수록 공격 간격이 절반까지 줄어든다.',callout:'톱날이 점점 빨라지고 있어... 빨리 쓰러뜨려야 해!'},
   {id:'golem', name:'용암 골렘',   kind:'world',world:5,impl:true,hp:110,atk:12,range:14,spd:8,int:2.0,rtype:'근접',kbResist:0.5,
    desc:'폐품과 용암으로 만든 느리고 단단한 골렘. 체력이 많고 묵직하게 다가와 몸으로 부딪친다.',callout:'저 골렘, 엄청 단단해 보여... 쉽게 쓰러지지 않을 것 같아!'},
-  {id:'mortar', name:'고철 박격포',kind:'world',world:5,impl:true,hp:60,atk:12,range:76,spd:7,int:3.4,rtype:'원거리',shot:'orb',shotSpeed:58,aoe:{r:24,col:'#ff9a3a',vfx:'scrap'},
+  {id:'mortar', name:'고철 박격포',kind:'world',world:5,impl:true,hp:45,atk:12,range:76,spd:7,int:3.4,rtype:'원거리',shot:'orb',shotSpeed:58,aoe:{r:24,col:'#ff9a3a',vfx:'scrap'},
    desc:'폐품으로 만든 박격포. 발사는 아주 느리지만 포탄이 터지는 범위가 넓다.',callout:'고철 박격포다! 포탄이 터지면 넓게 퍼져!'},
   {id:'hook',  name:'갈고리 정비공',kind:'elite',world:5,impl:true,hp:600,atk:16,range:16,spd:10,int:1.7,rtype:'근접',kbResist:0.4,
    hook:{every:10,range:100},
