@@ -61,27 +61,39 @@ function drawTitle(){
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
 }
 
-/* ---------- 스토리 (본 장면 다시 보기) ---------- */
+/* ---------- 스토리 (본 장면 다시 보기): 장면마다 카드 하나, 10개씩 페이지 ---------- */
+const STORY_PER_PAGE=10;
 function drawStory(){
   menuBg(G.time);
   txt('스토리',480,42,36,C.cream,'center',C.deep);R(mg,C.amber,462,66,36,4);
   coinPill(16,12,130);
   button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
-  const seen=STORY_CHAPTERS.filter(c=>G.sc[c.scenes[0]]).length;
-  txt(`본 이야기 ${seen} / ${STORY_CHAPTERS.length}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
-  const cw=420,ch=84,gx=24,x0=(960-cw*2-gx)/2,y0=124;
-  STORY_CHAPTERS.forEach((c,i)=>{
-    const open=!!G.sc[c.scenes[0]],x=x0+(i%2)*(cw+gx),y=y0+Math.floor(i/2)*(ch+16);
-    button(x,y,cw,ch,'',()=>{if(open)replayChapter(c)},{style:open?'card':'soft',disabled:!open,
+  const n=STORY_ENTRIES.length,pages=Math.ceil(n/STORY_PER_PAGE),page=G.storyPage=clamp(G.storyPage|0,0,pages-1);
+  const seen=STORY_ENTRIES.filter(e=>G.sc[e.id]).length;
+  txt(`본 이야기 ${seen} / ${n}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
+  const cw=430,ch=70,gx=20,x0=(960-cw*2-gx)/2,y0=122;
+  STORY_ENTRIES.slice(page*STORY_PER_PAGE,(page+1)*STORY_PER_PAGE).forEach((e,i)=>{
+    const open=!!G.sc[e.id],x=x0+(i%2)*(cw+gx),y=y0+Math.floor(i/2)*(ch+10);
+    button(x,y,cw,ch,'',()=>{if(open)replayScene(e.id)},{style:open?'card':'soft',disabled:!open,
       draw:(bx,by,bw,bh)=>{
-        txt(open?c.name:'???',bx+24,by+30,24,open?C.ink:C.sub,'left','');
-        txt(open?c.sub:'아직 만나지 못한 이야기예요',bx+24,by+60,15,open?C.teal:C.sub,'left','','normal');
-        if(open){txt('▶ 다시 보기',bx+bw-22,by+bh/2,15,C.amber,'right','')}
+        txt(open?e.ch:'???',bx+20,by+20,13,open?C.teal:C.sub,'left','','normal');
+        txt(open?e.title:'아직 만나지 못한 이야기예요',bx+20,by+46,19,open?C.ink:C.sub,'left','',open?'bold':'normal');
+        if(open)txt('▶',bx+bw-24,by+bh/2,18,C.amber,'right','');
       }});
   });
+  // 페이지 넘기기
+  const py=516;
+  button(396,py,60,40,'◀',()=>{G.storyPage=Math.max(0,page-1)},{style:'secondary',size:16,disabled:page===0});
+  txt(`${page+1} / ${pages}`,480,py+21,16,C.cream,'center',C.deep);
+  button(504,py,60,40,'▶',()=>{G.storyPage=Math.min(pages-1,page+1)},{style:'secondary',size:16,disabled:page>=pages-1});
 }
-/* 이미 본 장면만 순서대로 다시 재생하고, 끝나면 스토리 목록으로 */
-function replayChapter(c){playScenes(c.scenes.filter(id=>G.sc[id]),()=>{G.state='story'})}
+/* 이미 본 장면 하나를 다시 재생하고, 끝나면 스토리 목록으로 */
+function replayScene(id){playScenes([id],()=>{G.state='story'})}
+/* 월드 첫 입장 컷신: 레벨 선택에서 월드 N 의 1라운드를 처음 누르면 먼저 재생 */
+function enterRound(w,r){
+  const id='e'+w;
+  if(r===0&&STORY[id]&&!G.sc[id])playScenes([id],()=>startRound(w,0));else startRound(w,r);
+}
 
 /* 시작하기 / 이어하기: 처음 시작하면 프롤로그 컷신부터 */
 function startGame(){
@@ -93,9 +105,10 @@ function missedScenes(){
   const L=[];
   if(!G.sc.intro)L.push('intro');
   for(let w=1;w<=6;w++){
-    if(G.prog[w][0]>0)L.push('u'+w);
+    if(G.prog[w][0]>0)L.push('e'+w,'u'+w);
     if(G.prog[w][WORLDS[w].rounds-1]>0)L.push(...(w<=5?['c'+w]:['ending','nightmare']));
   }
+  if(G.prog[7]&&G.prog[7][0]>0)L.push('e7');
   return L.filter(id=>!G.sc[id]);
 }
 /* 결과 화면의 버튼: 이번에 처음 연 이야기(꿈 친구 합류·월드 클리어·엔딩)가 있으면 컷신을 먼저 보여 준 뒤 원래 동작 */
@@ -136,7 +149,7 @@ function drawLevels(){
   for(let r=0;r<W.rounds;r++){
     const info=roundInfo(w,r),open=roundUnlocked(w,r),st=G.prog[w][r];
     const x=x0+(r%per)*(cw+gx),y=y0+Math.floor(r/per)*(ch+gyy);
-    button(x,y,cw,ch,'',()=>startRound(w,r),{style:st>0?'card':(open?'card':'soft'),disabled:!open,
+    button(x,y,cw,ch,'',()=>enterRound(w,r),{style:st>0?'card':(open?'card':'soft'),disabled:!open,
       draw:(bx,by,bw,bh)=>{
         const cx2=bx+bw/2,cy2=by+42;
         // 전구 아이콘: 켜짐(노랑) / 얼음(하늘) / 잠김(회색)
