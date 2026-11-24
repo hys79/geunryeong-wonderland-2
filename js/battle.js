@@ -162,7 +162,7 @@ function explode(side,x,r,d,o={}){
   }
   for(const e of foes)if(Math.abs(e.x-x)<=r&&!(e.protect>0)&&!e.dying){
     const mul=(o.bonus&&hasFx(e,'slow'))?1.4:1;
-    dmg(e,d*mul,e.x>=x?1:-1,{kb:side==='a'?0:(o.kb||(o.soft?35:90)),big:!o.soft});   // 베리·아군의 범위 공격은 넉백 없음
+    dmg(e,d*mul,e.x>=x?1:-1,{kb:o.kb||(o.soft?35:90),big:!o.soft});
     if(o.fx)applyFx(e,o.fx[0],o.fx[1],o.fx[2]||0);
   }
   if(o.zone)B.zones.push({x,r:r*1.3,t:2,tick:0.5,dps:Math.max(4,d*0.5)});   // 야광별 Lv4: 착탄 지점에 빛 영역 2초
@@ -405,7 +405,7 @@ function doUnitAttack(u){
   else if(id==='slipper')shoot('a',u.x+6,1,u.atk,'arrow',{speed:120,pierce:lv4?1:0});                           // 양말 궁수 Lv4: 관통 1회
   else{   // 다람쥐 바드: 음표 3종 (+Lv4 보라 음표)
     const r=Math.random();
-    if(lv4&&Math.random()<0.12)shoot('a',u.x+6,1,u.atk*0.6,'note_p',{speed:100,aoe:12,soft:true});   // 보라: 낮은 확률, 작은 범위
+    if(lv4&&Math.random()<0.12)shoot('a',u.x+6,1,u.atk*0.6,'note_p',{speed:100,aoe:12,soft:true,kb:120});   // 보라: 낮은 확률, 작은 범위 + 넉백
     else if(r<0.2)shoot('a',u.x+6,1,u.atk*0.55,'note_y',{speed:110,fx:['stun',0.8]});                      // 노랑: 약한 단일 + 짧은 기절
     else if(r<0.45)shoot('a',u.x+6,1,u.atk*0.55,'note_r',{speed:100,aoe:12,soft:true});                    // 빨강: 약한 작은 범위
     else shoot('a',u.x+6,1,u.atk,'note',{speed:100});                                                      // 파랑: 일반 단일
@@ -617,7 +617,7 @@ function useSkill(wx){
 function skillHit(b){
   const B=G.B,R=stat.skillRadius(),d=stat.skillHit(),acc=b.sk.acc||(b.sk.acc=new Map());
   for(const e of B.enemies)if(e.hp>0&&!(e.protect>0)&&Math.abs(e.x-b.x)<=R){
-    dmg(e,d,e.x>=b.x?1:-1,{kb:0,nonum:true});   // 타격마다 숫자를 띄우지 않고 총 피해를 모아서 마지막에 표시
+    dmg(e,d,e.x>=b.x?1:-1,{kb:30,nonum:true});   // 타격마다 숫자를 띄우지 않고 총 피해를 모아서 마지막에 표시
     const a=acc.get(e)||{tot:0,x:e.x};a.tot+=d;a.x=e.x;acc.set(e,a);
   }
   B.parts.push({x:b.x,y:-6,vx:0,vy:0,g:0,life:0.28,max:0.28,wave:true,r:R*1.1,col:'#ffffff'});   // 타격 파동
@@ -668,7 +668,7 @@ function updateBerry(dt){
     if(!a.hit&&p>=a.hitAt){
       a.hit=true;const d=b.face==='r'?1:-1;
       if(a.kind==='melee'){
-        for(const e of B.enemies){const dx=(e.x-b.x)*d;if(dx>=-4&&dx<=mr)dmg(e,stat.meleeDmg(),d,{kb:80,big:true,shake:2.4,stop:0.05})}
+        for(const e of B.enemies){const dx=(e.x-b.x)*d;if(dx>=-4&&dx<=mr)dmg(e,stat.meleeDmg(),d,{kb:130,big:true,shake:2.4,stop:0.05})}
         if(b.x>=bulbFront()-mr){hurtIce(stat.meleeDmg(),true);B.shake=Math.max(B.shake,1.6)}   // 범위 안에 전구(얼음)가 있으면 적과 함께 같이 맞음
       }else shoot('a',b.x+d*8,d,stat.rangedDmg(),'bone',{speed:130,pierce:stat.pierce(),life:1.2});
     }
