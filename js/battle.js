@@ -362,8 +362,8 @@ function updateElite(){
     }
     return;
   }
-  /* 월드 6(그림자 보스전)은 보스 체력 50%에서 보스에 대응하는 월드의 미니 보스를 소환 (6-1~6-5 = 월드 1~5의 미니 보스, 6-6 = 무작위) */
-  const w6=info.w===6,id=w6?(info.r<=4?WORLD_ELITE[info.r+1]:Object.values(WORLD_ELITE)[Math.floor(Math.random()*5)]):WORLD_ELITE[info.w];
+  /* 월드 6(그림자 보스전)은 보스 체력 50%에서 보스에 대응하는 월드의 미니 보스를 소환 (6-1~6-5 = 월드 1~5의 미니 보스, 6-6 = 없음) */
+  const w6=info.w===6,id=w6?(info.r<=4?WORLD_ELITE[info.r+1]:null):WORLD_ELITE[info.w];   // 6-6(그림자 베리)은 미니 보스 없음
   if(!id||B.eliteDone||(!w6&&info.r<3))return;
   const trig=info.boss?(B.boss&&!B.bossDead&&B.boss.hp<=B.boss.max*0.5):(B.ice.hp<=B.ice.max*0.5);
   if(!trig)return;

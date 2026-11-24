@@ -169,7 +169,7 @@ const ENEMIES=[
   {id:'s5',    name:'그림자 폐품 폭탄 두더지',kind:'boss',world:6,impl:true,hp:1520,atk:14,range:30,spd:9,int:1.8,rtype:'근접',kbResist:0.9,scale:2,barY:46,
    slam:{every:19.6,range:52,stun:0.8,mul:1.8},bombs:{every:15.6,n:3,r:22,mul:1.1,wind:0.9},summon:{every:28.8,id:'tire',n:3,nr:true},
    desc:'어둠에 잠긴 폐품 폭탄 두더지의 그림자. 폭탄이 더 많이, 더 자주 떨어진다.',callout:'폭탄 두더지의 그림자잖아! 폭탄이 비처럼 쏟아져!'},
-  {id:'b6',    name:'그림자 베리', kind:'boss',world:6,impl:true,hp:1927,atk:27,range:60,spd:12,int:1.6,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
+  {id:'b6',    name:'그림자 베리', kind:'boss',world:6,impl:true,hp:2300,atk:27,range:60,spd:12,int:1.6,rtype:'근·원거리',kbResist:0.9,scale:1.6,barY:40,
    shot:'bone',shotSpeed:120,shotH:10,shotX:8,melee:{range:28},slam:{every:12.1,range:44,stun:1.0,mul:1.6},
    desc:'어둠에 잠식된 베리의 그림자. 근령이가 영영 일어나지 않을까 봐 두려워하는 베리의 마음이 만든 모습. 베리처럼 가까우면 휘두르고 멀면 뼈다귀를 던진다.',callout:'저건... 나?! 이런 모습까지 근령이의 꿈에 나오는거야?'},
 ];
