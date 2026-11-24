@@ -36,7 +36,7 @@ const UNITS=[
   {id:'icepack',name:'아이스팩 마법사',role:'둔화 CC 딜러', unlock:3,hp:55, atk:7, cost:12, cd:8,  color:'#8fc6e8',lv4:'둔화 중인 적에게 피해 증가'},
   {id:'squirrel',name:'다람쥐 바드',    role:'원거리 딜러',  unlock:4,hp:60, atk:9.2, cost:12, cd:10, color:'#c98a4a',lv4:'보라 음표 추가: 작은 범위 피해 + 넉백'},
   {id:'hotpack',name:'핫팩 폭탄병',   role:'범위 자폭',     unlock:5,hp:40, atk:160, cost:10, cd:14, color:'#e8504a',lv4:'폭발 피해를 입은 적에게 화상'},
-  {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:50, atk:32, cost:25, cd:14, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
+  {id:'star',  name:'야광별 마법사',  role:'범위 원거리 딜러',unlock:6,hp:50, atk:32, cost:20, cd:14, color:'#c9b6f2',lv4:'착탄 지점에 지속 피해 빛 영역'},
 ];
 
 /* 베리 영구 강화 5종 (꿈조각) */
