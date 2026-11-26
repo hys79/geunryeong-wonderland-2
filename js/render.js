@@ -400,6 +400,8 @@ function drawMinimap(x,y,w,h=10){
   mg.fillStyle=C.amber;mg.fillRect(px(B.berry.x)-1,y,3,h);
   const cx=camX();borderRect(px(cx),y,Math.max(6,Math.round(VW/L*w)),h,1,'rgba(255,255,255,.7)');
 }
+/* 꿈 에너지·대기열 줄: y·높이·대기열 칸 간격·칸 크기 (터치 기기는 누르기 좋게 크게) */
+const QROW=TOUCH?{y:424,h:46,step:44,w:42,sh:42}:{y:430,h:34,step:36,w:32,sh:30};
 function drawBattleHUD(){
   const B=G.B,W=WORLDS[B.info.w],pct=v=>Math.max(0,Math.ceil(clamp(v,0,1)*100))+'%';
   glass(330,8,300,50);   // 가운데 UI (얇게): 라운드명 · 얼음/보스 체력 · 미니맵 (근령이는 체력이 없고, 적이 닿으면 바로 패배)
@@ -409,7 +411,7 @@ function drawBattleHUD(){
   mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(380,29,196,8);mg.fillStyle=bc;mg.fillRect(380,29,Math.round(196*clamp(iv,0,1)),8);borderRect(380,29,196,8,1,C.deep);
   txt(pct(iv),614,33,11,C.cream,'right','','normal');
   drawMinimap(346,45,268,6);
-  if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,TOUCH?32:24,TOUCH?'베리 시점으로':'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
+  if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,TOUCH?40:24,TOUCH?'베리 시점으로':'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,20,22,16,C.cream,'left',C.deep);   // 박스 없이 테두리 글자
@@ -424,22 +426,23 @@ function drawBattleHUD(){
       txt(`★ 목표 시간 이내 클리어${okT?'':'  (시간 초과)'}`,26,104,12,okT?C.cream:C.sub,'left','','normal');
     }
   }
-  glass(16,430,330,34);  // 꿈 에너지
-  txt('꿈 에너지',26,447,13,C.cream,'left','','normal');
-  bar(108,439,170,16,B.energy/CFG.ENERGY_MAX,C.amber);
-  txt(`${Math.floor(B.energy)}/${CFG.ENERGY_MAX}`,334,447,14,C.cream,'right','','normal');
+  const qy=QROW.y,qm=qy+QROW.h/2;
+  glass(16,qy,330,QROW.h);  // 꿈 에너지
+  txt('꿈 에너지',26,qm,13,C.cream,'left','','normal');
+  bar(108,qm-8,170,16,B.energy/CFG.ENERGY_MAX,C.amber);
+  txt(`${Math.floor(B.energy)}/${CFG.ENERGY_MAX}`,334,qm,14,C.cream,'right','','normal');
   {/* 소환 대기열: 꿈 에너지 오른쪽. 빈 칸이 아닌 아이콘을 누르면 취소, 맨 앞 칸이 다음 소환 차례 */
-    const qx=356,qw=64+CFG.QUEUE_MAX*36+4;
-    glass(qx,430,qw,34);txt('대기열',qx+10,447,13,C.cream,'left','','normal');
+    const qx=356,qw=64+CFG.QUEUE_MAX*QROW.step+4,sw=QROW.w,sh=QROW.sh;
+    glass(qx,qy,qw,QROW.h);txt('대기열',qx+10,qm,13,C.cream,'left','','normal');
     for(let k=0;k<CFG.QUEUE_MAX;k++){
-      const sx=qx+64+k*36,sy=432,ui=B.queue[k];
-      if(ui===undefined){mg.fillStyle='rgba(255,255,255,.08)';mg.fillRect(sx,sy,32,30);borderRect(sx,sy,32,30,1,'rgba(255,255,255,.18)');continue}
-      button(sx,sy,32,30,'',()=>cancelOrder(k),{style:'dark',border:k===0?C.amber:undefined,
-        draw:(bx,by)=>{drawUnitIcon(ui,bx+4,by+3,24,22);
-          if(k===0&&(B.cd[ui]>0||B.energy<UNITS[ui].cost)){mg.fillStyle='rgba(20,38,44,.45)';mg.fillRect(bx+1,by+1,30,28);txt(B.cd[ui]>0?String(Math.ceil(B.cd[ui])):'⚡',bx+16,by+15,13,C.cream,'center','')}}});
+      const sx=qx+64+k*QROW.step,sy=qy+2,ui=B.queue[k];
+      if(ui===undefined){mg.fillStyle='rgba(255,255,255,.08)';mg.fillRect(sx,sy,sw,sh);borderRect(sx,sy,sw,sh,1,'rgba(255,255,255,.18)');continue}
+      button(sx,sy,sw,sh,'',()=>cancelOrder(k),{style:'dark',border:k===0?C.amber:undefined,
+        draw:(bx,by)=>{drawUnitIcon(ui,bx+(sw-24)/2,by+(sh-22)/2-1,24,22);
+          if(k===0&&(B.cd[ui]>0||B.energy<UNITS[ui].cost)){mg.fillStyle='rgba(20,38,44,.45)';mg.fillRect(bx+1,by+1,sw-2,sh-2);txt(B.cd[ui]>0?String(Math.ceil(B.cd[ui])):'⚡',bx+sw/2,by+sh/2,13,C.cream,'center','')}}});
     }
     const has=B.queue.length>0;   // 대기열 전체 비우기 (X)
-    button(qx+qw+6,430,34,34,'X',()=>{if(B.queue.length){B.queue.length=0;sfx.click()}},{style:'dark',size:16,disabled:!has,...(has?{}:{color:'rgba(20,38,44,.5)',text:'#6b7d80'})});
+    button(qx+qw+6,qy,QROW.h,QROW.h,'X',()=>{if(B.queue.length){B.queue.length=0;sfx.click()}},{style:'dark',size:16,disabled:!has,...(has?{}:{color:'rgba(20,38,44,.5)',text:'#6b7d80'})});
   }
   const bw=112,gap=8,x0=(960-(bw*7+gap*6))/2,y0=476;   // 소환 버튼 7개
   UNITS.forEach((u,i)=>{

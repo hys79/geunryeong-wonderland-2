@@ -271,8 +271,8 @@ function drawCutscene(){
   }
   if(C.say)drawCutDialogue(C.say);
   if(!C.closing){
-    button(776,16,108,34,'건너뛰기',skipScene,{style:'secondary',size:14});
-    if(C.queue.length>0)button(740,56,144,30,'모두 건너뛰기',skipAllScenes,{style:'secondary',size:13});
+    button(...tz([776,16,108,34],[748,10,136,52]),'건너뛰기',skipScene,{style:'secondary',size:14});
+    if(C.queue.length>0)button(...tz([740,56,144,30],[708,70,176,46]),'모두 건너뛰기',skipAllScenes,{style:'secondary',size:13});
   }
 }
 function drawCutDialogue(s){

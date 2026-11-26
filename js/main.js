@@ -64,7 +64,7 @@ function applyTouchMove(){const m=touchMoves[touchMoves.length-1];K.left=!!m&&m.
 /* HUD(위쪽 가운데·타이머와 별·에너지와 대기열·소환 카드·튜토리얼 안내) 위나 그 틈을 누른 것은 이동·스킬로 치지 않음 */
 function onHud(p){
   const hit=(x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
-  return hit(324,0,312,72)||hit(0,0,110,60)||hit(8,424,610,46)||hit(60,470,840,100)||!!(G.B.tut&&hit(120,62,640,144));
+  return hit(324,0,312,72)||hit(0,0,110,60)||hit(8,420,696,50)||hit(60,470,840,100)||!!(G.B.tut&&hit(120,62,640,156));
 }
 /* 스킬이 다 찼고 사용 가능한 영역의 땅(여유 포함)을 눌렀는지. 튜토리얼에서는 스킬 안내 단계부터 (그 전에는 이동으로 처리) */
 function onSkillGround(p){
@@ -85,6 +85,19 @@ addEventListener('pointermove',e=>{
   if(UI.drag&&UI.dragId===e.pointerId)applySlider(UI.drag,p.x);
   if(G.mmDrag&&G.B&&(G.mmDrag.id===undefined||G.mmDrag.id===e.pointerId))camLookAt((p.x-G.mmDrag.x)/G.mmDrag.w*G.mmDrag.L);   // 미니맵 드래그
 });
+/* 누른 위치의 버튼 (겹치면 위에 그린 것). 터치는 정확히 맞은 버튼이 없으면 TOUCH_PAD 안에서 가장 가까운 버튼.
+   비활성 버튼 위를 정확히 눌렀을 때는 옆 버튼으로 넘기지 않음 */
+function findButton(p,touch){
+  let near=null,nd=CFG.TOUCH_PAD,onDisabled=false;
+  for(let i=UI.buttons.length-1;i>=0;i--){
+    const b=UI.buttons[i];
+    if((UI.settingsOpen||UI.confirm)&&!b.modal)continue;
+    const d=Math.hypot(Math.max(b.x-p.x,0,p.x-b.x-b.w),Math.max(b.y-p.y,0,p.y-b.y-b.h));   // 버튼 가장자리까지의 거리 (안쪽이면 0)
+    if(d===0){if(!b.disabled)return b;onDisabled=true}
+    else if(touch&&!b.disabled&&d<=nd&&(!near||d<nd)){near=b;nd=d}
+  }
+  return onDisabled?null:near;
+}
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button===2){   // 우클릭: 베리 스킬 (클릭한 방향으로 달려감)
     e.preventDefault();ensureAudio();
@@ -97,11 +110,8 @@ cv.addEventListener('pointerdown',e=>{
   if(UI.settingsOpen)for(const s of UI.sliders){
     if(p.x>=s.x-14&&p.x<=s.x+s.w+14&&Math.abs(p.y-s.y)<=18){UI.drag=s;UI.dragId=e.pointerId;applySlider(s,p.x);return}
   }
-  for(let i=UI.buttons.length-1;i>=0;i--){
-    const b=UI.buttons[i];
-    if((UI.settingsOpen||UI.confirm)&&!b.modal)continue;
-    if(!b.disabled&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){sfx.click();b.onClick();if(G.mmDrag&&G.mmDrag.id===undefined)G.mmDrag.id=e.pointerId;return}
-  }
+  const hit=findButton(p,e.pointerType!=='mouse');
+  if(hit){sfx.click();hit.onClick();if(G.mmDrag&&G.mmDrag.id===undefined)G.mmDrag.id=e.pointerId;return}
   if(G.state==='cutscene'&&!UI.settingsOpen&&!UI.confirm)cutAdvance();   // 버튼이 아닌 곳을 누르면 대사 넘기기
   else if(e.pointerType!=='mouse')touchPlay(e,p);
 });

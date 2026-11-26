@@ -76,8 +76,8 @@ function tutHighlights(B,list){
   const cx=camX(),b=B.berry,bx=(b.x-cx)*ZOOM;
   for(const h of list){
     if(h==='berry')tutBox(bx-30,(BATTLE_GY-24)*ZOOM,60,(24+6)*ZOOM);
-    else if(h==='energy')tutBox(16,430,330,34);
-    else if(h==='queue')tutBox(356,430,CFG.QUEUE_MAX*36+68,34);
+    else if(h==='energy')tutBox(16,QROW.y,330,QROW.h);
+    else if(h==='queue')tutBox(356,QROW.y,CFG.QUEUE_MAX*QROW.step+68,QROW.h);
     else if(h==='card1')tutBox(64,476,112,86);
     else if(h==='minimap')tutBox(334,40,292,20);
     else if(h==='skillbar')tutBox(bx-40,(BATTLE_GY-14)*ZOOM-16,80,30);
@@ -95,8 +95,8 @@ function drawTutorial(){
   const s=TUT_STEPS[T.i],n=TUT_STEPS.length,x=120,y=68,w=640,h=100;
   tutHighlights(B,s.hl);
   if(TOUCH&&T.i===0){   // 이동 단계: 화면 좌우 절반을 누르라는 표시
-    tutBox(8,214,468,204);tutBox(484,214,468,204);
-    txt('◀ 누르고 있기',150,250,22,'#ffe27a','center',C.deep);txt('누르고 있기 ▶',810,250,22,'#ffe27a','center',C.deep);
+    tutBox(8,224,468,192);tutBox(484,224,468,192);
+    txt('◀ 누르고 있기',150,252,22,'#ffe27a','center',C.deep);txt('누르고 있기 ▶',810,252,22,'#ffe27a','center',C.deep);
   }
   mg.fillStyle='rgba(0,0,0,.35)';mg.fillRect(x+3,y+3,w,h);
   mg.fillStyle='rgba(18,34,42,.92)';mg.fillRect(x,y,w,h);borderRect(x,y,w,h,2,'rgba(255,226,122,.8)');
@@ -104,12 +104,12 @@ function drawTutorial(){
   txt(s.title,x+120,y+16,15,C.amber,'left','');
   wrapText(s.text,x+16,y+42,w-32,21,15,C.cream,'left');
   for(let i=0;i<n;i++){mg.fillStyle=i<T.i?C.amber:(i===T.i?'#ffffff':'rgba(255,255,255,.25)');mg.fillRect(x+w-16-(n-i)*14,y+11,10,6)}   // 진행 점
-  button(776,62,150,26,'튜토리얼 끄기',()=>{B.tut=null},{style:'dark',size:12});
-  {const by=y+h+6,canPrev=T.i>0,canNext=T.i<T.max||s.kind==='info',dim={color:'rgba(20,38,44,.5)',text:'#6b7d80'};
-   button(x+w-80,by,36,26,'<',()=>tutPrev(T),{style:'dark',size:16,disabled:!canPrev,...(canPrev?{}:dim)});
-   button(x+w-40,by,36,26,'>',()=>tutNext(T),{style:'dark',size:16,disabled:!canNext,...(canNext?{}:dim)});
-   if(T.i<T.max)txt('이전 안내를 보는 중이에요 · [>]로 돌아가기',x+w-90,by+13,12,'#b9d3cf','right','','normal');
-   else if(s.kind==='info')txt('읽고 나서 [>]를 눌러 주세요',x+w-90,by+13,12,C.amber,'right','','normal');
-   else if(s.kind==='act')txt('게임이 멈춰 있어요 · 직접 해 보세요!',x+w-90,by+13,12,C.amber,'right','','normal')}
+  button(...tz([776,62,150,26],[770,74,176,40]),'튜토리얼 끄기',()=>{B.tut=null},{style:'dark',size:12});
+  {const bw=tz(36,56),bh=tz(26,40),by=y+h+6,canPrev=T.i>0,canNext=T.i<T.max||s.kind==='info',dim={color:'rgba(20,38,44,.5)',text:'#6b7d80'};
+   button(x+w-bw*2-8,by,bw,bh,'<',()=>tutPrev(T),{style:'dark',size:16,disabled:!canPrev,...(canPrev?{}:dim)});
+   button(x+w-bw-4,by,bw,bh,'>',()=>tutNext(T),{style:'dark',size:16,disabled:!canNext,...(canNext?{}:dim)});
+   if(T.i<T.max)txt('이전 안내를 보는 중이에요 · [>]로 돌아가기',x+w-bw*2-18,by+bh/2,12,'#b9d3cf','right','','normal');
+   else if(s.kind==='info')txt('읽고 나서 [>]를 눌러 주세요',x+w-bw*2-18,by+bh/2,12,C.amber,'right','','normal');
+   else if(s.kind==='act')txt('게임이 멈춰 있어요 · 직접 해 보세요!',x+w-bw*2-18,by+bh/2,12,C.amber,'right','','normal')}
   if(T.toast>0){mg.save();mg.globalAlpha=Math.min(1,T.toast*2);txt('좋아요!',480,230,34,C.amber,'center',C.deep);mg.restore()}
 }

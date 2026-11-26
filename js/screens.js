@@ -28,6 +28,7 @@ function title(text,sub){
   if(sub)txt(sub,480,92,15,SUBTXT,'center',SUBSTROKE,'normal');
 }
 
+const BACK_BTN=()=>tz([16,528,130,38],[16,516,150,52]);
 /* ---------- 메인 메뉴 ---------- */
 /* 아침: 침대에서 자고 있는 근령이를 베리가 깨우러 옴 */
 const mc=document.createElement('canvas');mc.width=48;mc.height=40;const mcg=mc.getContext('2d');   // 메뉴 장면 전용 (침대가 높아서 spr보다 크게)
@@ -53,11 +54,11 @@ function drawTitle(){
   else bubble(Math.floor(t/6.4)%2?'zzZ...':'5분만 더...',372,246);
 
   const prog=totalCleared()>0;
-  button(370,478,220,46,prog?'이어하기':'시작하기',startGame,{style:'primary',size:19});
-  button(265,532,100,36,'업그레이드',openShop,{style:'secondary',size:14});
-  button(375,532,100,36,'도감',()=>{G.state='codex';codexFront()},{style:'secondary',size:15});
-  button(485,532,100,36,'스토리',()=>{G.state='story'},{style:'secondary',size:15});
-  button(595,532,100,36,'조작법',()=>{G.state='help'},{style:'secondary',size:15});
+  button(...tz([370,478,220,46],[370,466,220,48]),prog?'이어하기':'시작하기',startGame,{style:'primary',size:19});
+  button(...tz([265,532,100,36],[225,522,120,48]),'업그레이드',openShop,{style:'secondary',size:14});
+  button(...tz([375,532,100,36],[355,522,120,48]),'도감',()=>{G.state='codex';codexFront()},{style:'secondary',size:15});
+  button(...tz([485,532,100,36],[485,522,120,48]),'스토리',()=>{G.state='story'},{style:'secondary',size:15});
+  button(...tz([595,532,100,36],[615,522,120,48]),'조작법',()=>{G.state='help'},{style:'secondary',size:15});
   coinPill(16,12,140);
   txt(`전구 ${totalCleared()} / ${TOTAL_ROUNDS}`,22,66,14,SUBTXT,'left',SUBSTROKE,'normal');
   txt(`별 ${totalStars()} / ${TOTAL_ROUNDS*3}`,22,86,14,SUBTXT,'left',SUBSTROKE,'normal');
@@ -76,7 +77,7 @@ function drawStory(){
   menuBg(G.time);
   txt('스토리',480,42,36,C.cream,'center',C.deep);R(mg,C.amber,462,66,36,4);
   coinPill(16,12,130);
-  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  button(...BACK_BTN(),'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
   const n=STORY_ENTRIES.length,pages=Math.ceil(n/STORY_PER_PAGE),page=G.storyPage=clamp(G.storyPage|0,0,pages-1);
   const seen=STORY_ENTRIES.filter(e=>G.sc[e.id]).length;
   txt(`본 이야기 ${seen} / ${n}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
@@ -97,9 +98,9 @@ function drawStory(){
   });
   // 페이지 넘기기
   const py=524;
-  button(396,py,60,36,'◀',()=>{G.storyPage=Math.max(0,page-1)},{style:'secondary',size:16,disabled:page===0});
-  txt(`${page+1} / ${pages}`,480,py+19,16,C.cream,'center',C.deep);
-  button(504,py,60,36,'▶',()=>{G.storyPage=Math.min(pages-1,page+1)},{style:'secondary',size:16,disabled:page>=pages-1});
+  button(...tz([396,py,60,36],[380,516,76,50]),'◀',()=>{G.storyPage=Math.max(0,page-1)},{style:'secondary',size:16,disabled:page===0});
+  txt(`${page+1} / ${pages}`,480,tz(py+19,542),16,C.cream,'center',C.deep);
+  button(...tz([504,py,60,36],[504,516,76,50]),'▶',()=>{G.storyPage=Math.min(pages-1,page+1)},{style:'secondary',size:16,disabled:page>=pages-1});
 }
 /* 이미 본 장면 하나를 다시 재생하고, 끝나면 스토리 목록으로 */
 function replayScene(id){playScenes([id],()=>{G.state='story'})}
@@ -160,8 +161,8 @@ function drawLevels(){
   menuBg(G.time);
   title('레벨 선택','월드를 고르고 전구를 켜러 가자');
   coinPill(16,12,130);
-  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
-  button(158,528,110,38,'업그레이드',openShop,{style:'secondary',size:15});
+  button(...BACK_BTN(),'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  button(...tz([158,528,110,38],[176,516,120,52]),'업그레이드',openShop,{style:'secondary',size:15});
   // 왼쪽: 월드 목록
   WORLDS.forEach((W,i)=>{
     const open=worldUnlocked(i),sel=G.selWorld===i,y=112+i*50;
@@ -305,8 +306,8 @@ function drawShop(){
   R(mg,C.amber,462,66,36,4);
   coinPill(16,12,130);
   drawShopStatus();
-  button(16,528,130,38,'돌아가기',()=>{G.state=G.shopFrom},{style:'secondary',size:15});
-  ['베리','꿈 친구들'].forEach((n,i)=>button(300+i*190,84,170,34,n,()=>{G.shopTab=i;G.shopMsg='';sfx.click()},{style:G.shopTab===i?'primary':'secondary',size:16}));
+  button(...BACK_BTN(),'돌아가기',()=>{G.state=G.shopFrom},{style:'secondary',size:15});
+  ['베리','꿈 친구들'].forEach((n,i)=>button(300+i*190,tz(84,76),170,tz(34,46),n,()=>{G.shopTab=i;G.shopMsg='';sfx.click()},{style:G.shopTab===i?'primary':'secondary',size:16}));
   const items=shopItems(G.shopTab),n=items.length,sel=G.shopSel[G.shopTab]=clamp(G.shopSel[G.shopTab],0,n-1);
   const it=items[sel],prev=items[(sel-1+n)%n],next=items[(sel+1)%n];
   drawShopFigure(it,G.time);
@@ -373,9 +374,9 @@ function drawResult(){
   button(x0+182,by,170,44,'업그레이드',()=>withScenes(openShop),{style:'soft',size:17});
   button(x0+364,by,170,44,'레벨 선택',()=>withScenes(()=>{G.state='levels'}),{style:'soft',size:17});
   if(hasNext){
-    button(x0+91,by+52,170,36,'다시 도전',()=>withScenes(()=>startRound(r.info.w,r.info.r)),{style:'secondary',size:15});
-    button(x0+273,by+52,170,36,'메인 메뉴',()=>withScenes(()=>{G.state='title'}),{style:'secondary',size:15});
-  }else button(x0+182,by+52,170,36,'메인 메뉴',()=>withScenes(()=>{G.state='title'}),{style:'secondary',size:15});
+    button(x0+91,by+52,170,tz(36,46),'다시 도전',()=>withScenes(()=>startRound(r.info.w,r.info.r)),{style:'secondary',size:15});
+    button(x0+273,by+52,170,tz(36,46),'메인 메뉴',()=>withScenes(()=>{G.state='title'}),{style:'secondary',size:15});
+  }else button(x0+182,by+52,170,tz(36,46),'메인 메뉴',()=>withScenes(()=>{G.state='title'}),{style:'secondary',size:15});
 }
 
 /* ---------- 도감 (꿈 친구들 / 적) ---------- */
@@ -465,8 +466,8 @@ function drawCodex(){
   txt('도감',480,42,36,C.cream,'center',C.deep);
   R(mg,C.amber,462,66,36,4);
   coinPill(16,12,130);
-  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
-  ['꿈 친구들','적'].forEach((n,i)=>button(300+i*190,84,170,34,n,()=>{G.codexTab=i;sfx.click()},{style:G.codexTab===i?'primary':'secondary',size:16}));
+  button(...tz([16,528,130,38],[16,528,150,44]),'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  ['꿈 친구들','적'].forEach((n,i)=>button(300+i*190,tz(84,76),170,tz(34,46),n,()=>{G.codexTab=i;sfx.click()},{style:G.codexTab===i?'primary':'secondary',size:16}));
   const tab=G.codexTab,list=codexEntries(tab),sel=G.codexSel[tab]=clamp(G.codexSel[tab],0,list.length-1),cur=list[sel];
   const found=list.filter(e=>e.known).length;
   txt(`발견 ${found} / ${list.length}`,24,104,14,SUBTXT,'left',SUBSTROKE,'normal');
@@ -682,7 +683,7 @@ function drawHelp(){
   menuBg(G.time);
   txt('조작법',480,42,36,C.cream,'center','#1f5560');
   R(mg,C.amber,462,66,36,4);
-  button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
+  button(...BACK_BTN(),'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
   const px=100,py=84,pw=760,ph=428,rowH=50,iconX=px+30;
   panel(px,py,pw,ph,C.cream,BW.small+1);
   const rows=TOUCH?[

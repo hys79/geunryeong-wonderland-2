@@ -8,6 +8,7 @@ const C={
   glass:'rgba(20,38,44,.78)', glassLine:'rgba(255,255,255,.3)',
 };
 const INK=C.ink;
+const tz=(pc,touch)=>TOUCH?touch:pc;   // 터치 기기에서만 다른 값 (작은 버튼을 손가락 크기에 맞춰 키울 때)
 /* ★ 폰트 ★  앞에 있는 폰트가 우선이고, 없으면 다음 폰트로 넘어가요. 'GameFont'는 fonts/game.woff2(ttf/otf) */
 const FONT="'GameFont','Galmuri11','Galmuri9','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 let HAVE_FONT=false;   // GameFont가 실제로 불러와졌는지 (main.js에서 설정). 도트 폰트는 굵게(bold) 처리하면 번져서 normal로 그림
@@ -108,8 +109,8 @@ function applySlider(s,mx){s.onChange(clamp((mx-s.x)/s.w,0,1))}
 function closeSettings(){UI.settingsOpen=false;UI.confirm=null;save()}
 function onSettingsClose(){closeSettings()}
 function drawSettingsButton(){
-  button(906,12,38,38,'',()=>{UI.settingsOpen=true},{style:'dark',
-    draw:(x,y,w,h)=>drawGear(x+w/2,y+h/2,8.5,C.cream)});
+  button(...tz([906,12,38,38],[892,8,56,56]),'',()=>{UI.settingsOpen=true},{style:'dark',
+    draw:(x,y,w,h)=>drawGear(x+w/2,y+h/2,tz(8.5,13),C.cream)});
 }
 /* 범용 확인창: UI.confirm={title,warn,sub?,yes,cancel?,onYes} */
 function askWipe(){
@@ -123,19 +124,19 @@ function askQuitRound(){
 function drawConfirm(){
   const c=UI.confirm;if(!c)return;
   mg.fillStyle='rgba(10,22,27,.62)';mg.fillRect(0,0,960,576);
-  const px=250,py=190,pw=460,ph=190;
+  const px=250,py=190,pw=460,ph=tz(190,204);
   panel(px,py,pw,ph);
   txt(c.title,480,py+36,22,C.ink,'center','');
   R(mg,C.deep,px+30,py+62,pw-60,3);
   txt(c.warn,480,py+92,17,'#c4553f','center','','normal');
   if(c.sub)txt(c.sub,480,py+118,13,C.sub,'center','','normal');
-  const by=py+ph-54;
-  button(px+30,by,180,40,c.cancel||'취소',()=>{UI.confirm=null;if(c.onCancel)c.onCancel()},{modal:true,style:'primary',size:16});
-  button(px+pw-210,by,180,40,c.yes,()=>{const f=c.onYes;UI.confirm=null;if(f)f()},{modal:true,style:'soft',size:16});
+  const by=py+ph-tz(54,60),bh=tz(40,48);
+  button(px+30,by,180,bh,c.cancel||'취소',()=>{UI.confirm=null;if(c.onCancel)c.onCancel()},{modal:true,style:'primary',size:16});
+  button(px+pw-210,by,180,bh,c.yes,()=>{const f=c.onYes;UI.confirm=null;if(f)f()},{modal:true,style:'soft',size:16});
 }
 /* 체크박스 (checked = 음소거) */
 function checkbox(x,y,label,checked,onToggle){
-  button(x,y,100,28,'',onToggle,{modal:true,style:'soft',
+  button(x,y-tz(0,6),100,tz(28,40),'',onToggle,{modal:true,style:'soft',
     draw:(bx,by,w,h)=>{
       mg.fillStyle=checked?C.teal:'#fff';mg.fillRect(bx+8,by+h/2-9,18,18);
       borderRect(bx+8,by+h/2-9,18,18,BW.small,C.deep);
@@ -148,7 +149,7 @@ function drawSettingsPanel(){
   mg.fillStyle='rgba(10,22,27,.62)';mg.fillRect(0,0,960,576);
   if(UI.confirm)return;
   const inGame=G.state==='play', away=G.state!=='title';
-  const px=240,py=104,pw=480,ph=322;
+  const px=240,py=104,pw=480,ph=tz(322,338);
   panel(px,py,pw,ph);
   txt('설정',480,py+40,26,C.ink,'center','');
   R(mg,C.deep,px+30,py+70,pw-60,3);
@@ -160,14 +161,14 @@ function drawSettingsPanel(){
   slider('sfx',px+128,py+170,140,AUD.sfx,v=>{AUD.sfx=v;applyVolumes()});
   txt(Math.round(AUD.sfx*100)+'%',px+322,py+170,16,C.sub,'right','');
   checkbox(px+342,py+156,'음소거',AUD.sfxMuted,()=>{AUD.sfxMuted=!AUD.sfxMuted;applyVolumes();save()});
-  let by=py+212;
+  let by=py+212;const bh=tz(40,46);
   if(inGame){   // 인게임 도중: 소리 조절 + 라운드 나가기 / 닫기만
-    button(px+46,by,180,40,'재도전',retryRound,{modal:true,style:'soft',size:16});   // 바로 이 라운드를 처음부터 다시
-    button(px+pw-226,by,180,40,'라운드 나가기',askQuitRound,{modal:true,style:'soft',size:16});
+    button(px+46,by,180,bh,'재도전',retryRound,{modal:true,style:'soft',size:16});   // 바로 이 라운드를 처음부터 다시
+    button(px+pw-226,by,180,bh,'라운드 나가기',askQuitRound,{modal:true,style:'soft',size:16});
   }else if(away){
-    button(px+46,by,180,40,'메인 메뉴로',()=>{UI.settingsOpen=false;G.state='title'},{modal:true,style:'soft',size:16});
-    button(px+pw-226,by,180,40,'초기화',askWipe,{modal:true,style:'soft',size:16});
-  }else button(px+pw/2-90,by,180,40,'초기화',askWipe,{modal:true,style:'soft',size:16});
+    button(px+46,by,180,bh,'메인 메뉴로',()=>{UI.settingsOpen=false;G.state='title'},{modal:true,style:'soft',size:16});
+    button(px+pw-226,by,180,bh,'초기화',askWipe,{modal:true,style:'soft',size:16});
+  }else button(px+pw/2-90,by,180,bh,'초기화',askWipe,{modal:true,style:'soft',size:16});
   by+=56;
-  button(px+pw/2-70,by,140,40,'닫기',onSettingsClose,{modal:true,style:'primary',size:16});
+  button(px+pw/2-70,by,140,bh,'닫기',onSettingsClose,{modal:true,style:'primary',size:16});
 }
