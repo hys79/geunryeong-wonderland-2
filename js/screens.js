@@ -276,7 +276,7 @@ function shopCardSmall(x,y,w,h,it,onClick){
 /* 왼쪽 위 현황표: 베리 현재 스탯 + 꿈 친구들 레벨 */
 const UNIT_SHORT=['인형','방패','양말','아이스팩','다람쥐','핫팩','야광별'];
 const SHOP_BUY_BTN={x:395,y:504,w:170,h:28};   // 강화 버튼 위치 (drawShop 과 동일)
-function shopBuyHover(){const m=UI.mouse,b=SHOP_BUY_BTN;return !UI.settingsOpen&&!UI.confirm&&m.x>=b.x&&m.x<=b.x+b.w&&m.y>=b.y&&m.y<=b.y+b.h}
+function shopBuyHover(){const m=UI.mouse,b=SHOP_BUY_BTN;return !UI.settingsOpen&&!UI.confirm&&(TOUCH||(m.x>=b.x&&m.x<=b.x+b.w&&m.y>=b.y&&m.y<=b.y+b.h))}   // 터치 기기는 마우스를 올릴 수 없으므로 다음 레벨 미리보기를 항상 보여줌
 function drawShopStatus(){
   const tab=G.shopTab,items=shopItems(tab),it=items[clamp(G.shopSel[tab],0,items.length-1)];
   const isUnit=tab===1,x=16,w=232,y=58;
@@ -685,7 +685,15 @@ function drawHelp(){
   button(16,528,130,38,'돌아가기',()=>{G.state='title'},{style:'secondary',size:15});
   const px=100,py=84,pw=760,ph=428,rowH=50,iconX=px+30;
   panel(px,py,pw,ph,C.cream,BW.small+1);
-  const rows=[
+  const rows=TOUCH?[
+    {k:cy=>{const x=iconX+chip(iconX,cy,'◀ 왼쪽',72);chip(x,cy,'오른쪽 ▶',84)},h:'베리 이동',d:'화면 왼쪽/오른쪽 절반을 누르고 있으면 그쪽으로 움직여요.'},
+    {k:cy=>{chip(iconX,cy,'자동',52)},h:'뼈다귀 공격',d:'가까우면 휘두르고, 멀면 던져서 공격해요'},
+    {k:cy=>{chip(iconX,cy,'땅 터치',76,'#c58a22')},h:'베리 스킬 (휠윈드)',d:'땅의 노란 띠가 보일 때 그 근처를 누르면 달려가 휠윈드 후 돌아와요.'},
+    {k:cy=>{chip(iconX,cy,'카드 터치',90)},h:'꿈 친구 소환',d:'하단 카드를 눌러 불러요. 꿈 에너지가 필요하고 쿨다운이 있어요.'},
+    {k:cy=>{minimapIcon(iconX,cy)},h:'맵 둘러보기',d:'위쪽 미니맵을 누르거나 끌면 베리가 없는 곳도 볼 수 있어요.'},
+    {k:cy=>{chip(iconX,cy,'베리 시점으로',112)},h:'베리 시점으로',d:'맵을 둘러본 뒤 이 버튼을 누르면 바로 베리에게 돌아와요.'},
+    {k:cy=>{mg.fillStyle=C.deep;mg.fillRect(iconX,cy-17,34,34);drawGear(iconX+17,cy,8.5,C.cream)},h:'일시정지',d:'오른쪽 위 톱니 버튼. 소리 조절·라운드 나가기 (나가면 꿈조각은 사라져요).'},
+  ]:[
     {k:cy=>{let x=iconX;x+=keycap(x,cy,'A');x+=keycap(x,cy,'D');x+=8;x+=keycap(x,cy,'←');keycap(x,cy,'→')},h:'베리 이동',d:'베리를 좌우로 움직여요. 공격은 자동으로 해요.'},
     {k:cy=>{chip(iconX,cy,'자동',52)},h:'뼈다귀 공격',d:'가까우면 휘두르고, 멀면 던져서 공격해요'},
     {k:cy=>{mouseRightIcon(iconX,cy)},h:'베리 스킬 (휠윈드)',d:'가까운 곳을 우클릭하면 달려가 휠윈드 후 복귀 (땅의 노란 띠 안)'},

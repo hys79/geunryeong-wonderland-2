@@ -12,8 +12,10 @@ function resize(){
 }
 addEventListener('resize',resize);
 resize();
+/* 스마트폰을 세로로 들면 안내를 띄우고(index.html) 전투·컷신은 일시정지 */
+if(TOUCH){const m=matchMedia('(orientation: portrait)'),f=()=>{if(m.matches)autoPause()};if(m.addEventListener)m.addEventListener('change',f)}
 
-/* ---------- 입력 (PC 우선: 터치는 이후 단계에서 추가) ---------- */
+/* ---------- 입력 (PC: 키보드·마우스 / 스마트폰: 화면 좌우 누르기·땅 터치) ---------- */
 const KEYMAP={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
 addEventListener('keydown',e=>{
   ensureAudio();
@@ -49,16 +51,39 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(KEYMAP[e.code])K[KEYMAP[e.code]]=false});
 function autoPause(){   // 창을 벗어나거나 다른 탭으로 가면 전투·컷신을 자동으로 일시정지 (설정 창이 열린 상태)
   for(const k in K)K[k]=false;
+  touchMoves.length=0;
   if((G.state==='play'||G.state==='cutscene')&&!UI.settingsOpen)UI.settingsOpen=true;
 }
 addEventListener('blur',autoPause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
 
 function toLogical(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*960,y:(e.clientY-r.top)/r.height*576}}
+/* ---------- 터치 이동·스킬 ---------- */
+const touchMoves=[];   // 이동 중인 손가락들 {id, dir}. 여러 개면 가장 나중에 누른 쪽을 따름
+function applyTouchMove(){const m=touchMoves[touchMoves.length-1];K.left=!!m&&m.dir<0;K.right=!!m&&m.dir>0}
+/* HUD(위쪽 가운데·타이머와 별·에너지와 대기열·소환 카드·튜토리얼 안내) 위나 그 틈을 누른 것은 이동·스킬로 치지 않음 */
+function onHud(p){
+  const hit=(x,y,w,h)=>p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
+  return hit(324,0,312,72)||hit(0,0,110,60)||hit(8,424,610,46)||hit(60,470,840,100)||!!(G.B.tut&&hit(120,62,640,144));
+}
+/* 스킬이 다 찼고 사용 가능한 영역의 땅(여유 포함)을 눌렀는지. 튜토리얼에서는 스킬 안내 단계부터 (그 전에는 이동으로 처리) */
+function onSkillGround(p){
+  const B=G.B,b=B.berry,Z=CFG.TOUCH_SKILL;
+  if(b.skCd>0||b.sk||b.hp<=0||B.finale||(B.tut&&B.tut.i<TUT_SKILL_STEP))return false;
+  const x0=(Math.max(12,b.x-CFG.SKILL.reach)-camX())*ZOOM-Z.pad,x1=(Math.min(bulbFront(),b.x+CFG.SKILL.reach)-camX())*ZOOM+Z.pad;
+  return p.y>=Z.top&&p.y<=Z.bottom&&p.x>=x0&&p.x<=x1;
+}
+function touchPlay(e,p){
+  if(G.state!=='play'||!G.B||G.B.over||UI.settingsOpen||UI.confirm||onHud(p))return;
+  if(onSkillGround(p)&&useSkill(camX()+p.x/ZOOM))return;
+  touchMoves.push({id:e.pointerId,dir:p.x<480?-1:1});applyTouchMove();
+}
 addEventListener('pointermove',e=>{
+  const m=touchMoves.find(t=>t.id===e.pointerId);
+  if(m){m.dir=toLogical(e).x<480?-1:1;applyTouchMove();return}   // 누른 채 가운데를 넘어가면 방향 전환
   const p=UI.mouse=toLogical(e);
-  if(UI.drag)applySlider(UI.drag,p.x);
-  if(G.mmDrag&&G.B)camLookAt((p.x-G.mmDrag.x)/G.mmDrag.w*G.mmDrag.L);   // 미니맵 드래그
+  if(UI.drag&&UI.dragId===e.pointerId)applySlider(UI.drag,p.x);
+  if(G.mmDrag&&G.B&&(G.mmDrag.id===undefined||G.mmDrag.id===e.pointerId))camLookAt((p.x-G.mmDrag.x)/G.mmDrag.w*G.mmDrag.L);   // 미니맵 드래그
 });
 cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button===2){   // 우클릭: 베리 스킬 (클릭한 방향으로 달려감)
@@ -70,18 +95,21 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault();ensureAudio();
   const p=UI.mouse=toLogical(e);
   if(UI.settingsOpen)for(const s of UI.sliders){
-    if(p.x>=s.x-14&&p.x<=s.x+s.w+14&&Math.abs(p.y-s.y)<=18){UI.drag=s;applySlider(s,p.x);return}
+    if(p.x>=s.x-14&&p.x<=s.x+s.w+14&&Math.abs(p.y-s.y)<=18){UI.drag=s;UI.dragId=e.pointerId;applySlider(s,p.x);return}
   }
   for(let i=UI.buttons.length-1;i>=0;i--){
     const b=UI.buttons[i];
     if((UI.settingsOpen||UI.confirm)&&!b.modal)continue;
-    if(!b.disabled&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){sfx.click();b.onClick();return}
+    if(!b.disabled&&p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){sfx.click();b.onClick();if(G.mmDrag&&G.mmDrag.id===undefined)G.mmDrag.id=e.pointerId;return}
   }
   if(G.state==='cutscene'&&!UI.settingsOpen&&!UI.confirm)cutAdvance();   // 버튼이 아닌 곳을 누르면 대사 넘기기
+  else if(e.pointerType!=='mouse')touchPlay(e,p);
 });
 function pointerEnd(e){
-  if(UI.drag){if(UI.drag.id==='sfx')sfx.coin();UI.drag=null;save()}
-  G.mmDrag=null;
+  const i=touchMoves.findIndex(t=>t.id===e.pointerId);
+  if(i>=0){touchMoves.splice(i,1);applyTouchMove();ensureAudio();return}
+  if(UI.drag&&UI.dragId===e.pointerId){if(UI.drag.id==='sfx')sfx.coin();UI.drag=null;save()}
+  if(G.mmDrag&&(G.mmDrag.id===undefined||G.mmDrag.id===e.pointerId))G.mmDrag=null;
   if(e.pointerType==='touch')UI.mouse={x:-99,y:-99};
   ensureAudio();
 }

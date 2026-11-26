@@ -45,7 +45,7 @@ const BERRY_UPS=[
   {id:'weapon',name:'무기',       desc:'근접·원거리 공격력 / 관통 수'},
   {id:'aspd',  name:'공격 속도',   desc:'공격 간격 (근접·원거리 공통)'},
   {id:'energy',name:'꿈 에너지',   desc:'꿈 에너지 생성 속도'},
-  {id:'skill', name:'스킬',        desc:'우클릭 휠윈드: 피해·쿨다운'},
+  {id:'skill', name:'스킬',        desc:(TOUCH?'':'우클릭 ')+'휠윈드: 피해·쿨다운'},
 ];
 /* 강화 가격: 현재 레벨(1~6) → 다음 레벨. 베리·꿈 친구 모든 항목이 같은 가격표(CFG.PRICE) */
 const upgradePrice=lv=>CFG.PRICE[lv-1];

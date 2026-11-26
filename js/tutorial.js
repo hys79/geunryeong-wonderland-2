@@ -1,15 +1,16 @@
 'use strict';
 /* 튜토리얼 (월드 0 "꿈의 입구"): 전투 중에 단계별 안내를 띄우고, 직접 해 보면 다음 단계로 넘어감.
-   베리 이동 → 꿈 에너지로 친구 소환 → 친구의 체력 → 친구의 수명 → 소환 대기열 → 베리 스킬(우클릭) → 맵 둘러보기 → 목표 */
+   베리 이동 → 꿈 에너지로 친구 소환 → 친구의 체력 → 친구의 수명 → 소환 대기열 → 베리 스킬(우클릭 / 땅 터치) → 맵 둘러보기 → 목표 */
 
 /* kind: 'act' = 시키는 대로 해야 넘어가는 단계(그 전까지 게임이 멈춰 있음) / 'info' = 읽고 [>]를 누르면 넘어가는 단계(게임 멈춤) / last = 마지막(게임 진행) */
 const TUT_STEPS=[
   {title:'베리 움직이기',kind:'act',hl:['berry'],
-   text:'[A][D] 또는 [←][→] 키로 베리를 좌우로 움직여 보세요. 키를 누르면 게임이 시작돼요. 공격은 가까운 적에게 자동으로 나가요.',
+   text:TOUCH?'화면의 왼쪽 절반이나 오른쪽 절반을 누르고 있으면 베리가 그쪽으로 움직여요. 누르면 게임이 시작돼요. 공격은 가까운 적에게 자동으로 나가요.'
+    :'[A][D] 또는 [←][→] 키로 베리를 좌우로 움직여 보세요. 키를 누르면 게임이 시작돼요. 공격은 가까운 적에게 자동으로 나가요.',
    go:(B,T)=>K.left||K.right,
    done:(B,T)=>Math.abs(B.berry.x-T.x0)>=30},
   {title:'꿈 에너지로 친구 소환',kind:'act',hl:['energy','card1'],
-   text:'왼쪽 아래 꿈 에너지가 5 이상이면 [1] 키나 인형 병정 카드를 눌러 친구를 불러 보세요. 친구들은 앞으로 걸어가며 자동으로 싸워요.',
+   text:'왼쪽 아래 꿈 에너지가 5 이상이면 '+(TOUCH?'':'[1] 키나 ')+'인형 병정 카드를 눌러 친구를 불러 보세요. 친구들은 앞으로 걸어가며 자동으로 싸워요.',
    done:(B,T)=>T.summoned||B.units.length>0},
   {title:'꿈 친구의 체력',kind:'info',hl:['unithp'],
    text:'친구 머리 위의 초록색 줄이 체력이에요. 적에게 맞으면 줄어들고, 0이 되면 쓰러져요. 평소에는 맞기 전까지 보이지 않아요. 쓰러진 친구는 에너지를 들여 다시 불러야 해요.'},
@@ -17,17 +18,20 @@ const TUT_STEPS=[
    text:'베리는 근령이의 꿈 에너지를 빌려 친구들을 잠시 살아 움직이게 해요. 체력줄 바로 아래 가는 파란 줄이 수명이에요. 다 닳으면 친구는 스르르 사라지니, 필요하면 다시 불러 주세요! 카드의 시계 옆 숫자가 그 친구의 수명(초)이에요.'},
   {title:'소환 대기열',kind:'info',hl:['queue'],
    text:'에너지나 쿨다운이 모자랄 때 카드를 누르면 에너지 바 옆 대기열(최대 5칸)에 쌓여요. 앞 칸부터 소환할 수 있게 되는 대로 자동으로 불러내요. 같은 친구를 여러 칸에 넣어도 돼요. 대기열의 아이콘을 다시 누르면 취소돼요!'},
-  {title:'베리 스킬 (우클릭)',kind:'act',hl:['skillbar'],toast:2.4,
-   text:'마우스 오른쪽 버튼으로 땅의 노란 띠 안을 눌러 보세요! 베리가 달려가 휠윈드를 쓰고 돌아와요. 쿨타임은 베리 체력바 아래 줄에 나와요.',
+  {title:TOUCH?'베리 스킬 (땅 터치)':'베리 스킬 (우클릭)',kind:'act',hl:['skillbar'],toast:2.4,
+   text:TOUCH?'땅에 노란 띠가 보이면 스킬 준비 완료! 노란 띠 근처의 땅을 톡 눌러 보세요. 베리가 달려가 휠윈드를 쓰고 돌아와요. 쿨타임은 베리 체력바 아래 줄에 나와요.'
+    :'마우스 오른쪽 버튼으로 땅의 노란 띠 안을 눌러 보세요! 베리가 달려가 휠윈드를 쓰고 돌아와요. 쿨타임은 베리 체력바 아래 줄에 나와요.',
    done:(B,T)=>T.skill},
   {title:'맵 둘러보기',kind:'act',hl:['minimap'],
-   text:'마우스 휠을 굴리거나 위쪽 미니맵을 눌러 맵을 둘러보세요. [Space]를 누르면 다시 베리를 따라가요.',
+   text:TOUCH?'위쪽 미니맵을 누르거나 끌어서 맵을 둘러보세요. [베리 시점으로] 버튼을 누르면 다시 베리를 따라가요.'
+    :'마우스 휠을 굴리거나 위쪽 미니맵을 눌러 맵을 둘러보세요. [Space]를 누르면 다시 베리를 따라가요.',
    done:(B,T)=>B.camFree},
   {title:'목표',kind:'last',hl:['tower'],last:true,
    text:'오른쪽 얼음탑의 얼음을 깨뜨리면 클리어! 적이 근령이(침대)에게 닿거나 베리가 쓰러지면 바로 실패예요! 에너지가 찰 때마다 친구를 불러 보세요.',
    done:()=>false},
 ];
 
+const TUT_SKILL_STEP=TUT_STEPS.findIndex(s=>s.hl.includes('skillbar'));
 const tutNew=()=>({i:0,max:0,toast:0,x0:null,summoned:false,skill:false,go:false});
 const tutStep=T=>TUT_STEPS[T.i];
 const tutShowHp=B=>!!(B.tut&&tutStep(B.tut).hl.includes('unithp'));   // 체력 안내 단계에서만 만피 체력바도 보여줌
@@ -90,6 +94,10 @@ function drawTutorial(){
   const B=G.B,T=B.tut;if(!T||B.over)return;
   const s=TUT_STEPS[T.i],n=TUT_STEPS.length,x=120,y=68,w=640,h=100;
   tutHighlights(B,s.hl);
+  if(TOUCH&&T.i===0){   // 이동 단계: 화면 좌우 절반을 누르라는 표시
+    tutBox(8,214,468,204);tutBox(484,214,468,204);
+    txt('◀ 누르고 있기',150,250,22,'#ffe27a','center',C.deep);txt('누르고 있기 ▶',810,250,22,'#ffe27a','center',C.deep);
+  }
   mg.fillStyle='rgba(0,0,0,.35)';mg.fillRect(x+3,y+3,w,h);
   mg.fillStyle='rgba(18,34,42,.92)';mg.fillRect(x,y,w,h);borderRect(x,y,w,h,2,'rgba(255,226,122,.8)');
   txt(`튜토리얼 ${T.i+1} / ${n}`,x+16,y+16,12,'#b9d3cf','left','','normal');

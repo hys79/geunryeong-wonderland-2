@@ -35,6 +35,7 @@ const CFG = {
   LIFESPAN: { bear: 25, cushion: 50, slipper: 35, icepack: 35, squirrel: 35, hotpack: 0, star: 35 },   // 꿈 친구 수명(초). 0 = 수명 없음 (핫팩 폭탄병은 자폭하므로)
   LIFE_LV: 0.05, LIFE_WARN: 6, LIFE_FADE: 0.9,   // 레벨당 수명 +5%, 남은 시간이 이 이하(초)면 점멸, 사라질 때 서서히 투명해지는 시간(초)
   SKILL: { cd: 15, cdLv: 1, dmg: 0.85, dmgLv: 0.15, radius: 24, radiusLv: 0, reach: 64, ticks: 5, spinT: 0.7, dashSpd: 340 },   // 베리 스킬(우클릭 휠윈드): 쿨다운(레벨당 감소), 한 번 맞을 때 피해 = 근접 공격력 × dmg (레벨당 증가), 타격 범위(고정), 사용 가능 거리(reach: 베리 기준 좌우), 회전 중 타격 횟수·시간, 달리는 속도
+  TOUCH_SKILL: { top: 348, bottom: 426, pad: 24 },   // 터치로 스킬을 쓰는 판정 영역(화면 px): 땅의 노란 띠(y 372~388) 위아래로 여유, 좌우는 띠 끝에서 pad 만큼 더
   CAM_BERRY: 0.4,    // 기본 시점에서 베리가 화면 왼쪽에서 차지하는 위치 (0.5 = 중앙, 작을수록 왼쪽 → 앞쪽이 더 잘 보임)
   ALLY_KB: 60,   // 아군(유닛·베리)이 피해를 받을 때 최소 넉백 세기 (약한 넉백)
   SHOCK: { pct: 0.2, stun: 5, kb: 520, windup: 1.0 },   // 충격파(얼음·보스 체력 25%에서 1회): 베리 제외 아군 최대 체력 비례 피해(pct) + 기절(초), 베리 포함 아군 전체 강한 넉백(kb), 발동 전 예고 시간(초)
@@ -56,6 +57,8 @@ const CFG = {
     [145, 275, 365]   // 월드 7 악몽 챌린지 (7-3 은 보스 6종 체력 합 × 0.4 기준)
   ],
 };
+/* 스마트폰·태블릿(손가락이 기본 입력)인지. 안내 문구·조작법 화면을 터치용으로 바꾸는 데 씀 (터치 입력 자체는 어느 기기든 받음) */
+const TOUCH = typeof matchMedia==='function' && matchMedia('(pointer: coarse)').matches;
 const VW = 240, VH = 144, ZOOM = 4;   // 인게임 도트 월드 해상도 (화면은 4배 확대 = 960x576)
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

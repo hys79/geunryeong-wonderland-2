@@ -387,7 +387,7 @@ function energyIcon(x,y){mg.fillStyle='#f2b84b';mg.fillRect(x-4,y-5,8,10);mg.fil
 function drawMinimap(x,y,w,h=10){
   const B=G.B,L=CFG.LANE_LEN,px=v=>Math.round(x+clamp(v/L,0,1)*w);
   const lookAt=mx=>camLookAt((mx-x)/w*L);   // 미니맵 클릭/드래그 → 그 위치로 카메라 이동
-  UI.buttons.push({x,y:y-8,w,h:h+16,disabled:false,modal:false,onClick:()=>{lookAt(UI.mouse.x);G.mmDrag={x,w,L}}});
+  UI.buttons.push({x:x-(TOUCH?10:0),y:y-8,w:w+(TOUCH?20:0),h:h+(TOUCH?28:16),disabled:false,modal:false,onClick:()=>{lookAt(UI.mouse.x);G.mmDrag={x,w,L}}});
   if(UI.mouse.x>=x&&UI.mouse.x<=x+w&&UI.mouse.y>=y-8&&UI.mouse.y<=y+h+8&&!UI.settingsOpen)UI.hover=true;
   mg.fillStyle='rgba(0,0,0,.45)';mg.fillRect(x,y,w,h);
   mg.fillStyle=B.warnOn&&Math.floor(G.time*6)%2?'#ff4a3a':C.mint;mg.fillRect(x,y,B.warnOn?5:3,h);   // 왼쪽 끝 = 근령이 (적이 가까우면 붉게 깜빡)mg.fillStyle='#8fd0ee';mg.fillRect(x+w-3,y,3,h);
@@ -409,7 +409,7 @@ function drawBattleHUD(){
   mg.fillStyle='rgba(0,0,0,.5)';mg.fillRect(380,29,196,8);mg.fillStyle=bc;mg.fillRect(380,29,Math.round(196*clamp(iv,0,1)),8);borderRect(380,29,196,8,1,C.deep);
   txt(pct(iv),614,33,11,C.cream,'right','','normal');
   drawMinimap(346,45,268,6);
-  if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,24,'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
+  if(B.camFree&&!(B.tut&&B.tut.cam))button(395,B.tut?174:94,170,TOUCH?32:24,TOUCH?'베리 시점으로':'베리 시점으로 (Space)',()=>{B.camFree=false},{style:'dark',size:12});   // 카메라를 자유롭게 옮긴 상태에서만 표시
   const BOX_H=34;   // 타이머 박스와 꿈조각 박스는 같은 높이
   {const tt=B.tClear!=null?B.tClear:B.t,mm=Math.floor(tt/60),ss=Math.floor(tt%60),par=parTime(B.info);   // 클리어한 순간(보스는 처치 순간)부터 타이머가 그 시간에 멈춤   // 경과 시간 (왼쪽 위) + 목표 시간은 오른쪽에
     txt(`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`,20,22,16,C.cream,'left',C.deep);   // 박스 없이 테두리 글자
