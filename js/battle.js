@@ -92,7 +92,7 @@ function dmg(ent,d,dir=0,o={}){
 }
 /* 적이 근령이에게 닿았다(접근했거나 공격·폭발이 닿음) → 즉시 패배 */
 function hurtBed(d){
-  const B=G.B;if(B.over||(DBG.enabled&&DBG.godBed))return;
+  const B=G.B;if(B.over)return;
   B.bed.hurt=0.16;B.bed.pain=0.9;hitSfx(true);B.red=0.6;B.shake=Math.max(B.shake,3);hitFx(38,1,d||1,'#ff7a70',true,-16);
   B.loseWhy='bed';finishRound(false);
 }
@@ -774,7 +774,6 @@ function updateBattle(dt){
     return}
   B.energy=Math.min(CFG.ENERGY_MAX,B.energy+stat.energyRate()*dt);
   if(B.berry.hp>0)B.berry.hp=Math.min(B.berry.max,B.berry.hp+B.berry.max*stat.regen()*dt);   // 베리 체력 천천히 회복
-  if(DBG.enabled){if(DBG.infEnergy)B.energy=CFG.ENERGY_MAX;if(DBG.godBerry)B.berry.hp=B.berry.max}
   for(let i=0;i<B.cd.length;i++)if(B.cd[i]>0)B.cd[i]=Math.max(0,B.cd[i]-dt);
   runQueue();updateBerry(dt);updateUnits(dt);updateEnemies(dt);applyKnock(dt);updateShots(dt);updateZones(dt);updateMarks(dt);updateSpawns(dt);updateElite();updateShock(dt);updateNm(dt);sweepDead();
   B.ice.idle+=dt;if(B.ice.idle>5)B.ice.hp=Math.min(B.ice.max,B.ice.hp+B.ice.max*0.01*dt);   // 오래 안 맞으면 얼음 재생

@@ -56,8 +56,6 @@ const CFG = {
     [145, 275, 365]   // 월드 7 악몽 챌린지 (7-3 은 보스 6종 체력 합 × 0.4 기준)
   ],
 };
-/* 개발자 모드 (기본은 꺼짐). F2 키로 켜고 끔 */
-const DBG = { enabled:false, infEnergy:false, godBerry:false, godBed:false, speed:1 };
 const VW = 240, VH = 144, ZOOM = 4;   // 인게임 도트 월드 해상도 (화면은 4배 확대 = 960x576)
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

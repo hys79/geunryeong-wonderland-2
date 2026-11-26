@@ -72,7 +72,6 @@ function botBerry(B) {
 function runRound(w, r, opts) {
   opts = opts || {};
   const pol = opts.pol || POL;
-  DBG.enabled = false;
   startRound(w, r);
   const B = G.B;
   const maxT = opts.maxT || 480;
