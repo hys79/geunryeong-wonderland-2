@@ -115,6 +115,14 @@ function pointerEnd(e){
 }
 addEventListener('pointerup',pointerEnd);
 addEventListener('pointercancel',pointerEnd);
+/* 스마트폰: 손가락을 뗄 때 전체 화면으로 전환해 주소창을 가림. 뒤로 가기 등으로 풀리면 다음 터치에 다시 전환.
+   (브라우저가 사용자 터치 직후에만 허용. 아이폰 사파리처럼 지원하지 않는 곳에서는 아무 일도 안 함) */
+function goFullscreen(){
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req||document.fullscreenElement||document.webkitFullscreenElement)return;
+  try{const r=req.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+if(TOUCH)addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')goFullscreen()});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* 마우스 휠: 인게임에서 카메라를 좌우로 이동 (베리 중심이 아닌 곳도 확인) */
 addEventListener('wheel',e=>{
