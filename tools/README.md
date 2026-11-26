@@ -13,6 +13,7 @@
 | `value.js` · `price.js` | 강화 항목별 한계 가치 → 가격 배율 (`price_mul.json`) |
 | `econ.js` | 꿈조각 경제: 킬 보상 배율·시간 보상 최대·첫 클리어·목표 시간(par)을 기준 강화 비용에 맞춰 풀이 |
 | `finalize.js` → `apply.py` | 보정 결과를 `config.js`/`data.js` 에 기록 |
+| `stamp.py` | **js 를 고친 뒤 푸시 전에 실행**: `index.html` 스크립트 주소에 해시를 붙여 브라우저 캐시 섞임 방지 |
 | `campaign.js` | 처음부터 끝까지 진행(재도전·강화 구매 포함) 시뮬레이션 |
 | `export.js` → `mk2.py` → `inject_cache.py` | 엑셀(`../balance_data.xlsx`) 생성 + 수식 계산값(캐시) 기록 |
 | `archive/` | 이번 패치에 쓴 일회성 스크립트와 최종 보정값 기록 |
